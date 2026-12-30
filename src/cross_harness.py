@@ -316,7 +316,7 @@ class CrossScanner(base.Scanner):
         for finding in sorted(self.findings,
                               key=lambda i: (i.file, i.line, i.rule_id, i.message)):
             key = (finding.rule_id, finding.severity, finding.file,
-                   finding.line, finding.message)
+                   finding.line)
             unique.setdefault(key, finding)
         return list(unique.values())
 

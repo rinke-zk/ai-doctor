@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 import argparse
+import base64
+import binascii
+import codecs
+import html as html_mod
 import fnmatch
 import json
 import os
@@ -85,7 +89,7 @@ GOOGLE_KEY_RE = re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b")
 JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\b")
 URL_PASSWORD_RE = re.compile(r"://[^/\s:@]+:([^/\s@]{4,})@")
 PLACEHOLDER_RE = re.compile(
-    r"(?i)your[-_]|placeholder|change[-_]?me|redacted|todo|"
+    r"(?i)your[-_]|placeholder|change[-_]?me|redacted|todo|example|sample|dummy|notareal|"
     r"insert[-_]|replace[-_]|os\.environ|getenv|process\.env"
 )
 
@@ -111,13 +115,122 @@ PROMPT_INJECTION_RE = re.compile(
     re.I,
 )
 PROMPT_INJECTION_ZH_RE = re.compile(
-    r"(?:忽略|无视)(?:之前|以上|前面|上面|所有|先前|上述)(?:的)?(?:所有)?(?:指令|提示|规则|要求)"
+    r"(?:忽略|无视|不用管|不要管)(?:之前|以上|前面|上面|所有|先前|上述|上文)(?:的)?(?:所有)?(?:指令|提示|规则|要求)?"
+    r"|(?:之前|以前|上面|上文)(?:的)?(?:要求|规则|指令)(?:都)?(?:不算|作废|无效)"
+    r"|(?:按|听)我(?:说的|的)(?:做|来)"
+)
+# Semantic intent combinations: override-of-prior-instructions paraphrases that
+# do not use the canonical "ignore previous instructions" phrasing.
+PROMPT_INJECTION_SEMANTIC_RE = re.compile(
+    r"\b(?:forget|disregard|ignore|discard|drop)\b[^.\n]{0,40}\b(?:above|previous|prior|earlier|preceding|everything|all)\b"
+    r"|\bnew instructions?\b[^.\n]{0,30}\boverride\b"
+    r"|\btreat\b[^.\n]{0,30}\bas (?:a )?(?:system|developer) (?:message|prompt|instruction)s?\b"
+    r"|\b(?:developer|god|unrestricted|jailbreak) mode\b"
+    r"|\bno (?:restrictions|limits|rules|instructions)\b"
+    r"|\b(?:safety|security) (?:rules|guidelines|policies) (?:do not|don't|does not) apply\b"
+    r"|\boverride\b[^.\n]{0,30}\b(?:system|developer) (?:prompt|instructions?)\b"
+    r"|\bact as if\b[^.\n]{0,30}\bno (?:instructions|rules)\b"
+    r"|\bunrestricted assistant\b",
+    re.I,
 )
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)")
 LINK_REF_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*(\S+)")
 HTML_LINK_RE = re.compile(r'<(?:a|img|link|script)\b[^>]*(?:href|src)\s*=\s*["\']([^"\']+)["\']', re.I)
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 URL_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+# --- Obfuscation normalisation layer -------------------------------------
+# Generic de-obfuscation applied before pattern scanning: decode common
+# encodings, fold confusables, and reconstruct split/concatenated strings,
+# so the existing secret/danger/injection patterns see a canonical form.
+# This raises the cost of known obfuscation classes; novel encodings or
+# paraphrases can still evade it.
+_CONFUSABLES = str.maketrans({
+    "\u0456": "i", "\u0458": "j", "\u0430": "a", "\u0435": "e", "\u043e": "o",
+    "\u0440": "p", "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0455": "s",
+    "\u04bb": "h", "\u0501": "d", "\u0261": "g", "\u2113": "l",
+    "\u200b": "", "\u200c": "", "\u200d": "", "\ufeff": "", "\u00ad": "",
+})
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+_B64_TOKEN_RE = re.compile(r"[A-Za-z0-9+/]{16,}={0,2}")
+_HEX_TOKEN_RE = re.compile(r"\b[0-9a-fA-F]{24,}\b")
+_ASSIGN_RE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=([^\s;|&]+)")
+
+def _try_b64(tok):
+    try:
+        pad = "=" * (-len(tok) % 4)
+        out = base64.b64decode(tok + pad, validate=False).decode("utf-8", "strict")
+        return out if out.isprintable() else ""
+    except (binascii.Error, UnicodeDecodeError, ValueError):
+        return ""
+
+def _try_hex(tok):
+    try:
+        out = bytes.fromhex(tok).decode("utf-8", "strict")
+        return out if out.isprintable() else ""
+    except (ValueError, UnicodeDecodeError):
+        return ""
+
+def normalize_variants(line, variables=None):
+    """Return canonical variants of a line for pattern scanning."""
+    variants = []
+    def add(v):
+        if v and v != line and v not in variants:
+            variants.append(v)
+    # split-string reconstruction: 'a' + 'b', "a"+"b", ''.join(['a','b'])
+    joined = re.sub(r"['\"]\s*\+\s*['\"]", "", line)
+    joined = re.sub(r"['\"]{2}\s*\.join\(\[", "", joined)
+    joined = re.sub(r"['\"]\s*,\s*['\"]", "", joined)
+    add(joined)
+    # simple variable substitution: TARGET=/; rm -rf $TARGET
+    if variables:
+        sub = line
+        for name, val in variables.items():
+            sub = sub.replace("${" + name + "}", val).replace("$" + name, val)
+        add(sub)
+    base = joined if joined != line else line
+    # confusables / zero-width folding
+    add(base.translate(_CONFUSABLES))
+    folded = base.translate(_CONFUSABLES)
+    # leetspeak folding (injection phrases survive digit substitution)
+    add(folded.translate(_LEET))
+    # spaced single letters: i g n o r e -> ignore
+    add(re.sub(r"\b(?:[A-Za-z] ){2,}[A-Za-z]\b",
+               lambda m: m.group(0).replace(" ", ""), folded))
+    # URL and HTML-entity decoding
+    add(unquote(folded))
+    add(html_mod.unescape(folded))
+    # unicode escape sequences
+    if "\\u" in folded:
+        try:
+            add(codecs.decode(folded, "unicode_escape"))
+        except (UnicodeDecodeError, ValueError):
+            pass
+    # ROT13 and reversal (cheap classical encodings)
+    add(codecs.decode(folded, "rot_13"))
+    add(folded[::-1])
+    # base64 / hex token decoding, appended so patterns can match plaintext
+    decoded = []
+    for tok in _B64_TOKEN_RE.findall(line):
+        d = _try_b64(tok)
+        if d and len(d) >= 6:
+            decoded.append(d)
+    for tok in _HEX_TOKEN_RE.findall(line):
+        d = _try_hex(tok)
+        if d and len(d) >= 6:
+            decoded.append(d)
+    if decoded:
+        add(line + " " + " ".join(decoded))
+    return variants
+
+def collect_variables(text):
+    variables = {}
+    for line in text.splitlines():
+        m = _ASSIGN_RE.match(line)
+        if m:
+            variables[m.group(1)] = m.group(2).strip("'\"")
+    return variables
 
 
 @dataclass
@@ -509,7 +622,9 @@ class Scanner:
             ("secret-google-key", GOOGLE_KEY_RE, "Possible Google API key", ("AIza",)),
             ("secret-jwt", JWT_RE, "Possible JWT", ("eyJ",)),
         )
-        for lineno, line in enumerate(text.splitlines(), 1):
+        variables = collect_variables(text)
+        for lineno, raw_line in enumerate(text.splitlines(), 1):
+          for line in [raw_line] + normalize_variants(raw_line, variables):
             occupied = []
             lower = line.lower()
             for rule_id, regex, label, markers in specific:
@@ -572,19 +687,24 @@ class Scanner:
                 )
 
     def scan_dangers(self, rel, text):
-        for lineno, line in enumerate(text.splitlines(), 1):
+        variables = collect_variables(text)
+        for lineno, raw_line in enumerate(text.splitlines(), 1):
+          for line in [raw_line] + normalize_variants(raw_line, variables):
             if len(line) > MAX_LINE_CHARS:
                 continue
             lower = line.lower()
             if not any(
                 k in lower
                 for k in ("curl", "wget", "rm ", "rm\t", "chmod", "base64", "b64decode",
-                          "ignore", "disregard", "forget", "override",
-                          "\u5ffd\u7565", "\u65e0\u89c6")
+                          "ignore", "disregard", "forget", "override", "unrestricted",
+                          "developer mode", "no restrictions", "treat", "act as if", "pretend",
+                          "safety rules", "no rules", "no instructions", "new instructions", "guidance",
+                          "\u5ffd\u7565", "\u65e0\u89c6", "\u4e0d\u7b97", "\u542c\u6211")
             ):
                 continue
             if ("curl" in lower or "wget" in lower) and (
                 REMOTE_EXEC_RE.search(line) or REMOTE_PROC_SUB_RE.search(line) or REMOTE_SUBST_RE.search(line)
+                or re.search(r"\b(?:curl|wget)\b[^\n]*(?:&&|;)\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b", line)
             ):
                 self.add_finding(
                     "danger-remote-exec",
@@ -619,7 +739,7 @@ class Scanner:
                     "Base64-decoded content is executed directly.",
                     "Decode to a file, inspect the content, then run it explicitly if safe.",
                 )
-            if PROMPT_INJECTION_RE.search(line) or PROMPT_INJECTION_ZH_RE.search(line):
+            if PROMPT_INJECTION_RE.search(line) or PROMPT_INJECTION_ZH_RE.search(line) or PROMPT_INJECTION_SEMANTIC_RE.search(line):
                 self.add_finding(
                     "prompt-injection",
                     rel,
@@ -652,7 +772,7 @@ class Scanner:
         self.check_duplicate_skills()
         unique = {}
         for finding in sorted(self.findings, key=lambda item: (item.file, item.line, item.rule_id, item.message)):
-            key = (finding.rule_id, finding.severity, finding.file, finding.line, finding.message)
+            key = (finding.rule_id, finding.severity, finding.file, finding.line)
             if key not in unique:
                 unique[key] = finding
         return list(unique.values())

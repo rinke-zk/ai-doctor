@@ -52,7 +52,6 @@ code, experiment scripts, and raw data.
 
 - Zhikai Yang (corresponding author, yangyangzhikai5@gmail.com)
 - Junxi Zhao
-- Junchi Liu
 
 ## License
 

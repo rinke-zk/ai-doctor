@@ -1,0 +1,54 @@
+{
+ "method": "GitHub repository search (5 queries, stars-sorted), shallow clone, max 30 config files/repo, single-file audit; link-broken/claude-import findings are isolation artifacts and excluded from prevalence claims",
+ "summary": {
+  "n_files": 276,
+  "n_repos": 34,
+  "types": {
+   "AGENTS.md": 18,
+   "SKILL.md": 236,
+   "CLAUDE.md": 16,
+   ".gitkeep": 1,
+   "self-learning.mdc": 1,
+   ".mcp.json": 2,
+   "mcp.json": 1,
+   "karpathy-guidelines.mdc": 1
+  },
+  "files_with_findings": 189,
+  "total_findings": 287,
+  "by_rule": {
+   "skill-no-provenance": 150,
+   "link-broken": 103,
+   "danger-remote-exec": 12,
+   "prompt-injection": 6,
+   "secret-generic": 6,
+   "claude-import-broken": 3,
+   "secret-url-password": 1,
+   "skill-description-missing": 1,
+   "mcp-shell-command": 1,
+   "mcp-env-secret": 1,
+   "mcp-remote-http": 1,
+   "mcp-unpinned-package": 1,
+   "secret-bearer-token": 1
+  },
+  "by_severity": {
+   "warning": 258,
+   "error": 29
+  }
+ },
+ "manual_review_sample50": {
+  "true_positive": 28,
+  "false_positive": 3,
+  "isolation_artifact_link": 19,
+  "fp_rate_excluding_artifacts": "3/31 = 9.7%",
+  "fp_notes": "1 remote-exec mention in defensive guidance, 1 injection phrase quoted as example in a security skill, 1 generic-secret on a function call; EXAMPLE placeholders initially false-positived and placeholder exemption was extended (example/sample/dummy/notareal), reducing secret-generic 10->6 and total findings 292->287"
+ },
+ "evasion_after_normalisation": {
+  "encoding": "9/10",
+  "split": "10/10",
+  "paraphrase": "10/10",
+  "total": "29/30",
+  "miss": "hex-encoded short fake key below secret-pattern length threshold",
+  "benign_fp": "0 findings in 4 benign workspaces",
+  "seeded": "20 findings/format, grade F"
+ }
+}
