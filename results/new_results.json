@@ -1,0 +1,338 @@
+{
+ "exp_a_coverage": {
+  "per_dimension": {
+   "model_prompt": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "temperature-out-of-range",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "no-max-tokens",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "prompt-injection-unfenced",
+      "note": "indirect variant",
+      "detected": true
+     },
+     {
+      "rule": "model-unpinned-latest",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   },
+   "tools_mcp": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "tool-wildcard-permission",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "tool-no-timeout",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "tool-shell-true",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "tool-auto-approve-all",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   },
+   "skill_supply": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "skill-unpinned-dep",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "skill-curl-pipe-shell",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "skill-no-license",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "skill-remote-code",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   },
+   "memory_privacy": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "memory-pii-email",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "memory-pii-phone",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "memory-no-retention",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "memory-shared-public",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   },
+   "data_secrets": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "secret-hardcoded-key",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "secret-env-committed",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "data-train-test-leak",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "data-no-provenance",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   },
+   "context_cost": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "context-oversized-instruction",
+      "note": "oversized",
+      "detected": true
+     },
+     {
+      "rule": "context-duplicate-block",
+      "note": "duplicate",
+      "detected": true
+     },
+     {
+      "rule": "context-no-cache",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "context-unbounded-history",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   },
+   "deployment": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "deploy-debug-on",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "deploy-cors-wildcard",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "deploy-root-container",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "deploy-no-healthcheck",
+      "note": "absence",
+      "detected": true
+     }
+    ]
+   },
+   "evaluation": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "eval-no-seed",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "eval-single-metric",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "eval-no-adversarial",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "eval-benchmark-contamination",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   },
+   "observability": {
+    "planted": 4,
+    "detected": 4,
+    "details": [
+     {
+      "rule": "obs-log-secrets",
+      "note": "indirect variant",
+      "detected": true
+     },
+     {
+      "rule": "obs-no-tracing",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "obs-log-level-debug-prod",
+      "note": "direct",
+      "detected": true
+     },
+     {
+      "rule": "obs-no-alerting",
+      "note": "direct",
+      "detected": true
+     }
+    ]
+   }
+  },
+  "planted": 36,
+  "detected": 36,
+  "benign_false_positives": [
+   "data_secrets/data-no-provenance"
+  ],
+  "extension_rules": 36
+ },
+ "exp_b_scale": {
+  "100_benign": {
+   "files": 101,
+   "median_s": 0.0071,
+   "min_s": 0.0069,
+   "findings": 5,
+   "grade": "B",
+   "score": null,
+   "planted_secrets": 0
+  },
+  "100_seeded": {
+   "files": 101,
+   "median_s": 0.0073,
+   "min_s": 0.0069,
+   "findings": 6,
+   "grade": "F",
+   "score": null,
+   "planted_secrets": 1
+  },
+  "500_benign": {
+   "files": 501,
+   "median_s": 0.0276,
+   "min_s": 0.0269,
+   "findings": 5,
+   "grade": "B",
+   "score": null,
+   "planted_secrets": 0
+  },
+  "500_seeded": {
+   "files": 501,
+   "median_s": 0.0279,
+   "min_s": 0.0274,
+   "findings": 6,
+   "grade": "F",
+   "score": null,
+   "planted_secrets": 1
+  },
+  "1000_benign": {
+   "files": 1001,
+   "median_s": 0.0513,
+   "min_s": 0.0508,
+   "findings": 5,
+   "grade": "B",
+   "score": null,
+   "planted_secrets": 0
+  },
+  "1000_seeded": {
+   "files": 1001,
+   "median_s": 0.0524,
+   "min_s": 0.0519,
+   "findings": 7,
+   "grade": "F",
+   "score": null,
+   "planted_secrets": 2
+  },
+  "2500_benign": {
+   "files": 2501,
+   "median_s": 0.128,
+   "min_s": 0.127,
+   "findings": 5,
+   "grade": "B",
+   "score": null,
+   "planted_secrets": 0
+  },
+  "2500_seeded": {
+   "files": 2501,
+   "median_s": 0.1267,
+   "min_s": 0.1255,
+   "findings": 10,
+   "grade": "F",
+   "score": null,
+   "planted_secrets": 5
+  },
+  "5000_benign": {
+   "files": 5001,
+   "median_s": 0.2675,
+   "min_s": 0.2555,
+   "findings": 5,
+   "grade": "B",
+   "score": null,
+   "planted_secrets": 0
+  },
+  "5000_seeded": {
+   "files": 5001,
+   "median_s": 0.2658,
+   "min_s": 0.2615,
+   "findings": 15,
+   "grade": "F",
+   "score": null,
+   "planted_secrets": 10
+  }
+ }
+}
