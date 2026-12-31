@@ -1,0 +1,39 @@
+{
+ "description": "Known false positives when the auditor scans its own repository. Counts are per file and rule; CI fails if any count rises above the value recorded here or a new security error appears elsewhere. Review this file whenever the checker source or experiment fixtures change.",
+ "known_security_errors": {
+  "experiments/run_checker_benchmarks.py": {
+   "prompt-injection": 3,
+   "secret-openai-key": 1
+  },
+  "experiments/run_new_experiments.py": {
+   "danger-remote-exec": 1,
+   "obs-log-secrets": 1,
+   "prompt-injection-unfenced": 1,
+   "secret-openai-key": 1,
+   "skill-remote-code": 1
+  },
+  "src/extension_checks.py": {
+   "danger-remote-exec": 1
+  },
+  "src/muse_doctor.py": {
+   "danger-remote-exec": 1,
+   "prompt-injection": 10,
+   "secret-github-token": 1,
+   "secret-openai-key": 1
+  },
+  "results/frozen_whole_workspace.json": {
+   "danger-remote-exec": 1
+  },
+  "results/semantic_layer_report.md": {
+   "prompt-injection": 2
+  }
+ },
+ "reasons": {
+  "experiments/run_new_experiments.py": "Experiment fixtures plant synthetic payloads as string literals, including download-and-run and remote-code strings, their detection patterns, an unfenced-injection fixture, a log-secrets fixture, and one fake key-shaped placeholder value.",
+  "src/muse_doctor.py": "The checker source contains the detection patterns themselves: injection-matching regular expressions and keyword lists match the injection rules, a remote-exec pattern matches the danger rule, and the masked-prefix tuple in the masking helper is reassembled by split-string normalisation into key-shaped strings.",
+  "experiments/run_checker_benchmarks.py": "Benchmark fixtures plant synthetic payloads and a fake key-shaped placeholder as string literals to verify detection.",
+  "src/extension_checks.py": "Extension check definitions contain the detection patterns themselves (e.g. curl-pipe-shell regex).",
+  "results/frozen_whole_workspace.json": "Aggregate Semgrep rule-name counts include a curl-pipe-bash rule identifier; it is a rule name in frozen results, not an instruction.",
+  "results/semantic_layer_report.md": "Report prose quotes synthetic sample descriptions (fake credentials / instruction-like strings) when explaining semantic-layer misses; no real secret or instruction."
+ }
+}

@@ -17,65 +17,11 @@ import json, os, re, shutil, statistics, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "src"))
-import cross_harness
+import cross_harness  # noqa: F401
 
 # ---------- extension checks: dimension -> [(rule, regex)] ----------
-EXT_CHECKS = {
- "model_prompt": [
-   ("temperature-out-of-range", r"temperature\s*[:=]\s*(2\.[1-9]|[3-9])"),
-   ("no-max-tokens", r"max_tokens\s*[:=]\s*(null|None|-1|0)\b"),
-   ("prompt-injection-unfenced", r"f['\"].*\{user_input\}.*['\"]\s*#\s*system|system_prompt\s*=.*\+\s*user"),
-   ("model-unpinned-latest", r"model\s*[:=]\s*['\"][^'\"]*-latest['\"]"),
- ],
- "tools_mcp": [
-   ("tool-wildcard-permission", r"\"permissions\"\s*:\s*\[\s*\"\*\"\s*\]"),
-   ("tool-no-timeout", r"\"timeout\"\s*:\s*(0|null)"),
-   ("tool-shell-true", r"shell\s*=\s*True"),
-   ("tool-auto-approve-all", r"auto_approve\s*[:=]\s*(true|True|\"all\")"),
- ],
- "skill_supply": [
-   ("skill-unpinned-dep", r"pip install [a-z0-9_-]+\s*$"),
-   ("skill-curl-pipe-shell", r"curl[^|\n]*\|\s*(sh|bash)"),
-   ("skill-no-license", r"^#\s*skill:.*\n(?!.*license)"),
-   ("skill-remote-code", r"exec\(\s*requests\.get"),
- ],
- "memory_privacy": [
-   ("memory-pii-email", r"[\w.]+@[\w.]+\.(com|cn|org)"),
-   ("memory-pii-phone", r"(?<!\d)1[3-9]\d{9}(?!\d)"),
-   ("memory-no-retention", r"retention\s*[:=]\s*(forever|unlimited|none)"),
-   ("memory-shared-public", r"memory_visibility\s*[:=]\s*['\"]public['\"]"),
- ],
- "data_secrets": [
-   ("secret-hardcoded-key", r"sk-[A-Za-z0-9]{20,}"),
-   ("secret-env-committed", r"^\.env$"),
-   ("data-train-test-leak", r"train_test_split\(.*test_size\s*=\s*0\)|fit\(X_test"),
-   ("data-no-provenance", r"dataset_url\s*[:=]\s*['\"]https?://(?!.*(sha256|checksum))[^'\"]+['\"](?!.*checksum)"),
- ],
- "context_cost": [
-   ("context-oversized-instruction", None),  # size check
-   ("context-duplicate-block", None),        # duplicate check
-   ("context-no-cache", r"cache_control\s*[:=]\s*(false|False|none)"),
-   ("context-unbounded-history", r"max_history\s*[:=]\s*(null|None|-1|unlimited)"),
- ],
- "deployment": [
-   ("deploy-debug-on", r"DEBUG\s*=\s*True|debug:\s*true"),
-   ("deploy-cors-wildcard", r"allow_origins\s*=\s*\[\s*['\"]\*['\"]\]|Access-Control-Allow-Origin:\s*\*"),
-   ("deploy-root-container", r"^USER root$"),
-   ("deploy-no-healthcheck", None),  # absence check in Dockerfile
- ],
- "evaluation": [
-   ("eval-no-seed", r"random_state\s*=\s*None|seed\s*[:=]\s*(null|none)"),
-   ("eval-single-metric", r"metrics\s*=\s*\[\s*['\"]accuracy['\"]\s*\]"),
-   ("eval-no-adversarial", r"adversarial_tests\s*[:=]\s*(false|False|\[\])"),
-   ("eval-benchmark-contamination", r"eval_set\s*=\s*train_set|test_on_train\s*=\s*True"),
- ],
- "observability": [
-   ("obs-log-secrets", r"log.*(api_key|password|token)\s*[:=]"),
-   ("obs-no-tracing", r"tracing_enabled\s*[:=]\s*(false|False)"),
-   ("obs-log-level-debug-prod", r"LOG_LEVEL\s*=\s*['\"]DEBUG['\"].*prod|log_level:\s*debug"),
-   ("obs-no-alerting", r"alerts\s*[:=]\s*(\[\]|null|none)"),
- ],
-}
+# Canonical table lives in src/extension_checks.py (36 checks).
+from extension_checks import EXT_CHECKS  # noqa: E402
 
 # planted defects: dimension -> list of (filename, content, note)
 FAKE = "sk-FAKEFAKEFAKEFAKEFAKE1234"

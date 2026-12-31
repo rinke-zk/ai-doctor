@@ -1,0 +1,210 @@
+{
+ "n_repos_with_score": 25,
+ "of_corpus_repos": 26,
+ "missing_repos": [],
+ "incomplete_repos": [
+  {
+   "repo": "pydantic/pydantic-ai",
+   "status": "error",
+   "seconds": null,
+   "exit_code": null
+  }
+ ],
+ "scores_sorted": [
+  28.4,
+  34.2,
+  35.4,
+  36.0,
+  41.6,
+  42.1,
+  45.5,
+  51.8,
+  52.9,
+  53.3,
+  56.0,
+  60.7,
+  64.0,
+  64.9,
+  65.8,
+  67.6,
+  67.8,
+  68.0,
+  72.4,
+  75.5,
+  91.4,
+  91.7,
+  97.0,
+  99.4,
+  100.0
+ ],
+ "per_repo": {
+  "agentsmd/agents.md": {
+   "score": 97.0,
+   "grade": "A",
+   "findings": 5,
+   "n_files": 62
+  },
+  "Blazity/next-enterprise": {
+   "score": 91.7,
+   "grade": "D",
+   "findings": 8,
+   "n_files": 98
+  },
+  "cloudflare/agents": {
+   "score": 42.1,
+   "grade": "F",
+   "findings": 148,
+   "n_files": 3254
+  },
+  "DietrichGebert/ponytail": {
+   "score": 75.5,
+   "grade": "F",
+   "findings": 34,
+   "n_files": 234
+  },
+  "wshobson/agents": {
+   "score": 34.2,
+   "grade": "F",
+   "findings": 252,
+   "n_files": 1254
+  },
+  "anthropics/skills": {
+   "score": 64.9,
+   "grade": "F",
+   "findings": 42,
+   "n_files": 484
+  },
+  "obra/superpowers": {
+   "score": 64.0,
+   "grade": "F",
+   "findings": 31,
+   "n_files": 239
+  },
+  "PatrickJS/awesome-cursorrules": {
+   "score": 60.7,
+   "grade": "F",
+   "findings": 17,
+   "n_files": 295
+  },
+  "sanjeed5/awesome-cursor-rules-mdc": {
+   "score": 53.3,
+   "grade": "F",
+   "findings": 67,
+   "n_files": 1150
+  },
+  "flyeric0212/cursor-rules": {
+   "score": 99.4,
+   "grade": "A",
+   "findings": 1,
+   "n_files": 44
+  },
+  "modelcontextprotocol/servers": {
+   "score": 51.8,
+   "grade": "F",
+   "findings": 70,
+   "n_files": 533
+  },
+  "ChromeDevTools/chrome-devtools-mcp": {
+   "score": 72.4,
+   "grade": "F",
+   "findings": 35,
+   "n_files": 450
+  },
+  "upstash/context7": {
+   "score": 52.9,
+   "grade": "F",
+   "findings": 89,
+   "n_files": 689
+  },
+  "browser-use/browser-use": {
+   "score": 45.5,
+   "grade": "F",
+   "findings": 49,
+   "n_files": 144
+  },
+  "mem0ai/mem0": {
+   "score": 28.4,
+   "grade": "F",
+   "findings": 275,
+   "n_files": 1843
+  },
+  "google-gemini/gemini-cli": {
+   "score": 35.4,
+   "grade": "F",
+   "findings": 303,
+   "n_files": 3089
+  },
+  "ciembor/agent-rules-books": {
+   "score": 100.0,
+   "grade": "A",
+   "findings": 15,
+   "n_files": 215
+  },
+  "dustinlyons/nixos-config": {
+   "score": 91.4,
+   "grade": "A",
+   "findings": 9,
+   "n_files": 36
+  },
+  "hoangnb24/repository-harness": {
+   "score": 68.0,
+   "grade": "F",
+   "findings": 17,
+   "n_files": 121
+  },
+  "Graphify-Labs/graphify": {
+   "score": 65.8,
+   "grade": "F",
+   "findings": 90,
+   "n_files": 1510
+  },
+  "D4Vinci/Scrapling": {
+   "score": 56.0,
+   "grade": "F",
+   "findings": 260,
+   "n_files": 704
+  },
+  "openai/openai-agents-python": {
+   "score": 36.0,
+   "grade": "F",
+   "findings": 285,
+   "n_files": 1947
+  },
+  "huggingface/smolagents": {
+   "score": 67.8,
+   "grade": "F",
+   "findings": 73,
+   "n_files": 136
+  },
+  "langchain-ai/langgraph": {
+   "score": 67.6,
+   "grade": "F",
+   "findings": 66,
+   "n_files": 714
+  },
+  "anthropics/claude-quickstarts": {
+   "score": 41.6,
+   "grade": "F",
+   "findings": 46,
+   "n_files": 884
+  }
+ },
+ "grades": {
+  "A": 4,
+  "D": 1,
+  "F": 20
+ },
+ "mean": 62.54,
+ "median": 64.0,
+ "percentiles_nearest_rank": {
+  "p0": 28.4,
+  "p10": 35.4,
+  "p25": 45.5,
+  "p50": 64.0,
+  "p75": 72.4,
+  "p90": 97.0,
+  "p100": 100.0
+ },
+ "percentile_method": "nearest-rank: value at rank ceil(q/100*n) in sorted scores (p0 = min). Median is the usual middle average and may differ from p50. Convenience sample of public repos, not a population norm; n=25 of 26 (see missing_repos/incomplete_repos).",
+ "source": "experiments/real-raw/cell-ours-*.json score/grade fields (cross_harness.audit total/grade), recomputed by experiments/freeze_whole_workspace.py"
+}

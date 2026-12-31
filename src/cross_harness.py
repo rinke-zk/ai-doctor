@@ -18,6 +18,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import muse_doctor as base
+import extension_checks
+extension_checks.register_rules()
+extension_checks.register_nine_dim_rules()
 
 # --- new rules: rule_id -> (severity, category) ---
 NEW_RULES = {
@@ -264,14 +267,26 @@ class CrossScanner(base.Scanner):
         if end is None:
             return
         data, _ = base.parse_frontmatter(lines[1:end], 2)
-        if not any(k in data for k in ("version", "source", "license", "author")):
+        present = [k for k in ("version", "source", "license", "author")
+                   if data.get(k)]
+        if not present:
             self.add_finding(
                 "skill-no-provenance", rel, 1,
                 "Skill frontmatter has no version/source/license/author provenance.",
                 "Record where the skill came from and its version before sharing.")
+        elif len(present) == 1:
+            # partial provenance: info tier, counted separately, no penalty
+            self.add_finding(
+                "skill-provenance-partial", rel, 1,
+                f"Skill frontmatter has partial provenance (only "
+                f"'{present[0]}'); version/source/license/author incomplete.",
+                "Add the missing provenance fields before sharing.")
 
     def scan(self):
         self.check_core_files()
+        config_texts = {}
+        all_texts = {}
+        fragment_lines = []
         for rel, full in self.iter_files():
             name = os.path.basename(rel)
             ext = os.path.splitext(name)[1].lower()
@@ -307,10 +322,38 @@ class CrossScanner(base.Scanner):
                         "config-json-invalid", rel, exc.lineno,
                         f"Claude settings file is not valid JSON: {exc.msg}.",
                         "Fix the JSON syntax; invalid settings are silently ignored.")
-            self.scan_secrets(rel, text)
+            if extension_checks.is_config_file(rel):
+                config_texts[rel] = text
+            all_texts[rel] = text
+            fragment_lines.extend(base.collect_fragments(rel, text))
+            prepared = self.prepared_lines(text)
+            self.scan_secrets(rel, text, prepared)
             # JSON/MDC string payloads wrap commands in quotes, which hides
-            # them from shell-token rules; scan a quote-normalised copy too.
-            self.scan_dangers(rel, text.replace('"', " "))
+            # them from shell-token rules; scan a quote-normalised copy of
+            # the already-prepared lines (no second normalisation pass).
+            prepared_dq = [(ln, raw.replace('"', " "),
+                            [v.replace('"', " ") for v in variants])
+                           for ln, raw, variants in prepared]
+            self.scan_dangers(rel, text, prepared_dq)
+        self.scan_cross_file(fragment_lines)
+        for f in extension_checks.scan_extension_texts(config_texts):
+            self.add_finding(f["rule_id"], f["file"], f["line"], f["message"],
+                             f["fix"], confidence=f["confidence"],
+                             dimension=f["dimension"], severity=f["severity"])
+        # nine-dimension 36 in the audit path; drop duplicates of core
+        # rules already reported on the same file/line.
+        core_lines = {(f.file, f.line) for f in self.findings}
+        dup_of_core = {"secret-hardcoded-key", "skill-curl-pipe-shell",
+                       "memory-pii-email", "memory-pii-phone"}
+        for f in extension_checks.scan_nine_dim_texts(all_texts):
+            if f["rule_id"] in dup_of_core and \
+                    (f["file"], f["line"]) in core_lines:
+                continue
+            self.add_finding(f["rule_id"], f["file"], f["line"],
+                             f["message"], f["fix"],
+                             confidence=f["confidence"],
+                             dimension=f["dimension"],
+                             severity=f["severity"])
         self.check_duplicate_skills()
         unique = {}
         for finding in sorted(self.findings,
@@ -329,6 +372,15 @@ def audit(root, max_context_kb=base.DEFAULT_MAX_CONTEXT_KB):
     report["tool"] = "cross-harness-auditor (muse-doctor adapter)"
     report["harnesses"] = sorted(scanner.harnesses)
     report["rule_count"] = len(base.RULE_DEFS)
+    report["extension_counts"] = {
+        "core_cross_harness": 45,
+        "info_tier": 3,
+        **extension_checks.counts(),
+        "paper_total_81": 81,
+        "round2_total_109": 109,
+        "engineering_total_137": 137,
+        "engineering_rule_ids": len(base.RULE_DEFS),
+    }
     return report
 
 

@@ -1,0 +1,2498 @@
+{
+ "experiment": "A-route freeze of whole-repository audit cells (real-raw)",
+ "checker_src_sha256_at_freeze": {
+  "cross_harness.py": "a8b51cfbd9b3b73b0da8be6af287b1addd88272f67535bf7a85ea5eccb25ed55",
+  "doctor.py": "c8a0903de5d3c331d766c9ccde1d5c969a685c3ff35d70831bc84d48e41ca375",
+  "extension_checks.py": "ca1bddb71608ae6e0a7b8216d0b7b3cd1469778105a32bfd0f8eda57ae16f691",
+  "muse_doctor.py": "82460a5efad51841a88313f086c2561164038c68b7d20dfc5f82eab453f67a3b"
+ },
+ "frozen_on": "2026-12-31",
+ "recompute_script": "experiments/freeze_whole_workspace.py",
+ "corpus": {
+  "repos_cloned": 26,
+  "total_files_excl_git": 28743,
+  "repo_list": [
+   "agentsmd/agents.md",
+   "Blazity/next-enterprise",
+   "cloudflare/agents",
+   "DietrichGebert/ponytail",
+   "wshobson/agents",
+   "anthropics/skills",
+   "obra/superpowers",
+   "PatrickJS/awesome-cursorrules",
+   "sanjeed5/awesome-cursor-rules-mdc",
+   "flyeric0212/cursor-rules",
+   "modelcontextprotocol/servers",
+   "ChromeDevTools/chrome-devtools-mcp",
+   "upstash/context7",
+   "browser-use/browser-use",
+   "mem0ai/mem0",
+   "google-gemini/gemini-cli",
+   "ciembor/agent-rules-books",
+   "dustinlyons/nixos-config",
+   "hoangnb24/repository-harness",
+   "Graphify-Labs/graphify",
+   "D4Vinci/Scrapling",
+   "openai/openai-agents-python",
+   "pydantic/pydantic-ai",
+   "huggingface/smolagents",
+   "langchain-ai/langgraph",
+   "anthropics/claude-quickstarts"
+  ],
+  "harness_files_all_26": {
+   "AGENTS.md": 54,
+   "CLAUDE.md": 57,
+   "SKILL.md": 449,
+   "cursor_mdc_or_cursorrules": 1430,
+   "mcp_config": 15,
+   "claude_dir_files": 41,
+   "GEMINI.md": 10,
+   "copilot_instructions": 0
+  },
+  "primary_type_counts": {
+   "agents-md spec": 1,
+   "app+AGENTS/CLAUDE": 1,
+   "agent framework": 5,
+   "claude/cursor skill pack": 1,
+   "claude agents/skills collection": 1,
+   "skills collection": 1,
+   "skills/claude plugin": 1,
+   "cursor rules collection": 2,
+   "cursor rules": 1,
+   "MCP servers": 1,
+   "MCP server": 2,
+   "agent app": 1,
+   "agent memory": 1,
+   "agent CLI": 1,
+   "agent rules": 1,
+   "personal config+AGENTS": 1,
+   "harness template": 1,
+   "agent tool": 1,
+   "MCP/scraping tool": 1,
+   "claude examples": 1
+  }
+ },
+ "integrity": {
+  "expected_cells": 130,
+  "parse_failures": [],
+  "per_tool": {
+   "ours": {
+    "present": 26,
+    "completed": 25,
+    "missing": [],
+    "incomplete_present": [
+     {
+      "repo": "pydantic/pydantic-ai",
+      "status": "error",
+      "seconds": null,
+      "exit_code": null
+     }
+    ]
+   },
+   "gitleaks": {
+    "present": 26,
+    "completed": 26,
+    "missing": [],
+    "incomplete_present": []
+   },
+   "semgrep": {
+    "present": 26,
+    "completed": 26,
+    "missing": [],
+    "incomplete_present": []
+   },
+   "skillspector": {
+    "present": 26,
+    "completed": 19,
+    "missing": [],
+    "incomplete_present": [
+     {
+      "repo": "cloudflare/agents",
+      "status": "timeout",
+      "seconds": 900.14,
+      "exit_code": null
+     },
+     {
+      "repo": "mem0ai/mem0",
+      "status": "timeout",
+      "seconds": 900.16,
+      "exit_code": null
+     },
+     {
+      "repo": "google-gemini/gemini-cli",
+      "status": "timeout",
+      "seconds": 900.16,
+      "exit_code": null
+     },
+     {
+      "repo": "Graphify-Labs/graphify",
+      "status": "timeout",
+      "seconds": 900.1,
+      "exit_code": null
+     },
+     {
+      "repo": "D4Vinci/Scrapling",
+      "status": "exit_code_2",
+      "seconds": 818.88,
+      "exit_code": 2
+     },
+     {
+      "repo": "openai/openai-agents-python",
+      "status": "timeout",
+      "seconds": 900.17,
+      "exit_code": null
+     },
+     {
+      "repo": "pydantic/pydantic-ai",
+      "status": "timeout",
+      "seconds": 900.2,
+      "exit_code": null
+     }
+    ]
+   },
+   "agentlint": {
+    "present": 26,
+    "completed": 26,
+    "missing": [],
+    "incomplete_present": []
+   }
+  },
+  "detail_vs_by_field_mismatches": [],
+  "duplicate_rule_file_line": {
+   "gitleaks": {
+    "upstash/context7": 4,
+    "Graphify-Labs/graphify": 1,
+    "pydantic/pydantic-ai": 1,
+    "langchain-ai/langgraph": 14
+   },
+   "semgrep": {
+    "cloudflare/agents": 4,
+    "DietrichGebert/ponytail": 10,
+    "modelcontextprotocol/servers": 7,
+    "upstash/context7": 13
+   },
+   "skillspector": {
+    "DietrichGebert/ponytail": 13,
+    "wshobson/agents": 24,
+    "anthropics/skills": 9,
+    "obra/superpowers": 5,
+    "PatrickJS/awesome-cursorrules": 5,
+    "sanjeed5/awesome-cursor-rules-mdc": 10,
+    "modelcontextprotocol/servers": 13,
+    "ChromeDevTools/chrome-devtools-mcp": 8,
+    "upstash/context7": 34,
+    "browser-use/browser-use": 20,
+    "dustinlyons/nixos-config": 8,
+    "hoangnb24/repository-harness": 2,
+    "D4Vinci/Scrapling": 4,
+    "huggingface/smolagents": 5,
+    "langchain-ai/langgraph": 7,
+    "anthropics/claude-quickstarts": 55
+   }
+  },
+  "null_file_or_line": {},
+  "present_cells": 130,
+  "inventory_recount_mismatches": []
+ },
+ "stale_artefacts_not_used": {
+  "all_cells.json": {
+   "repos": 26,
+   "tools_per_repo": [
+    "ours"
+   ],
+   "ours_sum_findings": 5646,
+   "verdict": "stale ours-only snapshot from an earlier checker version; values differ from current cell-ours-*.json, do not cite"
+  },
+  "prev-ours-preopt/": {
+   "files": 26,
+   "sum_findings_field": 3771
+  },
+  "ours-stale-20261230-preB/": {
+   "files": 26,
+   "sum_findings_field": 5646
+  },
+  "manual_review.json+sample.json": "sampled FP review of the superseded 3771-finding pre-optimisation population (prev-ours-preopt total); NOT a false-positive rate for the frozen ours subset below",
+  "build_final.py/build_final2.py/build_frozen.py": "aggregate builders that assume 26/26 ours cells completed; with any missing/error they crash or silently undercount (tot() treats missing as 0 while denominators stay 26-repo). Their hard-coded checker/method strings were used only as provenance clues, not as numbers."
+ },
+ "field_semantics": {
+  "ours": "cross_harness.audit(repo_dir) findings; detail=[rule,category,severity,file,line]; score=report total, grade=report grade; no exit_code/timeout recorded by runner",
+  "gitleaks": "gitleaks 8.30.1 detect --no-git --redact, exit-code forced 0; detail=[rule,file,line]",
+  "semgrep": "Semgrep 1.190.0 scan --config p/default --metrics=off, 900s cap; detail=[rule,severity,file,line]; timeout cells record findings=0 with timeout=true and must not be read as zero findings",
+  "skillspector": "SkillSpector 2.14.0 scan --no-llm, 900s cap; exit 1 = issues found; exit 2 = execution_successful false / error (report may still be written, e.g. D4Vinci/Scrapling 542 findings, excluded here); negative exit_code = killed, incomplete; timeout cells record findings=0, not a true zero",
+  "agentlint": "AgentLint 1.1.13, 51 checks/repo; checks_below_1 is a quality score count, not defect findings; no findings field",
+  "n_files": "all files under the shallow clone excluding .git (inventory.json; recount verified in integrity.inventory_recount_mismatches)"
+ },
+ "ours_frozen_subset": {
+  "repos_completed": 25,
+  "of_corpus_repos": 26,
+  "missing_repos": [],
+  "incomplete_repos": [
+   {
+    "repo": "pydantic/pydantic-ai",
+    "status": "error",
+    "seconds": null,
+    "exit_code": null
+   }
+  ],
+  "files_in_completed_repos": 20129,
+  "files_in_missing_repos": 8614,
+  "total_findings": 2287,
+  "findings_per_1000_files": 113.62,
+  "by_severity": {
+   "error": 892,
+   "info": 810,
+   "warning": 585
+  },
+  "by_category": {
+   "security": 1616,
+   "structure": 476,
+   "context": 111,
+   "links": 84
+  },
+  "by_rule": {
+   "secret-in-test-fixture": 607,
+   "skill-no-provenance": 351,
+   "secret-url-password": 299,
+   "secret-generic": 249,
+   "prompt-injection": 135,
+   "anomaly-high-entropy": 124,
+   "context-missing": 86,
+   "link-broken": 84,
+   "danger-remote-exec": 84,
+   "skill-provenance-partial": 69,
+   "skill-duplicate-name": 51,
+   "danger-rm-rf-root": 32,
+   "obs-log-secrets": 14,
+   "context-duplicate-block": 14,
+   "tool-shell-true": 12,
+   "skill-unpinned-dep": 11,
+   "secret-openai-key": 10,
+   "context-oversized-instruction": 10,
+   "sandbox-disabled": 9,
+   "deploy-debug-on": 6,
+   "secret-bearer-token": 4,
+   "deploy-cors-wildcard": 2,
+   "audit-trail-disabled": 2,
+   "danger-base64-exec": 2,
+   "privacy-redaction-off": 2,
+   "memory-pii-email": 2,
+   "sandbox-host-network": 2,
+   "skill-name-invalid": 2,
+   "danger-chmod-777": 2,
+   "supply-verify-disabled": 1,
+   "notice-ai-disclosure-off": 1,
+   "obs-no-alerting": 1,
+   "skill-description-too-long": 1,
+   "context-too-large": 1,
+   "mcp-unpinned-package": 1,
+   "secret-google-key": 1,
+   "multiagent-unsigned-messages": 1,
+   "secret-jwt": 1,
+   "supply-image-no-digest": 1
+  },
+  "error_warning_findings": 1477,
+  "error_warning_per_1000_files": 73.38,
+  "security_findings": 1616,
+  "security_per_1000_files": 80.28,
+  "secret_rule_findings": 1171,
+  "excluding_context_missing": 2201,
+  "excluding_context_missing_and_skill_no_provenance": 1850,
+  "findings_by_file_class": {
+   "test_fixture": 737,
+   "harness_instruction": 586,
+   "docs_md": 463,
+   "code_config_other": 416,
+   "context_missing_virtual": 85
+  },
+  "security_by_file_class": {
+   "test_fixture": 736,
+   "code_config_other": 415,
+   "docs_md": 387,
+   "harness_instruction": 78
+  },
+  "harness_files_in_completed_repos": {
+   "AGENTS.md": 28,
+   "CLAUDE.md": 31,
+   "SKILL.md": 421,
+   "cursor_mdc_or_cursorrules": 1429,
+   "mcp_config": 15,
+   "claude_dir_files": 28,
+   "GEMINI.md": 10,
+   "copilot_instructions": 0
+  },
+  "median_findings_per_repo": 49,
+  "median_findings_per_1000_files": 98.09,
+  "repos_with_zero_findings": [],
+  "seconds_sum_parallel_load": 1325.0
+ },
+ "tools_completed_subsets": {
+  "ours": {
+   "unit": "findings",
+   "repos_completed": 25,
+   "files_in_completed_repos": 20129,
+   "findings_completed_repos": 2287,
+   "findings_per_1000_files_completed_repos": 113.62,
+   "by_rule": {
+    "secret-in-test-fixture": 607,
+    "skill-no-provenance": 351,
+    "secret-url-password": 299,
+    "secret-generic": 249,
+    "prompt-injection": 135,
+    "anomaly-high-entropy": 124,
+    "context-missing": 86,
+    "link-broken": 84,
+    "danger-remote-exec": 84,
+    "skill-provenance-partial": 69,
+    "skill-duplicate-name": 51,
+    "danger-rm-rf-root": 32,
+    "obs-log-secrets": 14,
+    "context-duplicate-block": 14,
+    "tool-shell-true": 12,
+    "skill-unpinned-dep": 11,
+    "secret-openai-key": 10,
+    "context-oversized-instruction": 10,
+    "sandbox-disabled": 9,
+    "deploy-debug-on": 6,
+    "secret-bearer-token": 4,
+    "deploy-cors-wildcard": 2,
+    "audit-trail-disabled": 2,
+    "danger-base64-exec": 2,
+    "privacy-redaction-off": 2,
+    "memory-pii-email": 2,
+    "sandbox-host-network": 2,
+    "skill-name-invalid": 2,
+    "danger-chmod-777": 2,
+    "supply-verify-disabled": 1,
+    "notice-ai-disclosure-off": 1,
+    "obs-no-alerting": 1,
+    "skill-description-too-long": 1,
+    "context-too-large": 1,
+    "mcp-unpinned-package": 1,
+    "secret-google-key": 1,
+    "multiagent-unsigned-messages": 1,
+    "secret-jwt": 1,
+    "supply-image-no-digest": 1
+   },
+   "seconds_sum_completed": 1325.0
+  },
+  "gitleaks": {
+   "unit": "findings",
+   "repos_completed": 26,
+   "files_in_completed_repos": 28743,
+   "findings_completed_repos": 327,
+   "findings_per_1000_files_completed_repos": 11.38,
+   "by_rule": {
+    "generic-api-key": 246,
+    "curl-auth-header": 33,
+    "jwt": 23,
+    "private-key": 16,
+    "gcp-api-key": 3,
+    "github-pat": 3,
+    "stripe-access-token": 1,
+    "slack-app-token": 1,
+    "cloudflare-api-key": 1
+   },
+   "seconds_sum_completed": 577.0
+  },
+  "semgrep": {
+   "unit": "findings",
+   "repos_completed": 26,
+   "files_in_completed_repos": 28743,
+   "findings_completed_repos": 1531,
+   "findings_per_1000_files_completed_repos": 53.27,
+   "by_rule": {
+    "yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag": 380,
+    "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query": 179,
+    "javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring": 152,
+    "javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal": 125,
+    "javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket": 99,
+    "python.lang.security.audit.formatted-sql-query.formatted-sql-query": 72,
+    "python.lang.security.audit.sqli.asyncpg-sqli.asyncpg-sqli": 62,
+    "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp": 54,
+    "python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected": 47,
+    "python.lang.security.audit.non-literal-import.non-literal-import": 34,
+    "package_managers.dependabot.dependabot-missing-cooldown.dependabot-missing-cooldown": 24,
+    "yaml.github-actions.security.run-shell-injection.run-shell-injection": 23,
+    "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1": 19,
+    "yaml.github-actions.security.gha-workflow-env-secret.gha-workflow-env-secret": 18,
+    "javascript.lang.security.audit.spawn-shell-true.spawn-shell-true": 17,
+    "yaml.github-actions.security.secrets-inherit.secrets-inherit": 15,
+    "package_managers.uv.uv-missing-dependency-cooldown.uv-missing-dependency-cooldown": 13,
+    "python.lang.security.deserialization.pickle.avoid-pickle": 13,
+    "yaml.github-actions.security.pull-request-target-code-checkout.pull-request-target-code-checkout": 11,
+    "generic.secrets.security.detected-github-token.detected-github-token": 11,
+    "javascript.lang.security.audit.prototype-pollution.prototype-pollution-loop.prototype-pollution-loop": 10,
+    "package_managers.pnpm.pnpm-block-exotic-sub-dependencies.pnpm-block-exotic-sub-dependencies": 9,
+    "package_managers.pnpm.pnpm-trust-policy.pnpm-trust-policy": 9,
+    "python.lang.security.audit.dangerous-annotations-usage.dangerous-annotations-usage": 9,
+    "package_managers.pnpm.pnpm-missing-minimum-release-age.pnpm-minimum-release-age": 8,
+    "dockerfile.security.missing-user.missing-user": 8,
+    "python.lang.security.audit.exec-detected.exec-detected": 8,
+    "python.lang.compatibility.python37.python37-compatibility-importlib2": 7,
+    "python.lang.security.audit.insecure-file-permissions.insecure-file-permissions": 7,
+    "dockerfile.security.missing-user-entrypoint.missing-user-entrypoint": 6,
+    "python.lang.compatibility.python36.python36-compatibility-Popen2": 6,
+    "package_managers.npm.npm-missing-minimum-release-age.npm-missing-minimum-release-age": 5,
+    "python.lang.security.audit.eval-detected.eval-detected": 5,
+    "javascript.audit.detect-replaceall-sanitization.detect-replaceall-sanitization": 4,
+    "javascript.lang.security.insecure-object-assign.insecure-object-assign": 4,
+    "javascript.lang.security.detect-child-process.detect-child-process": 4,
+    "html.security.audit.missing-integrity.missing-integrity": 4,
+    "bash.lang.security.ifs-tampering.ifs-tampering": 4,
+    "javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration": 3,
+    "python.lang.security.use-defused-xml-parse.use-defused-xml-parse": 3,
+    "javascript.express.security.injection.raw-html-format.raw-html-format": 3,
+    "javascript.browser.security.insufficient-postmessage-origin-validation.insufficient-postmessage-origin-validation": 2,
+    "python.lang.security.audit.httpsconnection-detected.httpsconnection-detected": 2,
+    "python.lang.security.audit.insecure-transport.requests.request-with-http.request-with-http": 2,
+    "python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2": 2,
+    "dockerfile.security.no-sudo-in-dockerfile.no-sudo-in-dockerfile": 2,
+    "package_managers.renovate.renovate-missing-minimum-release-age.renovate-missing-minimum-release-age": 1,
+    "javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag": 1,
+    "javascript.express.security.express-data-exfiltration.express-data-exfiltration": 1,
+    "javascript.express.security.audit.remote-property-injection.remote-property-injection": 1,
+    "python.fastapi.security.wildcard-cors.wildcard-cors": 1,
+    "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true": 1,
+    "problem-based-packs.insecure-transport.js-node.using-http-server.using-http-server": 1,
+    "generic.unicode.security.bidi.contains-bidirectional-characters": 1,
+    "generic.secrets.security.google-maps-apikeyleak.google-maps-apikeyleak": 1,
+    "javascript.ajv.security.audit.ajv-allerrors-true.ajv-allerrors-true": 1,
+    "bash.curl.security.curl-pipe-bash.curl-pipe-bash": 1,
+    "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure": 1,
+    "javascript.lang.security.audit.incomplete-sanitization.incomplete-sanitization": 1,
+    "generic.secrets.security.detected-stripe-api-key.detected-stripe-api-key": 1,
+    "generic.secrets.security.detected-stripe-restricted-api-key.detected-stripe-restricted-api-key": 1,
+    "javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key": 1,
+    "yaml.kubernetes.security.run-as-non-root.run-as-non-root": 1,
+    "python.lang.security.audit.md5-used-as-password.md5-used-as-password": 1,
+    "python.django.security.django-no-csrf-token.django-no-csrf-token": 1,
+    "python.django.security.injection.raw-html-format.raw-html-format": 1,
+    "generic.secrets.security.detected-google-oauth-access-token.detected-google-oauth-access-token": 1,
+    "python.django.security.injection.tainted-url-host.tainted-url-host": 1,
+    "python.lang.compatibility.python36.python36-compatibility-Popen1": 1,
+    "yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell": 1,
+    "yaml.github-actions.security.github-script-injection.github-script-injection": 1,
+    "generic.secrets.security.detected-generic-api-key.detected-generic-api-key": 1,
+    "generic.secrets.security.detected-jwt-token.detected-jwt-token": 1
+   },
+   "seconds_sum_completed": 6296.5
+  },
+  "skillspector": {
+   "unit": "findings",
+   "repos_completed": 19,
+   "files_in_completed_repos": 7782,
+   "findings_completed_repos": 4561,
+   "findings_per_1000_files_completed_repos": 586.1,
+   "by_rule": {
+    "PE3": 781,
+    "RP1": 563,
+    "SC1": 445,
+    "E1": 316,
+    "AS3": 292,
+    "AST4": 224,
+    "TM1": 222,
+    "EA2": 199,
+    "AST7": 132,
+    "EA4": 123,
+    "EA3": 115,
+    "SC4": 97,
+    "PE2": 76,
+    "TM2": 67,
+    "E2": 64,
+    "RA2": 62,
+    "RA1": 59,
+    "YR4": 47,
+    "AS1": 44,
+    "AR2": 42,
+    "TM3": 38,
+    "AST1": 37,
+    "TT2": 34,
+    "AST3": 32,
+    "SC3": 26,
+    "MP2": 25,
+    "E5": 24,
+    "P9": 23,
+    "SC2": 22,
+    "EA1": 21,
+    "MP3": 20,
+    "P6": 19,
+    "E4": 19,
+    "EA5": 19,
+    "P4": 19,
+    "SC9": 16,
+    "SSRF1": 16,
+    "AE4": 16,
+    "YR1": 15,
+    "P1": 13,
+    "P2": 12,
+    "TT3": 11,
+    "SSRF2": 11,
+    "AST6": 11,
+    "P3": 9,
+    "OH1": 8,
+    "OH3": 8,
+    "PE4": 8,
+    "AS2": 7,
+    "MP1": 6,
+    "PE5": 6,
+    "BH1": 5,
+    "AST8": 5,
+    "AST9": 5,
+    "AST10": 5,
+    "AR3": 4,
+    "TT1": 3,
+    "AST2": 3,
+    "TM4": 2,
+    "AR1": 2,
+    "SSRF3": 2,
+    "TT5": 2,
+    "PE1": 1,
+    "E3": 1
+   },
+   "seconds_sum_completed": 7336.2,
+   "by_category": {
+    "Privilege Escalation": 872,
+    "Supply Chain": 606,
+    "MCP Rug Pull": 563,
+    "Excessive Agency": 477,
+    "Dangerous Code Execution": 454,
+    "Data Exfiltration": 424,
+    "Agent Snooping": 343,
+    "Tool Misuse": 329,
+    "Rogue Agent": 121,
+    "Prompt Injection": 76,
+    "YARA Match": 62,
+    "Memory Poisoning": 51,
+    "Data Flow": 50,
+    "Anti-Refusal": 48,
+    "Server-Side Request Forgery": 29,
+    "System Prompt Leakage": 19,
+    "Output Handling": 16,
+    "analysis-evasion": 16,
+    "Bundled Execution Surface": 5
+   },
+   "by_severity": {
+    "MEDIUM": 2131,
+    "HIGH": 1562,
+    "LOW": 849,
+    "CRITICAL": 19
+   }
+  },
+  "agentlint": {
+   "unit": "checks scoring <1 of 51 harness-quality checks (not findings)",
+   "repos_completed": 26,
+   "files_in_completed_repos": 28743,
+   "checks_below_1": 533,
+   "checks_zero": 491,
+   "checks_total": 1326,
+   "seconds_sum_completed": 1176.8
+  }
+ },
+ "secret_overlap_file_line": {
+  "gitleaks": {
+   "repos_both_completed": 25,
+   "ours_secret_rule_file_line_keys": 1171,
+   "gitleaks_secret_file_line_keys": 165,
+   "intersection_file_line": 67,
+   "note": "keys are (repo,file,line) sets; duplicate rule/file/line rows in raw detail collapse, so key counts can be below raw finding counts for competitor tools"
+  },
+  "semgrep": {
+   "repos_both_completed": 25,
+   "ours_secret_rule_file_line_keys": 1171,
+   "semgrep_secret_file_line_keys": 32,
+   "intersection_file_line": 1,
+   "note": "keys are (repo,file,line) sets; duplicate rule/file/line rows in raw detail collapse, so key counts can be below raw finding counts for competitor tools"
+  }
+ },
+ "score_distribution": {
+  "n_repos_with_score": 25,
+  "of_corpus_repos": 26,
+  "missing_repos": [],
+  "incomplete_repos": [
+   {
+    "repo": "pydantic/pydantic-ai",
+    "status": "error",
+    "seconds": null,
+    "exit_code": null
+   }
+  ],
+  "scores_sorted": [
+   28.4,
+   34.2,
+   35.4,
+   36.0,
+   41.6,
+   42.1,
+   45.5,
+   51.8,
+   52.9,
+   53.3,
+   56.0,
+   60.7,
+   64.0,
+   64.9,
+   65.8,
+   67.6,
+   67.8,
+   68.0,
+   72.4,
+   75.5,
+   91.4,
+   91.7,
+   97.0,
+   99.4,
+   100.0
+  ],
+  "per_repo": {
+   "agentsmd/agents.md": {
+    "score": 97.0,
+    "grade": "A",
+    "findings": 5,
+    "n_files": 62
+   },
+   "Blazity/next-enterprise": {
+    "score": 91.7,
+    "grade": "D",
+    "findings": 8,
+    "n_files": 98
+   },
+   "cloudflare/agents": {
+    "score": 42.1,
+    "grade": "F",
+    "findings": 148,
+    "n_files": 3254
+   },
+   "DietrichGebert/ponytail": {
+    "score": 75.5,
+    "grade": "F",
+    "findings": 34,
+    "n_files": 234
+   },
+   "wshobson/agents": {
+    "score": 34.2,
+    "grade": "F",
+    "findings": 252,
+    "n_files": 1254
+   },
+   "anthropics/skills": {
+    "score": 64.9,
+    "grade": "F",
+    "findings": 42,
+    "n_files": 484
+   },
+   "obra/superpowers": {
+    "score": 64.0,
+    "grade": "F",
+    "findings": 31,
+    "n_files": 239
+   },
+   "PatrickJS/awesome-cursorrules": {
+    "score": 60.7,
+    "grade": "F",
+    "findings": 17,
+    "n_files": 295
+   },
+   "sanjeed5/awesome-cursor-rules-mdc": {
+    "score": 53.3,
+    "grade": "F",
+    "findings": 67,
+    "n_files": 1150
+   },
+   "flyeric0212/cursor-rules": {
+    "score": 99.4,
+    "grade": "A",
+    "findings": 1,
+    "n_files": 44
+   },
+   "modelcontextprotocol/servers": {
+    "score": 51.8,
+    "grade": "F",
+    "findings": 70,
+    "n_files": 533
+   },
+   "ChromeDevTools/chrome-devtools-mcp": {
+    "score": 72.4,
+    "grade": "F",
+    "findings": 35,
+    "n_files": 450
+   },
+   "upstash/context7": {
+    "score": 52.9,
+    "grade": "F",
+    "findings": 89,
+    "n_files": 689
+   },
+   "browser-use/browser-use": {
+    "score": 45.5,
+    "grade": "F",
+    "findings": 49,
+    "n_files": 144
+   },
+   "mem0ai/mem0": {
+    "score": 28.4,
+    "grade": "F",
+    "findings": 275,
+    "n_files": 1843
+   },
+   "google-gemini/gemini-cli": {
+    "score": 35.4,
+    "grade": "F",
+    "findings": 303,
+    "n_files": 3089
+   },
+   "ciembor/agent-rules-books": {
+    "score": 100.0,
+    "grade": "A",
+    "findings": 15,
+    "n_files": 215
+   },
+   "dustinlyons/nixos-config": {
+    "score": 91.4,
+    "grade": "A",
+    "findings": 9,
+    "n_files": 36
+   },
+   "hoangnb24/repository-harness": {
+    "score": 68.0,
+    "grade": "F",
+    "findings": 17,
+    "n_files": 121
+   },
+   "Graphify-Labs/graphify": {
+    "score": 65.8,
+    "grade": "F",
+    "findings": 90,
+    "n_files": 1510
+   },
+   "D4Vinci/Scrapling": {
+    "score": 56.0,
+    "grade": "F",
+    "findings": 260,
+    "n_files": 704
+   },
+   "openai/openai-agents-python": {
+    "score": 36.0,
+    "grade": "F",
+    "findings": 285,
+    "n_files": 1947
+   },
+   "huggingface/smolagents": {
+    "score": 67.8,
+    "grade": "F",
+    "findings": 73,
+    "n_files": 136
+   },
+   "langchain-ai/langgraph": {
+    "score": 67.6,
+    "grade": "F",
+    "findings": 66,
+    "n_files": 714
+   },
+   "anthropics/claude-quickstarts": {
+    "score": 41.6,
+    "grade": "F",
+    "findings": 46,
+    "n_files": 884
+   }
+  },
+  "grades": {
+   "A": 4,
+   "D": 1,
+   "F": 20
+  },
+  "mean": 62.54,
+  "median": 64.0,
+  "percentiles_nearest_rank": {
+   "p0": 28.4,
+   "p10": 35.4,
+   "p25": 45.5,
+   "p50": 64.0,
+   "p75": 72.4,
+   "p90": 97.0,
+   "p100": 100.0
+  },
+  "percentile_method": "nearest-rank: value at rank ceil(q/100*n) in sorted scores (p0 = min). Median is the usual middle average and may differ from p50. Convenience sample of public repos, not a population norm; n=25 of 26 (see missing_repos/incomplete_repos).",
+  "source": "experiments/real-raw/cell-ours-*.json score/grade fields (cross_harness.audit total/grade), recomputed by experiments/freeze_whole_workspace.py"
+ },
+ "disposal_cost_denominator_update": {
+  "superseded_partial_snapshot": {
+   "repos": 21,
+   "findings": 1765,
+   "files": 16448,
+   "findings_per_1000_files": 107.3
+  },
+  "frozen_ours_subset": {
+   "repos": 25,
+   "findings": 2287,
+   "files": 20129,
+   "findings_per_1000_files": 113.62,
+   "error_warning_per_1000_files": 73.38,
+   "security_per_1000_files": 80.28
+  },
+  "human_minutes_per_1000_files_scenario": {
+   "at_15s_per_finding": 28.4,
+   "at_30s_per_finding": 56.8,
+   "at_60s_per_finding": 113.6
+  },
+  "model_proxy_minutes_scaled_linearly": {
+   "scale_factor_vs_partial": 1.059,
+   "deepseek_from_10.2": 10.8,
+   "qwen_from_16.5": 17.5,
+   "note": "linear rescaling of disposal_cost_report.md rule-weighted seconds/item; the 59-item labels came from the partial snapshot population, not re-sampled from this freeze"
+  }
+ },
+ "per_repo": [
+  {
+   "repo": "agentsmd/agents.md",
+   "primary_type": "agents-md spec",
+   "n_files": 62,
+   "head_sha": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 0,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 5,
+     "error": null,
+     "findings_per_1000_files": 80.65,
+     "by_severity": {
+      "warning": 5
+     },
+     "by_category": {
+      "context": 5
+     },
+     "score": 97.0,
+     "grade": "A",
+     "seconds": 2.3
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 1.63
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 26.81
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 6,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 56.87
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 18,
+     "checks_total": 51,
+     "seconds": 5.13
+    }
+   }
+  },
+  {
+   "repo": "Blazity/next-enterprise",
+   "primary_type": "app+AGENTS/CLAUDE",
+   "n_files": 98,
+   "head_sha": "f6caefcfde358e5c6dec5c4383158a692f98e8a7",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 1,
+    "SKILL.md": 2,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 1,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 8,
+     "error": null,
+     "findings_per_1000_files": 81.63,
+     "by_severity": {
+      "warning": 7,
+      "error": 1
+     },
+     "by_category": {
+      "structure": 2,
+      "context": 5,
+      "security": 1
+     },
+     "score": 91.7,
+     "grade": "D",
+     "seconds": 7.23
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 2.63
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 18,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 37.8
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 63,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 247.19
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 19,
+     "checks_total": 51,
+     "seconds": 5.89
+    }
+   }
+  },
+  {
+   "repo": "cloudflare/agents",
+   "primary_type": "agent framework",
+   "n_files": 3254,
+   "head_sha": "d8aba1ba66eca62f7b86c068eac27653e994fe33",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 3,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 2,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 148,
+     "error": null,
+     "findings_per_1000_files": 45.48,
+     "by_severity": {
+      "info": 38,
+      "warning": 21,
+      "error": 89
+     },
+     "by_category": {
+      "security": 130,
+      "structure": 3,
+      "links": 10,
+      "context": 5
+     },
+     "score": 42.1,
+     "grade": "F",
+     "seconds": 283.7
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 3,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 11.33
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 175,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 423.13
+    },
+    "skillspector": {
+     "status": "timeout",
+     "findings": null,
+     "exit_code": null,
+     "timeout": true,
+     "seconds": 900.14
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 21,
+     "checks_total": 51,
+     "seconds": 58.21
+    }
+   }
+  },
+  {
+   "repo": "DietrichGebert/ponytail",
+   "primary_type": "claude/cursor skill pack",
+   "n_files": 234,
+   "head_sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 14,
+    "cursor_mdc_or_cursorrules": 1,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 34,
+     "error": null,
+     "findings_per_1000_files": 145.3,
+     "by_severity": {
+      "error": 10,
+      "info": 13,
+      "warning": 11
+     },
+     "by_category": {
+      "security": 8,
+      "structure": 21,
+      "context": 5
+     },
+     "score": 75.5,
+     "grade": "F",
+     "seconds": 11.3
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 3.09
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 33,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 84.0
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 150,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 451.28
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 22,
+     "checks_total": 51,
+     "seconds": 13.3
+    }
+   }
+  },
+  {
+   "repo": "wshobson/agents",
+   "primary_type": "claude agents/skills collection",
+   "n_files": 1254,
+   "head_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 1,
+    "SKILL.md": 186,
+    "cursor_mdc_or_cursorrules": 6,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 252,
+     "error": null,
+     "findings_per_1000_files": 200.96,
+     "by_severity": {
+      "info": 34,
+      "warning": 187,
+      "error": 31
+     },
+     "by_category": {
+      "structure": 188,
+      "security": 52,
+      "context": 5,
+      "links": 7
+     },
+     "score": 34.2,
+     "grade": "F",
+     "seconds": 84.72
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 3,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 6.79
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 4,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 167.31
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 498,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 616.4
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 15,
+     "checks_total": 51,
+     "seconds": 72.01
+    }
+   }
+  },
+  {
+   "repo": "anthropics/skills",
+   "primary_type": "skills collection",
+   "n_files": 484,
+   "head_sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 0,
+    "SKILL.md": 20,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 42,
+     "error": null,
+     "findings_per_1000_files": 86.78,
+     "by_severity": {
+      "info": 25,
+      "warning": 9,
+      "error": 8
+     },
+     "by_category": {
+      "structure": 21,
+      "links": 1,
+      "context": 2,
+      "security": 18
+     },
+     "score": 64.9,
+     "grade": "F",
+     "seconds": 30.09
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 8.82
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 5,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 224.51
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 223,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 517.14
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 28,
+     "checks_total": 51,
+     "seconds": 20.0
+    }
+   }
+  },
+  {
+   "repo": "obra/superpowers",
+   "primary_type": "skills/claude plugin",
+   "n_files": 239,
+   "head_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 15,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 1,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 31,
+     "error": null,
+     "findings_per_1000_files": 129.71,
+     "by_severity": {
+      "warning": 20,
+      "info": 5,
+      "error": 6
+     },
+     "by_category": {
+      "context": 5,
+      "security": 11,
+      "structure": 15
+     },
+     "score": 64.0,
+     "grade": "F",
+     "seconds": 18.31
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 1,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 8.39
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 11,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 103.5
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 211,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 534.78
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 20,
+     "checks_total": 51,
+     "seconds": 40.59
+    }
+   }
+  },
+  {
+   "repo": "PatrickJS/awesome-cursorrules",
+   "primary_type": "cursor rules collection",
+   "n_files": 295,
+   "head_sha": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 0,
+    "SKILL.md": 0,
+    "cursor_mdc_or_cursorrules": 257,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 17,
+     "error": null,
+     "findings_per_1000_files": 57.63,
+     "by_severity": {
+      "warning": 7,
+      "error": 7,
+      "info": 3
+     },
+     "by_category": {
+      "links": 5,
+      "security": 10,
+      "context": 2
+     },
+     "score": 60.7,
+     "grade": "F",
+     "seconds": 10.8
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 8.13
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 14,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 112.01
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 129,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 270.51
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 28,
+     "checks_total": 51,
+     "seconds": 20.18
+    }
+   }
+  },
+  {
+   "repo": "sanjeed5/awesome-cursor-rules-mdc",
+   "primary_type": "cursor rules collection",
+   "n_files": 1150,
+   "head_sha": "7ca89ea089af3fb360c177beb2fe2a197c4c37c9",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 0,
+    "SKILL.md": 7,
+    "cursor_mdc_or_cursorrules": 1122,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 67,
+     "error": null,
+     "findings_per_1000_files": 58.26,
+     "by_severity": {
+      "error": 43,
+      "warning": 16,
+      "info": 8
+     },
+     "by_category": {
+      "security": 44,
+      "context": 13,
+      "links": 3,
+      "structure": 7
+     },
+     "score": 53.3,
+     "grade": "F",
+     "seconds": 22.42
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 1,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 12.89
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 94.48
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 242,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 743.42
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 19,
+     "checks_total": 51,
+     "seconds": 32.49
+    }
+   }
+  },
+  {
+   "repo": "flyeric0212/cursor-rules",
+   "primary_type": "cursor rules",
+   "n_files": 44,
+   "head_sha": "f7a354d1185e065715168b08f6439845d5fb391c",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 0,
+    "SKILL.md": 0,
+    "cursor_mdc_or_cursorrules": 42,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 1,
+     "error": null,
+     "findings_per_1000_files": 22.73,
+     "by_severity": {
+      "warning": 1
+     },
+     "by_category": {
+      "context": 1
+     },
+     "score": 99.4,
+     "grade": "A",
+     "seconds": 1.04
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 4.57
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 49.68
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 43.56
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 28,
+     "checks_total": 51,
+     "seconds": 13.97
+    }
+   }
+  },
+  {
+   "repo": "modelcontextprotocol/servers",
+   "primary_type": "MCP servers",
+   "n_files": 533,
+   "head_sha": "aeb33c4a7f9761f1428760579209344cbb7cb997",
+   "harness_files": {
+    "AGENTS.md": 2,
+    "CLAUDE.md": 0,
+    "SKILL.md": 11,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 1,
+    "claude_dir_files": 22,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 70,
+     "error": null,
+     "findings_per_1000_files": 131.33,
+     "by_severity": {
+      "warning": 21,
+      "info": 39,
+      "error": 10
+     },
+     "by_category": {
+      "structure": 11,
+      "security": 49,
+      "context": 10
+     },
+     "score": 51.8,
+     "grade": "F",
+     "seconds": 51.12
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 5,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 9.09
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 120,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 676.89
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 430,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 506.18
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 17,
+     "checks_total": 51,
+     "seconds": 79.5
+    }
+   }
+  },
+  {
+   "repo": "ChromeDevTools/chrome-devtools-mcp",
+   "primary_type": "MCP server",
+   "n_files": 450,
+   "head_sha": "312563f0afd17d8770972035b8598b96fc15c921",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 8,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 1,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 35,
+     "error": null,
+     "findings_per_1000_files": 77.78,
+     "by_severity": {
+      "warning": 14,
+      "info": 17,
+      "error": 4
+     },
+     "by_category": {
+      "context": 5,
+      "security": 22,
+      "structure": 8
+     },
+     "score": 72.4,
+     "grade": "F",
+     "seconds": 24.91
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 2,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 11.39
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 32,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 344.66
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 200,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 455.7
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 13,
+     "checks_total": 51,
+     "seconds": 41.31
+    }
+   }
+  },
+  {
+   "repo": "upstash/context7",
+   "primary_type": "MCP server",
+   "n_files": 689,
+   "head_sha": "65ac339ddf799c02914a36870121e204a86fdd76",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 1,
+    "SKILL.md": 10,
+    "cursor_mdc_or_cursorrules": 1,
+    "mcp_config": 6,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 89,
+     "error": null,
+     "findings_per_1000_files": 129.17,
+     "by_severity": {
+      "info": 55,
+      "warning": 17,
+      "error": 17
+     },
+     "by_category": {
+      "security": 65,
+      "context": 6,
+      "links": 2,
+      "structure": 16
+     },
+     "score": 52.9,
+     "grade": "F",
+     "seconds": 19.5
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 44,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 11.5
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 89,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 277.8
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 513,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 343.94
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 26,
+     "checks_total": 51,
+     "seconds": 33.59
+    }
+   }
+  },
+  {
+   "repo": "browser-use/browser-use",
+   "primary_type": "agent app",
+   "n_files": 144,
+   "head_sha": "fb2d8d0d31b2ad1203c291c9f304a53e833d360f",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 1,
+    "SKILL.md": 7,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 49,
+     "error": null,
+     "findings_per_1000_files": 340.28,
+     "by_severity": {
+      "warning": 13,
+      "error": 12,
+      "info": 24
+     },
+     "by_category": {
+      "context": 5,
+      "security": 36,
+      "structure": 8
+     },
+     "score": 45.5,
+     "grade": "F",
+     "seconds": 12.11
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 7,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 10.3
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 26,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 339.78
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 412,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 586.26
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 17,
+     "checks_total": 51,
+     "seconds": 37.2
+    }
+   }
+  },
+  {
+   "repo": "mem0ai/mem0",
+   "primary_type": "agent memory",
+   "n_files": 1843,
+   "head_sha": "01e71093f862b7a76d83384433f7be3a955da06e",
+   "harness_files": {
+    "AGENTS.md": 11,
+    "CLAUDE.md": 11,
+    "SKILL.md": 56,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 4,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 275,
+     "error": null,
+     "findings_per_1000_files": 149.21,
+     "by_severity": {
+      "info": 86,
+      "error": 129,
+      "warning": 60
+     },
+     "by_category": {
+      "security": 180,
+      "context": 5,
+      "structure": 90
+     },
+     "score": 28.4,
+     "grade": "F",
+     "seconds": 80.97
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 45,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 16.78
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 274,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 876.29
+    },
+    "skillspector": {
+     "status": "timeout",
+     "findings": null,
+     "exit_code": null,
+     "timeout": true,
+     "seconds": 900.16
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 22,
+     "checks_total": 51,
+     "seconds": 100.78
+    }
+   }
+  },
+  {
+   "repo": "google-gemini/gemini-cli",
+   "primary_type": "agent CLI",
+   "n_files": 3089,
+   "head_sha": "d27a9316881a8e3d9d63bdfc8576422b0cd0a9d1",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 0,
+    "SKILL.md": 25,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 8,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 303,
+     "error": null,
+     "findings_per_1000_files": 98.09,
+     "by_severity": {
+      "warning": 31,
+      "error": 102,
+      "info": 170
+     },
+     "by_category": {
+      "structure": 27,
+      "security": 274,
+      "links": 2
+     },
+     "score": 35.4,
+     "grade": "F",
+     "seconds": 226.6
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 15,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 66.29
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 99,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 298.78
+    },
+    "skillspector": {
+     "status": "timeout",
+     "findings": null,
+     "exit_code": null,
+     "timeout": true,
+     "seconds": 900.16
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 20,
+     "checks_total": 51,
+     "seconds": 172.91
+    }
+   }
+  },
+  {
+   "repo": "ciembor/agent-rules-books",
+   "primary_type": "agent rules",
+   "n_files": 215,
+   "head_sha": "893a88a6fce3a80c565bf39ac65021b43a8b2990",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 0,
+    "SKILL.md": 14,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 15,
+     "error": null,
+     "findings_per_1000_files": 69.77,
+     "by_severity": {
+      "info": 15
+     },
+     "by_category": {
+      "security": 1,
+      "structure": 14
+     },
+     "score": 100.0,
+     "grade": "A",
+     "seconds": 6.2
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 5.39
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 73.8
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 18,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 279.79
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 28,
+     "checks_total": 51,
+     "seconds": 22.62
+    }
+   }
+  },
+  {
+   "repo": "dustinlyons/nixos-config",
+   "primary_type": "personal config+AGENTS",
+   "n_files": 36,
+   "head_sha": "ccbe2284f5a20e6df6deb5a9dd5433878a7de21d",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 1,
+    "SKILL.md": 4,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 9,
+     "error": null,
+     "findings_per_1000_files": 250.0,
+     "by_severity": {
+      "warning": 9
+     },
+     "by_category": {
+      "structure": 4,
+      "context": 5
+     },
+     "score": 91.4,
+     "grade": "A",
+     "seconds": 0.33
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 6.62
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 10,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 68.49
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 52,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 51.68
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 20,
+     "checks_total": 51,
+     "seconds": 17.99
+    }
+   }
+  },
+  {
+   "repo": "hoangnb24/repository-harness",
+   "primary_type": "harness template",
+   "n_files": 121,
+   "head_sha": "485fd4062be1c71b27c1c9e5585ac4cd2faa7e06",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 1,
+    "SKILL.md": 5,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 17,
+     "error": null,
+     "findings_per_1000_files": 140.5,
+     "by_severity": {
+      "warning": 10,
+      "info": 1,
+      "error": 6
+     },
+     "by_category": {
+      "structure": 5,
+      "security": 7,
+      "context": 5
+     },
+     "score": 68.0,
+     "grade": "F",
+     "seconds": 2.98
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 4.98
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 14,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 174.2
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 123,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 132.71
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 18,
+     "checks_total": 51,
+     "seconds": 22.83
+    }
+   }
+  },
+  {
+   "repo": "Graphify-Labs/graphify",
+   "primary_type": "agent tool",
+   "n_files": 1510,
+   "head_sha": "5e47ba759087462481ac1903a94134d394b83c48",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 1,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 1,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 90,
+     "error": null,
+     "findings_per_1000_files": 59.6,
+     "by_severity": {
+      "error": 46,
+      "warning": 9,
+      "info": 35
+     },
+     "by_category": {
+      "security": 83,
+      "context": 6,
+      "structure": 1
+     },
+     "score": 65.8,
+     "grade": "F",
+     "seconds": 145.7
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 3,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 25.37
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 31,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 441.29
+    },
+    "skillspector": {
+     "status": "timeout",
+     "findings": null,
+     "exit_code": null,
+     "timeout": true,
+     "seconds": 900.1
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 19,
+     "checks_total": 51,
+     "seconds": 82.31
+    }
+   }
+  },
+  {
+   "repo": "D4Vinci/Scrapling",
+   "primary_type": "MCP/scraping tool",
+   "n_files": 704,
+   "head_sha": "5ada7ab81b4e82423b78b95f71a716182730f8b8",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 0,
+    "SKILL.md": 1,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 260,
+     "error": null,
+     "findings_per_1000_files": 369.32,
+     "by_severity": {
+      "warning": 10,
+      "error": 243,
+      "info": 7
+     },
+     "by_category": {
+      "security": 251,
+      "links": 9
+     },
+     "score": 56.0,
+     "grade": "F",
+     "seconds": 47.17
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 13,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 12.38
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 53,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 272.22
+    },
+    "skillspector": {
+     "status": "exit_code_2",
+     "findings": 542,
+     "exit_code": 2,
+     "timeout": false,
+     "seconds": 818.88
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 29,
+     "checks_total": 51,
+     "seconds": 45.91
+    }
+   }
+  },
+  {
+   "repo": "openai/openai-agents-python",
+   "primary_type": "agent framework",
+   "n_files": 1947,
+   "head_sha": "e3b476e963b14f31e7f3c6b7de51135aa1afed0c",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 1,
+    "SKILL.md": 28,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 285,
+     "error": null,
+     "findings_per_1000_files": 146.38,
+     "by_severity": {
+      "warning": 38,
+      "info": 182,
+      "error": 65
+     },
+     "by_category": {
+      "structure": 30,
+      "context": 6,
+      "security": 249
+     },
+     "score": 36.0,
+     "grade": "F",
+     "seconds": 188.9
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 10,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 23.51
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 87,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 316.33
+    },
+    "skillspector": {
+     "status": "timeout",
+     "findings": null,
+     "exit_code": null,
+     "timeout": true,
+     "seconds": 900.17
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 13,
+     "checks_total": 51,
+     "seconds": 103.51
+    }
+   }
+  },
+  {
+   "repo": "pydantic/pydantic-ai",
+   "primary_type": "agent framework",
+   "n_files": 8614,
+   "head_sha": "40aab206d07adaae2e7297e4f098a41ee63f8483",
+   "harness_files": {
+    "AGENTS.md": 26,
+    "CLAUDE.md": 26,
+    "SKILL.md": 28,
+    "cursor_mdc_or_cursorrules": 1,
+    "mcp_config": 0,
+    "claude_dir_files": 13,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "error",
+     "findings": null,
+     "error": "IndexError('list index out of range')",
+     "findings_per_1000_files": null,
+     "by_severity": null,
+     "by_category": null,
+     "score": null,
+     "grade": null,
+     "seconds": null
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 131,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 281.26
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 298,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 333.49
+    },
+    "skillspector": {
+     "status": "timeout",
+     "findings": null,
+     "exit_code": null,
+     "timeout": true,
+     "seconds": 900.2
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 17,
+     "checks_total": 51,
+     "seconds": 55.8
+    }
+   }
+  },
+  {
+   "repo": "huggingface/smolagents",
+   "primary_type": "agent framework",
+   "n_files": 136,
+   "head_sha": "e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 0,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 0,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 73,
+     "error": null,
+     "findings_per_1000_files": 536.76,
+     "by_severity": {
+      "error": 4,
+      "warning": 51,
+      "info": 18
+     },
+     "by_category": {
+      "security": 23,
+      "context": 5,
+      "links": 45
+     },
+     "score": 67.8,
+     "grade": "F",
+     "seconds": 4.78
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 0,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 4.3
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 14,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 243.49
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 155,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 180.89
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 19,
+     "checks_total": 51,
+     "seconds": 18.38
+    }
+   }
+  },
+  {
+   "repo": "langchain-ai/langgraph",
+   "primary_type": "agent framework",
+   "n_files": 714,
+   "head_sha": "8f0eb9294b76c888c3b7398aedda3daa03ac055e",
+   "harness_files": {
+    "AGENTS.md": 1,
+    "CLAUDE.md": 0,
+    "SKILL.md": 0,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 1,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 66,
+     "error": null,
+     "findings_per_1000_files": 92.44,
+     "by_severity": {
+      "error": 33,
+      "warning": 6,
+      "info": 27
+     },
+     "by_category": {
+      "security": 61,
+      "context": 5
+     },
+     "score": 67.6,
+     "grade": "F",
+     "seconds": 22.45
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 43,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 12.2
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 63,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 117.39
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 389,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 854.56
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 17,
+     "checks_total": 51,
+     "seconds": 42.38
+    }
+   }
+  },
+  {
+   "repo": "anthropics/claude-quickstarts",
+   "primary_type": "claude examples",
+   "n_files": 884,
+   "head_sha": "9089c6a3c9cee90dcc882aacad5a7b79589d890d",
+   "harness_files": {
+    "AGENTS.md": 0,
+    "CLAUDE.md": 13,
+    "SKILL.md": 4,
+    "cursor_mdc_or_cursorrules": 0,
+    "mcp_config": 0,
+    "claude_dir_files": 5,
+    "GEMINI.md": 0,
+    "copilot_instructions": 0
+   },
+   "tools": {
+    "ours": {
+     "status": "completed",
+     "findings": 46,
+     "error": null,
+     "findings_per_1000_files": 52.04,
+     "by_severity": {
+      "error": 26,
+      "warning": 12,
+      "info": 8
+     },
+     "by_category": {
+      "security": 41,
+      "structure": 5
+     },
+     "score": 41.6,
+     "grade": "F",
+     "seconds": 19.39
+    },
+    "gitleaks": {
+     "status": "completed",
+     "findings": 1,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 7.41
+    },
+    "semgrep": {
+     "status": "completed",
+     "findings": 61,
+     "exit_code": 0,
+     "timeout": false,
+     "seconds": 118.4
+    },
+    "skillspector": {
+     "status": "completed",
+     "findings": 747,
+     "exit_code": 1,
+     "timeout": false,
+     "seconds": 463.38
+    },
+    "agentlint": {
+     "status": "completed",
+     "checks_below_1": 20,
+     "checks_total": 51,
+     "seconds": 18.0
+    }
+   }
+  }
+ ],
+ "caveats": [
+  "ours completed 25/26 repos (20129 of 28743 files); incomplete/missing: ['pydantic/pydantic-ai']. Every ours rate uses the completed-subset denominator; do not quote it as a 26-repo rate unless 25 == 26.",
+  "Competitor totals cover different completed subsets (ours 25/26, gitleaks 26/26, semgrep 26/26, skillspector 19/26, agentlint 26/26). Semgrep and especially SkillSpector completed subsets may be biased toward smaller repos (timeouts/missing concentrate in large repos), so their per-1000-files rates are not comparable to ours or gitleaks.",
+  "Scopes differ: gitleaks=secrets only, semgrep p/default=code SAST, skillspector=skill security (static), agentlint=quality checks, ours=instruction-file checker applied whole-repo. No ground truth exists on real repos; totals are magnitude/throughput evidence, not recall. Competitor per-finding TP/FP was not adjudicated.",
+  "No sampled FP rate exists for this frozen ours population: manual_review.json judged the superseded 3771-finding pre-optimisation population. A new sample from the 2287 frozen findings is required before any whole-workspace FP claim.",
+  "Timeout/error cells are excluded from completed subsets here; rerun timeout cells record findings=None (older timeout cells record findings=0 as a placeholder). Reading raw findings fields without the timeout/exit_code/error fields (as build_final.py tot() does) undercounts.",
+  "Runtimes were measured under varying (parallel/sequential) load on a shared VM; order-of-magnitude only.",
+  "Detail rows are sanitised (rule/category/severity/file/line); no secret values are recorded in cells or in this freeze."
+ ]
+}
