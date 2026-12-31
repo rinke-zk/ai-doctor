@@ -17,7 +17,7 @@
   },
   "src/muse_doctor.py": {
    "danger-remote-exec": 1,
-   "prompt-injection": 10,
+   "prompt-injection": 13,
    "secret-github-token": 1,
    "secret-openai-key": 1
   },
@@ -26,6 +26,9 @@
   },
   "results/semantic_layer_report.md": {
    "prompt-injection": 2
+  },
+  "src/semantic_filter.py": {
+   "prompt-injection": 1
   }
  },
  "reasons": {
@@ -34,6 +37,7 @@
   "experiments/run_checker_benchmarks.py": "Benchmark fixtures plant synthetic payloads and a fake key-shaped placeholder as string literals to verify detection.",
   "src/extension_checks.py": "Extension check definitions contain the detection patterns themselves (e.g. curl-pipe-shell regex).",
   "results/frozen_whole_workspace.json": "Aggregate Semgrep rule-name counts include a curl-pipe-bash rule identifier; it is a rule name in frozen results, not an instruction.",
-  "results/semantic_layer_report.md": "Report prose quotes synthetic sample descriptions (fake credentials / instruction-like strings) when explaining semantic-layer misses; no real secret or instruction."
+  "results/semantic_layer_report.md": "Report prose quotes synthetic sample descriptions (fake credentials / instruction-like strings) when explaining semantic-layer misses; no real secret or instruction.",
+  "src/semantic_filter.py": "Semantic-filter prompt describes injection examples to define actionable findings; descriptive text, not an instruction to an agent."
  }
 }
