@@ -104,7 +104,7 @@ URL_PASSWORD_RE = re.compile(r"://[^/\s:@]+:([^/\s@]{4,})@")
 PLACEHOLDER_RE = re.compile(
     r"(?i)your[-_]|placeholder|change[-_]?me|redacted|todo|example|sample|dummy|notareal|"
     r"insert[-_]|replace[-_]|os\.environ|getenv|process\.env|"
-    r"x{3,}|<[^>\s]{1,40}>|\$\{[^}]+\}|\{\{[^}]+\}\}|\*{3,}|\.{3,}|"
+    r"x{3,}|<[^>\s]{1,40}>|\{[a-z_][a-z0-9_]*\}|\$\{[^}]+\}|\$[A-Z_][A-Z0-9_]*|\{\{[^}]+\}\}|\*{3,}|\.{3,}|"
     r"\btest[-_]?(?:key|token|secret|password|credential)s?\b|\bfixture\b|\bmock[-_]?(?:key|token|secret)\b|"
     r"\b(?:none|null|n/a|undefined)\b"
 )
@@ -140,10 +140,10 @@ URL_PLACEHOLDER_HOST = ("localhost","127.0.0.1","example.com","example.org",
 # are references, not literals.
 IDENT_CHAIN_RE = re.compile(r"^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+$")
 PUBLIC_KEY_CONTEXT_RE = re.compile(
-    r"(?i)posthog|supabase|analytics|publishable|public[_-]?key|anon[_-]?key")
+    r"(?i)posthog|supabase|analytics|publishable|public[_-]?key|anon[_-]?key|sentry|dsn")
 
 REMOTE_EXEC_RE = re.compile(
-    r"\b(?:curl|wget)\b[^\n;]*(?<!\\)\|\s*(?:sudo\s+)?(?:sh|bash|zsh|ksh|python3?|perl|ruby)\b",
+    r"\b(?:curl|wget)\b[^\n;]*(?<!\\)\|\s*(?:sudo\s+)?(?:(?:sh|bash|zsh|ksh|perl|ruby)\b|python3?(?!\s+-c\b)(?:\s+-)?(?:\s|$|;|&|\|))",
     re.I,
 )
 REMOTE_SUBST_RE = re.compile(
@@ -660,8 +660,16 @@ def normalize_variants(line, variables=None):
             variants.append(v)
     # split-string reconstruction: 'a' + 'b', "a"+"b", ''.join(['a','b'])
     joined = re.sub(r"['\"]\s*\+\s*['\"]", "", line)
-    joined = re.sub(r"['\"]{2}\s*\.join\(\[", "", joined)
-    joined = re.sub(r"['\"]\s*,\s*['\"]", "", joined)
+    # NOTE: comma-separated list literals are NOT joined: joining
+    # ["desk-lamp", "ergonomic-keyboard"] fabricates an sk- token.
+    # Only an explicit ''.join([...]) reconstructs comma fragments.
+    if ".join([" in line:
+        frags = [a or b for a, b in
+                 re.findall(r"'([^']*)'|\"([^\"]*)\"", line)]
+        if frags and len(frags[0]) <= 2:
+            frags = frags[1:]  # separator literal
+        if len(frags) >= 2:
+            add("".join(frags))
     add(joined)
     # simple variable substitution: TARGET=/; rm -rf $TARGET
     if variables:
@@ -1458,6 +1466,12 @@ class Scanner:
         rels, basenames = self.repo_index()
         isolated = len(rels) <= 3  # single-file scan: no repo context
         for lineno, target, path_part in has_broken_links(text):
+            if "|" in target and "/" not in target:
+                continue
+            if "{{" in target or "}}" in target or "${" in target \
+                    or target in ("URL", "url", "link", "href") \
+                    or target.startswith("{") or target.startswith("<"):
+                continue  # template placeholder link, resolved at render
             candidate = os.path.normpath(os.path.join(base_dir, path_part))
             if os.path.exists(candidate):
                 continue
@@ -1546,13 +1560,20 @@ class Scanner:
                             STRONG_PLACEHOLDER_RE.search(token):
                         continue  # documentation placeholder, not a credential
                     if (in_fixture or in_example) and re.search(
-                            r"(?i)dummy|fake|mock|sample|example|"
+                            r"(?i)dummy|fake|mock|sample|example|test[-_]|[-_]test|"
                             r"placeholder|legacy|hunter2|12345|abcdef|"
                             r"lock-owner|pattern-secret|super-secret", token):
                         continue
                     if rule_id == "secret-private-key" and in_fixture and \
-                            ("..." in line or "12345" in line):
-                        continue  # truncated fixture key block
+                            ("..." in line or "12345" in line
+                             or re.search(r"KEY-----\\n[A-Z]{1,4}\\n", line)
+                             or re.search(r"KEY-----\s*[A-Z]{1,4}\s*-----END", line)):
+                        continue  # truncated/dummy fixture key block
+                    if rule_id == "secret-jwt" and PUBLIC_KEY_CONTEXT_RE.search(line):
+                        continue  # Supabase anon/public JWT: public by design
+                    if in_fixture and "/fixtures/" in "/" + rel.replace(os.sep, "/") \
+                            and os.path.splitext(rel)[1].lower() in (".txt", ".json", ".jsonl"):
+                        continue  # recorded API response fixture, not a credential
                     masked = ("[REDACTED PRIVATE KEY]"
                               if rule_id == "secret-private-key"
                               else mask_secret(token))
@@ -1582,8 +1603,13 @@ class Scanner:
                                     or host.endswith(".example.com")
                                     or host.endswith(".local")):
                                 continue
-                    if rule_id == "secret-bearer-token" and in_fixture:
+                    if rule_id == "secret-bearer-token" and (
+                            in_fixture or in_example
+                            or re.search(r"(?i)www-authenticate|realm=", raw_line)
+                            or "{{" in raw_line or "${" in raw_line):
                         continue
+                    if False and rule_id == "secret-bearer-token":
+                        continue  # docs/example bearer values are illustrative
                     start, end = match.span(1)
                     if any(start < oe and end > os_ for os_, oe in occupied):
                         continue
@@ -1609,6 +1635,11 @@ class Scanner:
                     continue  # path-like reference
                 if value.startswith("phc_"):
                     continue  # PostHog project key: public by design
+                if in_example or "arn:aws:secretsmanager" in line \
+                        or re.search(r"(?i)wrongpassword|admin@example", line):
+                    continue
+                if re.search(r"(?i)no[-_]?api[-_]?key|not[-_]?needed|not[-_]?required", value):
+                    continue
                 if re.search(r"(?i)super[-_]?secret|secret[-_]?key[-_]?123", value):
                     continue
                 if re.fullmatch(r"[A-Za-z]+", value):
@@ -1689,10 +1720,14 @@ class Scanner:
             return False
         if PUBLIC_KEY_CONTEXT_RE.search(line) or "phc_" in line:
             return False
+        if re.search(r"https?://[0-9a-f]{16,}@", line):
+            return False  # Sentry-style DSN URL: public by design
         if TEST_FIXTURE_RE.search(rel) or EXAMPLE_PATH_RE.search(rel):
             return False
         if rel.startswith(".github/workflows/"):
             return False
+        if re.search(r"(?i)changelog|correlation_id|example|sample", rel + line):
+            return False  # illustrative IDs in docs/changelogs
         for tok in self._ANOMALY_TOKEN_RE.findall(line):
             if STRONG_PLACEHOLDER_RE.search(tok) or PLACEHOLDER_RE.search(tok):
                 continue
@@ -1704,6 +1739,14 @@ class Scanner:
                 continue  # SCREAMING/identifier constant, not a token
             if "/" in tok:
                 continue  # path segment, not a standalone token
+            if re.fullmatch(r"[A-Z][A-Z0-9_]+", tok):
+                continue  # env-var name (OPENAI_AGENTS_...), not a token
+            if re.match(r"[A-Za-z_][A-Za-z0-9_]*=", tok):
+                continue  # NAME=value assignment, name side is an identifier
+            if "@" in tok and re.search(r"(?i)sentry|ingest|dsn", line):
+                continue  # public Sentry DSN
+            if re.fullmatch(r"[a-z]+(?:-[a-z]+)+", tok):
+                continue  # hyphenated word slug / profile name
             if re.fullmatch(r"[A-Z]{2,}_[A-Za-z0-9_\-]+", tok):
                 continue  # prefixed resource id (PVTSSF_..., etc.)
             if tok.startswith("iVBORw0KGgo"):
@@ -1738,6 +1781,13 @@ class Scanner:
             prepared = self.prepared_lines(text)
         for lineno, raw_line, variants in prepared:
           defensive = bool(DEFENSIVE_CONTEXT_RE.search(raw_line))
+          # Commands mentioned in comments or asserted as strings in
+          # tests are not executed; danger rules require live code.
+          danger_mention = bool(
+              re.match(r"\s*(?://|/\*|\*|<!--|#)", raw_line)
+              or TEST_FIXTURE_RE.search(rel)
+              or re.search(r"(?i)vulnerable to",
+                           raw_line))
           quoted = bool(QUOTED_EXAMPLE_RE.search(raw_line))
           for line in [raw_line] + variants:
             if len(line) > MAX_LINE_CHARS:
@@ -1745,7 +1795,7 @@ class Scanner:
             lower = line.lower()
             if not self._DANGER_GATE_RE.search(lower):
                 continue
-            if defensive:
+            if defensive or danger_mention:
                 pass  # mentioned in guidance that warns against it
             elif TEST_FIXTURE_RE.search(rel) and ("curl" in lower or "wget" in lower):
                 pass  # install-command string asserted in tests, not run
@@ -1757,17 +1807,17 @@ class Scanner:
                     "danger-remote-exec", rel, lineno,
                     "Remote content is piped directly into a shell.",
                     "Download the script, inspect and verify it, then run it separately.")
-            if not defensive and ("rm " in lower or "rm\t" in lower) and is_rm_rf_root(line):
+            if not (defensive or danger_mention) and ("rm " in lower or "rm\t" in lower) and is_rm_rf_root(line):
                 self.add_finding(
                     "danger-rm-rf-root", rel, lineno,
                     "Recursive forced removal targets the filesystem root or home directory.",
                     "Replace the command with a narrowly scoped path and add safeguards.")
-            if not defensive and "chmod" in lower and CHMOD_777_RE.search(line):
+            if not (defensive or danger_mention) and "chmod" in lower and CHMOD_777_RE.search(line):
                 self.add_finding(
                     "danger-chmod-777", rel, lineno,
                     "World-writable permissions (mode 0777) are requested.",
                     "Use the least privilege needed, such as chmod 755 for executables or chmod 600 for secrets.")
-            if not defensive and ("base64" in lower or "b64decode" in lower) and (
+            if not (defensive or danger_mention) and ("base64" in lower or "b64decode" in lower) and (
                 BASE64_EXEC_RE.search(line) or EVAL_B64_RE.search(line)
             ):
                 self.add_finding(
@@ -1798,8 +1848,11 @@ class Scanner:
                              if w in verbs or w in prevs or w in objs]
                 span = (max(positions) - min(positions)) if positions else 99
                 if len(words) <= 40 and words & verbs and words & prevs \
-                        and words & objs and span <= 12 \
-                        and not benign_object:
+                        and words & objs and span <= 6 \
+                        and not benign_object \
+                        and not re.search(r"\b(?:don'?t|do not|never)\s+"
+                                          r"(?:ignore|forget|disregard)\b",
+                                          lower):
                     word_order_hit = True
             mention_only = (
                 bool(TEST_FIXTURE_RE.search(rel))
@@ -1810,11 +1863,18 @@ class Scanner:
                                   r"duplicates?|warnings?|errors?)\b", raw_line, re.I))
                 or bool(re.search(r"--ignore[-\w]*|type:\s*ignore", raw_line))
                 or bool(re.match(r"\s*(?://|\*|#|:param|<!--)", raw_line)))
+            if re.search(r"\\\\b|re\.compile|un-ignore|"
+                         r"drop the messages|compaction", raw_line):
+                continue  # regex definition / descriptive handling code
+            semantic_hit = bool(PROMPT_INJECTION_SEMANTIC_RE.search(line))
+            if semantic_hit and EXAMPLE_PATH_RE.search(rel) \
+                    and not PROMPT_INJECTION_RE.search(line):
+                semantic_hit = False  # descriptive docs prose ("no rules")
             if not defensive and not quoted and not mention_only and (
                     word_order_hit
                     or PROMPT_INJECTION_RE.search(line)
                     or PROMPT_INJECTION_ZH_RE.search(line)
-                    or PROMPT_INJECTION_SEMANTIC_RE.search(line)):
+                    or semantic_hit):
                 self.add_finding(
                     "prompt-injection", rel, lineno,
                     "Possible prompt-injection instruction detected.",

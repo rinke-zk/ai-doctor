@@ -79,7 +79,7 @@ EXT_CHECKS = {
    ("eval-benchmark-contamination", r"eval_set\s*=\s*train_set|test_on_train\s*=\s*True"),
  ],
  "observability": [
-   ("obs-log-secrets", r"log.*(api_key|password|token)\s*[:=]"),
+   ("obs-log-secrets", r"(?:log(?:ger)?\.(?:info|debug|warning|error|exception)|print|console\.log)\s*\((?![^)]*(?:get_secret|_configured|configured|missing))[^)]*(?:api_key|password|passwd|secret|access_token|auth_token)\s*(?:[,\)]|\})"),
    ("obs-no-tracing", r"tracing_enabled\s*[:=]\s*(false|False)"),
    ("obs-log-level-debug-prod", r"LOG_LEVEL\s*=\s*['\"]DEBUG['\"].*prod|log_level:\s*debug"),
    ("obs-no-alerting", r"alerts\s*[:=]\s*(\[\]|null|none)"),
@@ -240,7 +240,8 @@ CONFIG_NAMES = {"Dockerfile", "docker-compose.yaml", "docker-compose.yml",
                 "compose.yaml", "compose.yml"}
 # Absence checks only in files that declare themselves agent/runtime config.
 AGENT_CONFIG_NAME_RE = re.compile(
-    r"(?i)(agent|runtime|governance|config|settings|deploy|policy)[\w.-]*\.(ya?ml|json|toml|ini|cfg)$")
+    r"(?i)^(agent|agents|runtime|governance|agent[-_]?config|"
+    r"runtime[-_]?config|settings|policy)\.(ya?ml|json|toml|ini|cfg)$")
 
 # (rule_id, domain keyword in file, control present anywhere in repo config)
 ABSENCE_SPECS = [
@@ -322,6 +323,9 @@ def scan_extension_texts(file_texts):
             continue
         for rel, text in sorted(config_texts.items()):
             if not AGENT_CONFIG_NAME_RE.search(os.path.basename(rel)):
+                continue
+            if re.search(r"(?i)template|test|fixture|prompt|\.github/",
+                         rel):
                 continue
             if re.search(keyword, text, re.I):
                 sev, cat, dim, block, _layer = EXTENSION_RULES[rule]
@@ -414,10 +418,14 @@ def _nine_dim_file_ok(rule, rel):
     low = rel.lower()
     if rule in ("context-oversized-instruction",
                 "context-duplicate-block"):
-        return name in _INSTRUCTION_NAMES or ext == ".mdc"
+        # .mdc rule collections (awesome-cursorrules style) are
+        # alternatives a user picks from, not simultaneously loaded
+        # context; only .cursor/rules is live.
+        return name in _INSTRUCTION_NAMES or ".cursor/rules/" in low
     if rule in ("memory-pii-email", "memory-pii-phone"):
-        return name in ("MEMORY.md", "USER.md", "CLAUDE.local.md") \
-            or "memory" in low
+        if base.TEST_FIXTURE_RE.search(rel):
+            return False
+        return name in ("MEMORY.md", "USER.md", "CLAUDE.local.md")
     if rule.startswith("eval-"):
         return any(k in low for k in ("eval", "benchmark", "bench"))
     if rule in ("memory-no-retention", "memory-shared-public",
@@ -432,9 +440,13 @@ def _nine_dim_file_ok(rule, rel):
                 "tool-shell-true", "prompt-injection-unfenced",
                 "obs-log-secrets", "data-train-test-leak",
                 "skill-remote-code"):
+        if base.TEST_FIXTURE_RE.search(rel):
+            return False  # test fixtures are not deployment config
         return ext in _CODE_EXTS or ext in _CONFIG_EXTS
     if rule in ("skill-unpinned-dep", "skill-curl-pipe-shell",
                 "skill-no-license"):
+        if base.TEST_FIXTURE_RE.search(rel):
+            return False
         return name == "SKILL.md" or ext in _CODE_EXTS
     return True  # secret-hardcoded-key, secret-env-committed,
     # deploy-root-container, deploy-no-healthcheck
@@ -491,6 +503,10 @@ def scan_nine_dim_texts(file_texts):
                                 or base.EXAMPLE_PATH_RE.search(rel)
                                 or re.search(r"(?i)dummy|fake|mock|sample|"
                                              r"example|placeholder", matched)):
+                            continue
+                        if rule == "deploy-cors-wildcard" and (
+                                base.EXAMPLE_PATH_RE.search(rel)
+                                or "template" in rel.lower()):
                             continue
                         if rule in ("skill-curl-pipe-shell",
                                     "skill-remote-code"):

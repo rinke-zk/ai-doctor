@@ -30,6 +30,10 @@ security errors cap the grade at D, 3+ cap it at F.
 - `src/cross_harness.py` — the 45-rule cross-harness workspace auditor.
 - `src/extension_checks.py` — nine-dimension 36 + governance-E 28 +
   round-2 runtime-governance 28 checks (counted separately).
+- `src/semantic_filter.py` — semantic disposition layer: an injected LLM
+  judge downgrades context-dependent findings (secret/injection/danger/
+  link/configuration) judged non-actionable to info; structural findings
+  pass through, judge failures fail open.
 - `src/doctor.py` — clinical workflow layer: intake, history/trend,
   prescription + safe auto-fix/rollback, follow-up, referral,
   score percentile, local threat-intel notices.

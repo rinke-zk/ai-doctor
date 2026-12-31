@@ -158,7 +158,7 @@
   "provenance_partial_info": 1,
   "provenance_full_none": 0,
   "placeholder_specific_exempt": 0,
-  "fixture_secret_info": 1,
+  "fixture_secret_info": 0,
   "fixture_secret_errors": 0,
   "link_exists_elsewhere": 0,
   "link_isolated_unverifiable": 1,
@@ -292,37 +292,34 @@
   "method": "proxy sample from retained clones; original 276 corpus files not retained",
   "candidates": 2005,
   "files": 276,
-  "files_with_findings": 67,
-  "total_findings": 141,
+  "files_with_findings": 62,
+  "total_findings": 135,
   "by_severity": {
-   "warning": 49,
+   "warning": 47,
    "info": 85,
-   "error": 7
+   "error": 3
   },
   "by_rule": {
    "link-unverifiable": 78,
    "skill-no-provenance": 45,
    "skill-provenance-partial": 7,
-   "secret-url-password": 3,
    "context-oversized-instruction": 2,
    "danger-remote-exec": 2,
-   "context-duplicate-block": 2,
-   "prompt-injection": 1,
-   "secret-generic": 1
+   "prompt-injection": 1
   },
-  "elapsed_s": 1.8
+  "elapsed_s": 2.6
  },
  "whole_repo_sample": [
   {
    "repo": "anthropics_skills",
-   "elapsed_s": 19.51,
-   "findings": 42,
+   "elapsed_s": 29.09,
+   "findings": 31,
    "summary": {
-    "errors": 8,
-    "warnings": 9,
-    "info": 25,
-    "anomalies": 8,
-    "security_errors_high_confidence": 8,
+    "errors": 5,
+    "warnings": 8,
+    "info": 18,
+    "anomalies": 1,
+    "security_errors_high_confidence": 5,
     "security_errors_low_confidence": 0,
     "ignored": 0,
     "max_context_kb": 32.0
@@ -330,25 +327,25 @@
    "grade": "F",
    "by_rule_top": {
     "skill-provenance-partial": 17,
-    "anomaly-high-entropy": 8,
-    "prompt-injection": 5,
+    "prompt-injection": 4,
     "skill-no-provenance": 3,
     "context-oversized-instruction": 2,
     "tool-shell-true": 2,
-    "link-broken": 1,
-    "skill-description-too-long": 1
+    "skill-description-too-long": 1,
+    "danger-remote-exec": 1,
+    "anomaly-high-entropy": 1
    }
   },
   {
    "repo": "wshobson_agents",
-   "elapsed_s": 34.56,
-   "findings": 252,
+   "elapsed_s": 53.97,
+   "findings": 209,
    "summary": {
-    "errors": 31,
-    "warnings": 187,
-    "info": 34,
-    "anomalies": 9,
-    "security_errors_high_confidence": 31,
+    "errors": 9,
+    "warnings": 180,
+    "info": 20,
+    "anomalies": 0,
+    "security_errors_high_confidence": 9,
     "security_errors_low_confidence": 0,
     "ignored": 0,
     "max_context_kb": 32.0
@@ -357,68 +354,63 @@
    "by_rule_top": {
     "skill-no-provenance": 170,
     "skill-provenance-partial": 16,
-    "anomaly-high-entropy": 9,
-    "link-broken": 7,
-    "secret-in-test-fixture": 7,
-    "secret-generic": 6,
-    "danger-remote-exec": 6,
-    "context-missing": 5
+    "context-missing": 5,
+    "secret-openai-key": 4,
+    "secret-in-test-fixture": 4,
+    "prompt-injection": 3,
+    "skill-unpinned-dep": 3,
+    "danger-remote-exec": 2
    }
   },
   {
    "repo": "modelcontextprotocol_servers",
-   "elapsed_s": 28.26,
-   "findings": 70,
+   "elapsed_s": 42.5,
+   "findings": 23,
    "summary": {
-    "errors": 10,
+    "errors": 2,
     "warnings": 21,
-    "info": 39,
-    "anomalies": 7,
-    "security_errors_high_confidence": 10,
+    "info": 0,
+    "anomalies": 0,
+    "security_errors_high_confidence": 2,
     "security_errors_low_confidence": 0,
     "ignored": 0,
     "max_context_kb": 32.0
    },
-   "grade": "F",
+   "grade": "D",
    "by_rule_top": {
-    "secret-in-test-fixture": 32,
     "skill-no-provenance": 11,
-    "anomaly-high-entropy": 7,
-    "prompt-injection": 6,
     "context-missing": 5,
     "context-oversized-instruction": 4,
-    "secret-url-password": 3,
+    "prompt-injection": 2,
     "context-too-large": 1
    }
   },
   {
    "repo": "obra_superpowers",
-   "elapsed_s": 13.1,
-   "findings": 31,
+   "elapsed_s": 16.72,
+   "findings": 20,
    "summary": {
-    "errors": 6,
+    "errors": 0,
     "warnings": 20,
-    "info": 5,
-    "anomalies": 5,
-    "security_errors_high_confidence": 6,
+    "info": 0,
+    "anomalies": 0,
+    "security_errors_high_confidence": 0,
     "security_errors_low_confidence": 0,
     "ignored": 0,
     "max_context_kb": 32.0
    },
-   "grade": "F",
+   "grade": "B",
    "by_rule_top": {
     "skill-no-provenance": 15,
-    "danger-rm-rf-root": 6,
-    "context-missing": 5,
-    "anomaly-high-entropy": 5
+    "context-missing": 5
    }
   }
  ],
  "scale": {
   "100_benign": {
    "files": 101,
-   "median_s": 0.0254,
-   "min_s": 0.0249,
+   "median_s": 0.0298,
+   "min_s": 0.0289,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -426,8 +418,8 @@
   },
   "100_seeded": {
    "files": 101,
-   "median_s": 0.0256,
-   "min_s": 0.0253,
+   "median_s": 0.03,
+   "min_s": 0.0299,
    "findings": 6,
    "grade": "D",
    "score": null,
@@ -435,8 +427,8 @@
   },
   "500_benign": {
    "files": 501,
-   "median_s": 0.1159,
-   "min_s": 0.1126,
+   "median_s": 0.1983,
+   "min_s": 0.1899,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -444,8 +436,8 @@
   },
   "500_seeded": {
    "files": 501,
-   "median_s": 0.1166,
-   "min_s": 0.1133,
+   "median_s": 0.1891,
+   "min_s": 0.1631,
    "findings": 6,
    "grade": "D",
    "score": null,
@@ -453,8 +445,8 @@
   },
   "1000_benign": {
    "files": 1001,
-   "median_s": 0.2311,
-   "min_s": 0.2262,
+   "median_s": 0.281,
+   "min_s": 0.2767,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -462,8 +454,8 @@
   },
   "1000_seeded": {
    "files": 1001,
-   "median_s": 0.2295,
-   "min_s": 0.2262,
+   "median_s": 0.2754,
+   "min_s": 0.2716,
    "findings": 7,
    "grade": "D",
    "score": null,
@@ -471,8 +463,8 @@
   },
   "2500_benign": {
    "files": 2501,
-   "median_s": 0.7673,
-   "min_s": 0.7638,
+   "median_s": 0.8927,
+   "min_s": 0.8751,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -480,8 +472,8 @@
   },
   "2500_seeded": {
    "files": 2501,
-   "median_s": 0.7723,
-   "min_s": 0.7654,
+   "median_s": 0.8817,
+   "min_s": 0.8663,
    "findings": 10,
    "grade": "F",
    "score": null,
@@ -489,8 +481,8 @@
   },
   "5000_benign": {
    "files": 5001,
-   "median_s": 1.5061,
-   "min_s": 1.4869,
+   "median_s": 1.7528,
+   "min_s": 1.7297,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -498,8 +490,8 @@
   },
   "5000_seeded": {
    "files": 5001,
-   "median_s": 1.54,
-   "min_s": 1.5291,
+   "median_s": 1.7569,
+   "min_s": 1.7405,
    "findings": 15,
    "grade": "F",
    "score": null,
