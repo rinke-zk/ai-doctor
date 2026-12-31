@@ -1,0 +1,31 @@
+name: AI Doctor CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gate - repository self-audit
+        run: python3 scripts/ci_gate.py . --baseline scripts/ci_baseline.json
+      - name: Gate - benign example workspace
+        run: python3 scripts/ci_gate.py examples/benign-workspace
+      - name: Gate - planted sample must fail
+        run: |
+          tmp="$(mktemp -d)"
+          printf 'sample value: sk-%s\n' "$(printf 'A%.0s' $(seq 1 24))" > "$tmp/AGENTS.md"
+          if python3 scripts/ci_gate.py "$tmp"; then
+            echo "gate failed to block the planted sample"
+            exit 1
+          fi
+          echo "gate correctly blocked the planted sample"
