@@ -1,5 +1,4 @@
 {
- "_note_20261231": "Pre-freeze benchmark snapshot (2026-12-30, rerun 2026-12-31). real_corpus_proxy (141 findings) and whole_repo_sample are NOT the frozen whole-repository audit; the frozen figures are 25/26 repos completed, 20,129 files, 2,287 findings, 113.62 per 1,000 files (pydantic/pydantic-ai incomplete: runner error) in results/frozen_whole_workspace.json / results/frozen_whole_workspace_report.md.",
  "evasion30": {
   "security_lines_hit": 30,
   "of": 30,
@@ -311,12 +310,12 @@
    "prompt-injection": 1,
    "secret-generic": 1
   },
-  "elapsed_s": 1.9
+  "elapsed_s": 1.8
  },
  "whole_repo_sample": [
   {
    "repo": "anthropics_skills",
-   "elapsed_s": 19.41,
+   "elapsed_s": 19.51,
    "findings": 42,
    "summary": {
     "errors": 8,
@@ -342,7 +341,7 @@
   },
   {
    "repo": "wshobson_agents",
-   "elapsed_s": 33.98,
+   "elapsed_s": 34.56,
    "findings": 252,
    "summary": {
     "errors": 31,
@@ -368,7 +367,7 @@
   },
   {
    "repo": "modelcontextprotocol_servers",
-   "elapsed_s": 27.81,
+   "elapsed_s": 28.26,
    "findings": 70,
    "summary": {
     "errors": 10,
@@ -394,7 +393,7 @@
   },
   {
    "repo": "obra_superpowers",
-   "elapsed_s": 12.09,
+   "elapsed_s": 13.1,
    "findings": 31,
    "summary": {
     "errors": 6,
@@ -418,8 +417,8 @@
  "scale": {
   "100_benign": {
    "files": 101,
-   "median_s": 0.0245,
-   "min_s": 0.0242,
+   "median_s": 0.0254,
+   "min_s": 0.0249,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -427,8 +426,8 @@
   },
   "100_seeded": {
    "files": 101,
-   "median_s": 0.0251,
-   "min_s": 0.0249,
+   "median_s": 0.0256,
+   "min_s": 0.0253,
    "findings": 6,
    "grade": "D",
    "score": null,
@@ -436,8 +435,8 @@
   },
   "500_benign": {
    "files": 501,
-   "median_s": 0.1204,
-   "min_s": 0.1182,
+   "median_s": 0.1159,
+   "min_s": 0.1126,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -445,8 +444,8 @@
   },
   "500_seeded": {
    "files": 501,
-   "median_s": 0.1174,
-   "min_s": 0.1163,
+   "median_s": 0.1166,
+   "min_s": 0.1133,
    "findings": 6,
    "grade": "D",
    "score": null,
@@ -454,8 +453,8 @@
   },
   "1000_benign": {
    "files": 1001,
-   "median_s": 0.2318,
-   "min_s": 0.2278,
+   "median_s": 0.2311,
+   "min_s": 0.2262,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -463,8 +462,8 @@
   },
   "1000_seeded": {
    "files": 1001,
-   "median_s": 0.2317,
-   "min_s": 0.2297,
+   "median_s": 0.2295,
+   "min_s": 0.2262,
    "findings": 7,
    "grade": "D",
    "score": null,
@@ -472,8 +471,8 @@
   },
   "2500_benign": {
    "files": 2501,
-   "median_s": 0.7676,
-   "min_s": 0.7506,
+   "median_s": 0.7673,
+   "min_s": 0.7638,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -481,8 +480,8 @@
   },
   "2500_seeded": {
    "files": 2501,
-   "median_s": 0.7571,
-   "min_s": 0.7538,
+   "median_s": 0.7723,
+   "min_s": 0.7654,
    "findings": 10,
    "grade": "F",
    "score": null,
@@ -490,8 +489,8 @@
   },
   "5000_benign": {
    "files": 5001,
-   "median_s": 1.511,
-   "min_s": 1.4969,
+   "median_s": 1.5061,
+   "min_s": 1.4869,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -499,8 +498,8 @@
   },
   "5000_seeded": {
    "files": 5001,
-   "median_s": 1.5135,
-   "min_s": 1.4987,
+   "median_s": 1.54,
+   "min_s": 1.5291,
    "findings": 15,
    "grade": "F",
    "score": null,

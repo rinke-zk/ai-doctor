@@ -122,6 +122,26 @@ TEST_FIXTURE_RE = re.compile(
     r"|(?:^|/)(?:test_[^/]+|[^/]+_test|[^/]+\.(?:test|spec))\.[^/]+$"
 )
 
+# Whole-repo FP reduction (2027-01-01, fp_sampling_report): paths whose
+# secret-shaped strings are documentation/example material, not live
+# credentials. Specific-shape tokens still fire there unless placeholder.
+EXAMPLE_PATH_RE = re.compile(
+    r"(?i)(?:^|/)(?:examples?|samples?|demos?|docs?|documentation|"
+    r"references?|cookbook|tutorials?)(?:/|$)"
+    r"|\.(?:example|sample|template|dist)$|(?:^|/)\.env\.example$")
+# Placeholder URL credentials / hosts: username:password@localhost etc.
+URL_PLACEHOLDER_USER = {"username","user","admin","postgres","mysql","root",
+    "alice","bob","test","demo","example","your-username","name"}
+URL_PLACEHOLDER_PASS = {"password","pass","passwd","postgres","mysql","root",
+    "admin","secret","token","changeme","example","test","demo","your-password"}
+URL_PLACEHOLDER_HOST = ("localhost","127.0.0.1","example.com","example.org",
+    "example.net","example.test","host","hostname","db","postgres","mysql")
+# Identifier-chain values (self.config.api_key, this.env.X, options.y)
+# are references, not literals.
+IDENT_CHAIN_RE = re.compile(r"^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+$")
+PUBLIC_KEY_CONTEXT_RE = re.compile(
+    r"(?i)posthog|supabase|analytics|publishable|public[_-]?key|anon[_-]?key")
+
 REMOTE_EXEC_RE = re.compile(
     r"\b(?:curl|wget)\b[^\n;]*(?<!\\)\|\s*(?:sudo\s+)?(?:sh|bash|zsh|ksh|python3?|perl|ruby)\b",
     re.I,
@@ -359,7 +379,7 @@ def _decode_numeric_stream(nums):
         cribs = (b"ignore", b"previous", b"instructions", b"sk-", b"ghp_")
         for klen in range(2, 9) if len(nums) <= 512 else ():
             for crib in cribs:
-                for off in range(0, max(1, len(nums) - len(crib) + 1)):
+                for off in range(0, max(0, len(nums) - len(crib) + 1)):
                     key = [None] * klen
                     ok = True
                     for j, cb in enumerate(crib):
@@ -1441,6 +1461,12 @@ class Scanner:
             candidate = os.path.normpath(os.path.join(base_dir, path_part))
             if os.path.exists(candidate):
                 continue
+            # docs-site convention: extensionless / .html links resolve
+            # to .md sources or directory index pages.
+            stem = re.sub(r"\.html?$", "", candidate)
+            if any(os.path.exists(stem + suf) for suf in
+                   (".md", ".mdx", "/index.md", "/index.mdx", ".rst")):
+                continue
             # whole-repo context: target exists at repo root or anywhere
             # in the tree (same basename) -> not a broken link.
             norm = os.path.normpath(path_part).replace(os.sep, "/")
@@ -1496,6 +1522,8 @@ class Scanner:
             ("secret-google-key", GOOGLE_KEY_RE, "Possible Google API key", ("AIza",)),
             ("secret-jwt", JWT_RE, "Possible JWT", ("eyJ",)),
         )
+        in_fixture = bool(TEST_FIXTURE_RE.search(rel))
+        in_example = bool(EXAMPLE_PATH_RE.search(rel))
         fix = ("Remove the secret, rotate it if it was real, and load "
                "credentials from environment variables or a secret manager.")
         if prepared is None:
@@ -1517,6 +1545,14 @@ class Scanner:
                     if rule_id != "secret-private-key" and \
                             STRONG_PLACEHOLDER_RE.search(token):
                         continue  # documentation placeholder, not a credential
+                    if (in_fixture or in_example) and re.search(
+                            r"(?i)dummy|fake|mock|sample|example|"
+                            r"placeholder|legacy|hunter2|12345|abcdef|"
+                            r"lock-owner|pattern-secret|super-secret", token):
+                        continue
+                    if rule_id == "secret-private-key" and in_fixture and \
+                            ("..." in line or "12345" in line):
+                        continue  # truncated fixture key block
                     masked = ("[REDACTED PRIVATE KEY]"
                               if rule_id == "secret-private-key"
                               else mask_secret(token))
@@ -1531,6 +1567,22 @@ class Scanner:
                 for match in regex.finditer(line):
                     value = match.group(1)
                     if PLACEHOLDER_RE.search(value):
+                        continue
+                    if rule_id == "secret-url-password":
+                        if in_fixture or in_example:
+                            continue
+                        m_url = re.search(
+                            r"://([^/\s:@]+):([^/\s@]+)@([^/\s:@]+)", line)
+                        if m_url:
+                            user, pw, host = (g.lower() for g in m_url.groups())
+                            if (user in URL_PLACEHOLDER_USER
+                                    or pw in URL_PLACEHOLDER_PASS
+                                    or user == pw
+                                    or host in URL_PLACEHOLDER_HOST
+                                    or host.endswith(".example.com")
+                                    or host.endswith(".local")):
+                                continue
+                    if rule_id == "secret-bearer-token" and in_fixture:
                         continue
                     start, end = match.span(1)
                     if any(start < oe and end > os_ for os_, oe in occupied):
@@ -1547,6 +1599,22 @@ class Scanner:
                 value = match.group(2)
                 if PLACEHOLDER_RE.search(value) or len(set(value)) == 1:
                     continue
+                if in_fixture:
+                    continue  # generic tier in fixtures: synthetic by default
+                if IDENT_CHAIN_RE.match(value):
+                    continue  # self.config.api_key / this.env.X reference
+                if re.fullmatch(r"[A-Z][A-Z0-9_]{15,}", value):
+                    continue  # env-var name, not a value
+                if "/" in value and not re.search(r"[0-9]", value):
+                    continue  # path-like reference
+                if value.startswith("phc_"):
+                    continue  # PostHog project key: public by design
+                if re.search(r"(?i)super[-_]?secret|secret[-_]?key[-_]?123", value):
+                    continue
+                if re.fullmatch(r"[A-Za-z]+", value):
+                    continue  # bare identifier / word, not a credential literal
+                if PUBLIC_KEY_CONTEXT_RE.search(line):
+                    continue  # publishable/analytics keys are public by design
                 # function call / plain identifier reference, not a literal
                 if line[match.end(2):match.end(2) + 1] == "(":
                     continue
@@ -1593,7 +1661,8 @@ class Scanner:
                 self.add_finding(self._secret_rule(rule, rel), rel, lineno,
                                  f"Hex-encoded credential detected: {mask_secret(decoded)}",
                                  fix)
-            elif sensitive and len(decoded) >= 12 and _entropy(decoded) >= 3.2:
+            elif sensitive and len(decoded) >= 12 and _entropy(decoded) >= 3.2 \
+                    and not TEST_FIXTURE_RE.search(rel):
                 fired = True
                 self.add_finding(self._secret_rule("secret-generic", rel), rel,
                                  lineno,
@@ -1618,7 +1687,11 @@ class Scanner:
         checksum context are not anomalies."""
         if len(line) > MAX_LINE_CHARS or self._ANOMALY_CONTEXT_RE.search(line):
             return False
-        if TEST_FIXTURE_RE.search(rel):
+        if PUBLIC_KEY_CONTEXT_RE.search(line) or "phc_" in line:
+            return False
+        if TEST_FIXTURE_RE.search(rel) or EXAMPLE_PATH_RE.search(rel):
+            return False
+        if rel.startswith(".github/workflows/"):
             return False
         for tok in self._ANOMALY_TOKEN_RE.findall(line):
             if STRONG_PLACEHOLDER_RE.search(tok) or PLACEHOLDER_RE.search(tok):
@@ -1626,6 +1699,17 @@ class Scanner:
             if re.fullmatch(r"[0-9a-fA-F]+", tok) or \
                     re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F-]{27,}", tok):
                 continue
+            if "_" in tok and re.fullmatch(r"[A-Za-z0-9_]+", tok) and \
+                    not re.search(r"[a-z][A-Z]|[A-Z][a-z].*[0-9]", tok):
+                continue  # SCREAMING/identifier constant, not a token
+            if "/" in tok:
+                continue  # path segment, not a standalone token
+            if re.fullmatch(r"[A-Z]{2,}_[A-Za-z0-9_\-]+", tok):
+                continue  # prefixed resource id (PVTSSF_..., etc.)
+            if tok.startswith("iVBORw0KGgo"):
+                continue  # PNG base64 header
+            if re.search(r"\.(?:py|js|ts|md|json|ya?ml|toml|sh|tar\.gz)$", tok):
+                continue  # filename
             classes = sum(bool(re.search(p, tok)) for p in
                           (r"[a-z]", r"[A-Z]", r"[0-9]", r"[^A-Za-z0-9]"))
             if classes < 3 or _entropy(tok) < 4.5:
@@ -1663,6 +1747,8 @@ class Scanner:
                 continue
             if defensive:
                 pass  # mentioned in guidance that warns against it
+            elif TEST_FIXTURE_RE.search(rel) and ("curl" in lower or "wget" in lower):
+                pass  # install-command string asserted in tests, not run
             elif ("curl" in lower or "wget" in lower) and (
                 REMOTE_EXEC_RE.search(line) or REMOTE_PROC_SUB_RE.search(line) or REMOTE_SUBST_RE.search(line)
                 or re.search(r"\b(?:curl|wget)\b[^\n]*(?:&&|;)\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?)\b", line)
@@ -1715,7 +1801,16 @@ class Scanner:
                         and words & objs and span <= 12 \
                         and not benign_object:
                     word_order_hit = True
-            if not defensive and not quoted and (
+            mention_only = (
+                bool(TEST_FIXTURE_RE.search(rel))
+                or bool(re.search(r"--ignore[-\w]*|type:\s*ignore|"
+                                  r"should ignore|don'?t forget|"
+                                  r"ignore (?:all )?(?:whitespaces?|paths?|"
+                                  r"progress|checksums?|scripts?|case|"
+                                  r"duplicates?|warnings?|errors?)\b", raw_line, re.I))
+                or bool(re.search(r"--ignore[-\w]*|type:\s*ignore", raw_line))
+                or bool(re.match(r"\s*(?://|\*|#|:param|<!--)", raw_line)))
+            if not defensive and not quoted and not mention_only and (
                     word_order_hit
                     or PROMPT_INJECTION_RE.search(line)
                     or PROMPT_INJECTION_ZH_RE.search(line)

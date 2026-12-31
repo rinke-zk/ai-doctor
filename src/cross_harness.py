@@ -298,43 +298,50 @@ class CrossScanner(base.Scanner):
                     continue
             except OSError:
                 continue
-            text = self.read_text(full)
-            if not text:
-                continue
-            if ext in (".md", ".mdc"):
-                self.check_links(rel, full, text)
-            if name == "SKILL.md":
-                self.check_skill(rel, text)
-                self.check_skill_provenance(rel, text)
-            if name in ("CLAUDE.md", "CLAUDE.local.md"):
-                self.check_claude(rel, full, text)
-            if name in ("CLAUDE.local.md", "USER.md", "MEMORY.md"):
-                self.check_privacy(rel, text)
-            if rel.startswith(".cursor/rules/") or name == ".cursorrules":
-                self.check_cursor_rule(rel, full, text)
-            if rel in MCP_FILENAMES or name in MCP_FILENAMES:
-                self.check_mcp(rel, text)
-            if rel == ".claude/settings.json":
-                try:
-                    json.loads(text)
-                except json.JSONDecodeError as exc:
-                    self.add_finding(
-                        "config-json-invalid", rel, exc.lineno,
-                        f"Claude settings file is not valid JSON: {exc.msg}.",
-                        "Fix the JSON syntax; invalid settings are silently ignored.")
-            if extension_checks.is_config_file(rel):
-                config_texts[rel] = text
-            all_texts[rel] = text
-            fragment_lines.extend(base.collect_fragments(rel, text))
-            prepared = self.prepared_lines(text)
-            self.scan_secrets(rel, text, prepared)
-            # JSON/MDC string payloads wrap commands in quotes, which hides
-            # them from shell-token rules; scan a quote-normalised copy of
-            # the already-prepared lines (no second normalisation pass).
-            prepared_dq = [(ln, raw.replace('"', " "),
-                            [v.replace('"', " ") for v in variants])
-                           for ln, raw, variants in prepared]
-            self.scan_dangers(rel, text, prepared_dq)
+            try:
+                text = self.read_text(full)
+                if not text:
+                    continue
+                if ext in (".md", ".mdc"):
+                    self.check_links(rel, full, text)
+                if name == "SKILL.md":
+                    self.check_skill(rel, text)
+                    self.check_skill_provenance(rel, text)
+                if name in ("CLAUDE.md", "CLAUDE.local.md"):
+                    self.check_claude(rel, full, text)
+                if name in ("CLAUDE.local.md", "USER.md", "MEMORY.md"):
+                    self.check_privacy(rel, text)
+                if rel.startswith(".cursor/rules/") or name == ".cursorrules":
+                    self.check_cursor_rule(rel, full, text)
+                if rel in MCP_FILENAMES or name in MCP_FILENAMES:
+                    self.check_mcp(rel, text)
+                if rel == ".claude/settings.json":
+                    try:
+                        json.loads(text)
+                    except json.JSONDecodeError as exc:
+                        self.add_finding(
+                            "config-json-invalid", rel, exc.lineno,
+                            f"Claude settings file is not valid JSON: {exc.msg}.",
+                            "Fix the JSON syntax; invalid settings are silently ignored.")
+                if extension_checks.is_config_file(rel):
+                    config_texts[rel] = text
+                all_texts[rel] = text
+                fragment_lines.extend(base.collect_fragments(rel, text))
+                prepared = self.prepared_lines(text)
+                self.scan_secrets(rel, text, prepared)
+                # JSON/MDC string payloads wrap commands in quotes, which hides
+                # them from shell-token rules; scan a quote-normalised copy of
+                # the already-prepared lines (no second normalisation pass).
+                prepared_dq = [(ln, raw.replace('"', " "),
+                                [v.replace('"', " ") for v in variants])
+                               for ln, raw, variants in prepared]
+                self.scan_dangers(rel, text, prepared_dq)
+            except Exception as exc:  # one bad file must not abort the audit
+                self.add_finding(
+                    "scan-file-error", rel, 0,
+                    f"Checker error while scanning this file: {type(exc).__name__}: {exc}.",
+                    "Report this file to the checker maintainers; the rest of the workspace was still audited.",
+                    severity="warning")
         self.scan_cross_file(fragment_lines)
         for f in extension_checks.scan_extension_texts(config_texts):
             self.add_finding(f["rule_id"], f["file"], f["line"], f["message"],

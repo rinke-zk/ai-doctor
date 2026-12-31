@@ -485,8 +485,12 @@ def scan_nine_dim_texts(file_texts):
                         if rule == "memory-pii-email" \
                                 and _EMAIL_OK_RE.search(matched):
                             continue
-                        if rule == "secret-hardcoded-key" \
-                                and base.STRONG_PLACEHOLDER_RE.search(matched):
+                        if rule == "secret-hardcoded-key" and (
+                                base.STRONG_PLACEHOLDER_RE.search(matched)
+                                or base.TEST_FIXTURE_RE.search(rel)
+                                or base.EXAMPLE_PATH_RE.search(rel)
+                                or re.search(r"(?i)dummy|fake|mock|sample|"
+                                             r"example|placeholder", matched)):
                             continue
                         if rule in ("skill-curl-pipe-shell",
                                     "skill-remote-code"):
