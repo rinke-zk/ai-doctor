@@ -29,6 +29,23 @@
   },
   "src/semantic_filter.py": {
    "prompt-injection": 1
+  },
+  "experiments/fp_semantic_readjudicate_qwen.py": {
+   "danger-remote-exec": 1
+  },
+  "experiments/fp_semantic_readjudication_report.md": {
+   "danger-remote-exec": 3
+  },
+  "experiments/fp_semantic_readjudication_rows.json": {
+   "danger-remote-exec": 24,
+   "obs-log-secrets": 1,
+   "prompt-injection": 10,
+   "sandbox-disabled": 1,
+   "sandbox-host-network": 1,
+   "secret-bearer-token": 2,
+   "secret-openai-key": 2,
+   "secret-private-key": 5,
+   "secret-slack-token": 1
   }
  },
  "reasons": {
@@ -38,6 +55,9 @@
   "src/extension_checks.py": "Extension check definitions contain the detection patterns themselves (e.g. curl-pipe-shell regex).",
   "results/frozen_whole_workspace.json": "Aggregate Semgrep rule-name counts include a curl-pipe-bash rule identifier; it is a rule name in frozen results, not an instruction.",
   "results/semantic_layer_report.md": "Report prose quotes synthetic sample descriptions (fake credentials / instruction-like strings) when explaining semantic-layer misses; no real secret or instruction.",
-  "src/semantic_filter.py": "Semantic-filter prompt describes injection examples to define actionable findings; descriptive text, not an instruction to an agent."
+  "src/semantic_filter.py": "Semantic-filter prompt describes injection examples to define actionable findings; descriptive text, not an instruction to an agent.",
+  "experiments/fp_semantic_readjudicate_qwen.py": "Re-adjudication script prompt describes a curl-pipe-shell example to define actionable findings; descriptive text, not executed.",
+  "experiments/fp_semantic_readjudication_report.md": "Report prose discusses curl-pipe-shell installer examples when explaining adjudication disagreements; descriptive text, no instruction.",
+  "experiments/fp_semantic_readjudication_rows.json": "Quoted finding contexts from audited public repositories (test fixtures, placeholders, redacted tokens, descriptive injection/sandbox examples) recorded for independent re-adjudication; no real secret or instruction to an agent."
  }
 }
