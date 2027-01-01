@@ -62,10 +62,11 @@ security errors cap the grade at D, 3+ cap it at F.
 
 ## Whole-repository audit (26/26, optimised checker)
 
-26 public repositories (28,743 files excluding `.git`) audited whole-repo
-with the current checker: **1,640 findings, 57.06 per 1,000 files**
-(error+warning 1,383; security 674), median score 73.9, grades
-A×4 / D×6 / F×16. The pre-optimisation freeze (25/26 completed,
+26 public repositories (28,743 files excluding `.git`) audited whole-repo:
+**1,640 findings, 57.06 per 1,000 files** after the first optimisation
+round (error+warning 1,383; security 674; median score 73.9, grades
+A×4 / D×6 / F×16), and **1,316 findings, 45.79 per 1,000 files** with
+the current (second-round) checker, before semantic downgrading. The pre-optimisation freeze (25/26 completed,
 2,287 findings, 113.62/1,000; `pydantic/pydantic-ai` crashed the runner,
 since fixed) is kept in `results/frozen_whole_workspace*.md` for
 provenance. Competitor totals cover different subsets/scopes, so they
