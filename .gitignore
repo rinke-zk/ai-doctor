@@ -1,5 +1,25 @@
+# Local experiment outputs (never commit; frozen results are tracked)
 experiments/samples/real-repos/
-__pycache__/
-*.pyc
 experiments/checker_benchmark_results.local.json
 experiments/new_results.json
+*.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -25,8 +25,27 @@ two separately counted governance layers (28 + 28 checks; 137 total)
 and scores non-compensatorily with stepped caps: 1–2 high-confidence
 security errors cap the grade at D, 3+ cap it at F.
 
+## Quick start
+
+No third-party dependencies; Python 3.10+. Either run from a clone:
+
+```bash
+python3 src/muse_doctor.py path/to/workspace   # single-harness audit
+python3 src/doctor.py --help                   # clinical workflow layer
+python3 scripts/ci_gate.py examples/benign-workspace
+```
+
+or install the entry points:
+
+```bash
+pip install .
+ai-doctor path/to/workspace
+```
+
 ## Repository layout
 
+- `src/muse_doctor.py` — the single-harness workspace auditor core
+  (rule definitions, scoring, CLI) that the layers below build on.
 - `src/cross_harness.py` — the 45-rule cross-harness workspace auditor.
 - `src/extension_checks.py` — nine-dimension 36 + governance-E 28 +
   round-2 runtime-governance 28 checks (counted separately).
@@ -57,6 +76,14 @@ security errors cap the grade at D, 3+ cap it at F.
   (36 planted defects, 4 per dimension, plus a benign near-miss workspace)
   and the scan-time scaling experiment (100–5,000 files). All planted
   secrets are fake placeholders.
+- `experiments/fetch_real_repos.py` — fetches the 26 public audit
+  targets into the gitignored `experiments/samples/real-repos/`,
+  checked out at the pinned upstream revisions in
+  `results/real_repos_lock.json` (a repo with no locked sha is cloned
+  at upstream HEAD and reported UNPINNED).
+- `experiments/fp_semantic_readjudicate_qwen.py` — independent Qwen
+  re-adjudication of the semantic-filter sample; needs an LLM API
+  client that is not vendored, so it is provenance, not turnkey.
 - `experiments/freeze_whole_workspace.py` — independent recomputation of
   the frozen whole-repository audit from the raw per-tool cells;
   `experiments/rerun_missing_20261231.py` — rerun of missing/incomplete
@@ -69,31 +96,65 @@ security errors cap the grade at D, 3+ cap it at F.
   `competitor_results.json` + `competitor_table.md`,
   `real_corpus_results.json`, the frozen whole-repository audit
   (`frozen_whole_workspace.json`, `frozen_whole_workspace_report.md`,
-  `score_distribution.json`), and the holdout blind-test, semantic-layer,
+  `score_distribution.json`), the per-repo evidence chain for all three
+  checker snapshots (`whole_repo_evidence.md`/`.json`,
+  `real_repos_lock.json`), false-positive rates under three
+  denominators (`fp_three_calibers.md`/`.json`), and the holdout
+  blind-test, semantic-layer,
   heuristic-proxy and disposal-cost-proxy reports
   (`holdout_report.md`, `semantic_layer_report.md`,
   `heuristic_review_report.md`, `disposal_cost_report.md`).
+  Note: `holdout_report.md` records the first blind run (2/40;
+  current post-hoc rerun 39/40 error-tier (H08 anomaly hint only), see
+  `experiments/checker_benchmark_results.json`) and
+  `score_distribution.json` is the pre-optimisation 25-repository
+  snapshot (median 64.0), not the 26/26 optimised audit below.
 
 ## Whole-repository audit (26/26, optimised checker)
 
-26 public repositories (28,743 files excluding `.git`) audited whole-repo:
+26 public repositories (28,743 files excluding `.git`, upstream
+revisions pinned in `results/real_repos_lock.json`) audited whole-repo:
 **1,640 findings, 57.06 per 1,000 files** after the first optimisation
 round (error+warning 1,383; security 674; median score 73.9, grades
 A×4 / D×6 / F×16), and **1,316 findings, 45.79 per 1,000 files** with
-the current (second-round) checker, before semantic downgrading. The pre-optimisation freeze (25/26 completed,
-2,287 findings, 113.62/1,000; `pydantic/pydantic-ai` crashed the runner,
-since fixed) is kept in `results/frozen_whole_workspace*.md` for
-provenance. Competitor totals cover different subsets/scopes, so they
-are magnitude evidence, not recall comparisons.
+the round-2 checker, before semantic downgrading. The 73.9/A4D6F16
+figures belong to the 1,640 snapshot; no score, grade, or checker hash
+was recorded for the 1,316 scan (unknown, see
+`results/whole_repo_evidence.md`). The pre-optimisation freeze (25/26
+completed, 2,287 findings, 113.62/1,000; `pydantic/pydantic-ai` crashed
+the runner, since fixed) is kept in `results/frozen_whole_workspace*`
+for provenance. Per-repo findings/score/grade/files/upstream-sha for
+all three snapshots: `results/whole_repo_evidence.md`/`.json`.
+Competitor totals cover different subsets/scopes, so they are magnitude
+evidence, not recall comparisons.
 
-False-positive sampling (stratified, dual-model adjudication): the
-pre-optimisation population sampled at **72.5% FP** (240 items); after
-static optimisation 26.7% on the same sample and 22.7%/23.5% on two
-fresh 200-item samples; after the semantic disposition layer
-(`src/semantic_filter.py`) **6.9%** on 305 retained fresh-sample items,
-**9.2%** under independent Qwen re-adjudication (91.2% agreement),
-retaining 253/255 true positives. Detail rows record only
-rule/category/severity/file/line — no secret values are stored.
+False-positive sampling (stratified, dual-model adjudication), reported
+under three denominators — A: FP/all (ARTIFACT in the denominator),
+B: FP/(TP+FP), C: (FP+ARTIFACT)/all, the non-actionable burden. Full
+recomputation: `results/fp_three_calibers.md`/`.json`. The
+pre-optimisation population sampled at A **72.5%** (174/240; B 75.3%,
+C 76.3%); after static optimisation A 26.7% on the same sample and
+22.7%/23.5% on two fresh 200-item samples (26.7% and 22.7% are
+source-reported: archived detail recomputes 25.8% and 22.2%
+respectively, one surviving FP apart in each case). After the semantic
+disposition layer (`src/semantic_filter.py`), the 305 retained
+fresh-sample items (253 TP / 21 FP / 31 ARTIFACT) give
+**A 6.9% / B 7.7% / C 17.0%**, and **A 9.2% / B 10.3% / C 20.0%** under
+independent Qwen re-adjudication (91.2% agreement) — the old single
+"6.9–9.2%" headline was caliber A only, flattered by 228 structure
+rows and 31 ARTIFACT rows in the denominator: retained security
+findings are still 20/41=48.8% FP (Qwen 31.7%) and error-severity
+16/55=29.1% FP (Qwen 21.8%). The pre-semantic A rate on the same 365
+still-emitted items was 79/365=21.6%; 21.6%→6.9% switches both
+numerator (58 FP downgraded) and denominator (365→305 as the 60
+downgraded rows leave). True-positive retention is 253/255, where 255
+is TP among the 365 still-emitted items. Detail rows
+(`experiments/fp_semantic_readjudication_rows.json`) record
+rule/file/line plus a short quoted context window from the public
+source repository, kept for adjudication provenance, with
+private-key-header / bearer-token / Slack-token-shaped fragments
+redacted; treat any remaining key-shaped string as untrusted (see
+`SECURITY.md`).
 
 ## Reproduce
 
@@ -125,8 +186,10 @@ No third-party dependencies; Python 3.10+. Synthetic benchmark samples
 are vendored in `experiments/samples/` (all secrets fake placeholders),
 so evasion30/holdout/competitor run from a clean clone. The two
 real-repo benches (`real_corpus_proxy`, `whole_repo_sample`) need
-`python3 experiments/fetch_real_repos.py` first (shallow-clones the 26
-public targets; upstream drift means counts differ from the freeze).
+`python3 experiments/fetch_real_repos.py` first (fetches the 26 public
+targets at the revisions pinned in `results/real_repos_lock.json`, so
+upstream drift does not move the counts; a target with no locked sha
+would be cloned UNPINNED at HEAD and reported as such).
 If any bench is skipped, `run_checker_benchmarks.py` prints a loud
 `WARNING: PARTIAL REPRODUCTION`, marks `"_reproduction":
 {"complete": false}` in its output and exits 2 (`--allow-partial` to
@@ -150,6 +213,7 @@ code, experiment scripts, and raw data.
 
 - Zhikai Yang (corresponding author, yangyangzhikai5@gmail.com)
 - Junxi Zhao
+- Yifei Li
 
 ## License
 

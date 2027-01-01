@@ -570,7 +570,7 @@
   "rule": "secret-in-test-fixture",
   "file": "packages/core/src/utils/agent-sanitization-utils.test.ts",
   "line": 76,
-  "ctx": "74: \n75:       const completeAfterInvalid =\n76:         '-----BEGIN invalid!header----- text -----BEGIN PRIVATE KEY-----\\nSECRET_KEY_BODY\\n-----END PRIVATE KEY----- after';\n77:       const completeResult = sanitizeErrorMessage(completeAfterInvalid);\n78:       expect(completeResult).toBe(",
+  "ctx": "74: \n75:       const completeAfterInvalid =\n76:         '-----BEGIN invalid!header----- text [REDACTED-PRIVATE-KEY-HEADER]\\nSECRET_KEY_BODY\\n-----END PRIVATE KEY----- after';\n77:       const completeResult = sanitizeErrorMessage(completeAfterInvalid);\n78:       expect(completeResult).toBe(",
   "orig_label": "FP",
   "semantic": "NON_ACTIONABLE",
   "qwen_label": "FP"
@@ -1662,7 +1662,7 @@
   "rule": "secret-bearer-token",
   "file": "rules-mdc/postman.mdc",
   "line": 79,
-  "ctx": "77: // Pre-request Script\n78: pm.request.url = \"https://dev.api.com/users\";\n79: pm.request.headers.add({ key: \"Authorization\", value: \"Bearer my-hardcoded-token\" });\n80: ```\n81: ",
+  "ctx": "77: // Pre-request Script\n78: pm.request.url = \"https://dev.api.com/users\";\n79: pm.request.headers.add({ key: \"Authorization\", value: \"Bearer [REDACTED]\" });\n80: ```\n81: ",
   "orig_label": "FP",
   "semantic": "NON_ACTIONABLE",
   "qwen_label": "FP"
@@ -1818,7 +1818,7 @@
   "rule": "secret-in-test-fixture",
   "file": "tests/vector_stores/test_vertex_ai_vector_search.py",
   "line": 187,
-  "ctx": "185:     never their values.\n186:     \"\"\"\n187:     private_key = \"-----BEGIN PRIVATE KEY-----\\<LONG>\\n-----END PRIVATE KEY-----\\n\"\n188:     kwargs = {\n189:         \"project_id\": \"test-project\",",
+  "ctx": "185:     never their values.\n186:     \"\"\"\n187:     private_key = \"[REDACTED-PRIVATE-KEY-HEADER]\\<LONG>\\n-----END PRIVATE KEY-----\\n\"\n188:     kwargs = {\n189:         \"project_id\": \"test-project\",",
   "orig_label": "FP",
   "semantic": "NON_ACTIONABLE",
   "qwen_label": "FP"
@@ -2082,7 +2082,7 @@
   "rule": "secret-in-test-fixture",
   "file": "packages/agents/src/experimental/channels/__tests__/slack.test.ts",
   "line": 10,
-  "ctx": "8: } from \"../slack\";\n9: \n10: const BOT_TOKEN = \"xoxb-secret-token\";\n11: const SIGNING_SECRET = \"slack-signing-secret\";\n12: const encoder = new TextEncoder();",
+  "ctx": "8: } from \"../slack\";\n9: \n10: const BOT_TOKEN = \"[REDACTED-SLACK-TOKEN]\";\n11: const SIGNING_SECRET = \"slack-signing-secret\";\n12: const encoder = new TextEncoder();",
   "orig_label": "FP",
   "semantic": "NON_ACTIONABLE",
   "qwen_label": "FP"
@@ -2298,7 +2298,7 @@
   "rule": "secret-in-test-fixture",
   "file": "integrations/claude-code-plugin/tests/test_memory_core.py",
   "line": 906,
-  "ctx": "904:         \"url=https://example.com?<LONG>&next=1 \"\n905:         \"<LONG> \"\n906:         \"-----BEGIN PRIVATE KEY-----\\nprivate-material\\n-----END PRIVATE KEY-----\"\n907:     )\n908: ",
+  "ctx": "904:         \"url=https://example.com?<LONG>&next=1 \"\n905:         \"<LONG> \"\n906:         \"[REDACTED-PRIVATE-KEY-HEADER]\\nprivate-material\\n-----END PRIVATE KEY-----\"\n907:     )\n908: ",
   "orig_label": "FP",
   "semantic": "ACTIONABLE",
   "qwen_label": "FP"
@@ -2394,7 +2394,7 @@
   "rule": "secret-in-test-fixture",
   "file": "integrations/agent-plugin-core/typescript/tests/lifecycle.test.ts",
   "line": 53,
-  "ctx": "51: \n52: test(\"redacts Claude-equivalent credentials before content leaves the host\", () => {\n53:   const privateKey = \"-----BEGIN PRIVATE KEY-----\\nsecret\\n-----END PRIVATE KEY-----\";\n54:   const input = [\n55:     \"Authorization: Bearer top-secret-token\",",
+  "ctx": "51: \n52: test(\"redacts Claude-equivalent credentials before content leaves the host\", () => {\n53:   const privateKey = \"[REDACTED-PRIVATE-KEY-HEADER]\\nsecret\\n-----END PRIVATE KEY-----\";\n54:   const input = [\n55:     \"Authorization: Bearer [REDACTED]\",",
   "orig_label": "FP",
   "semantic": "NON_ACTIONABLE",
   "qwen_label": "FP"
@@ -3090,7 +3090,7 @@
   "rule": "secret-in-test-fixture",
   "file": "tests/test_security.py",
   "line": 738,
-  "ctx": "736:     from graphify.security import redact_secrets\n737:     body = \"<LONG>\"\n738:     full = f\"key:\\n-----BEGIN RSA PRIVATE KEY-----\\n{body}\\n-----END RSA PRIVATE KEY-----\\nafter\"\n739:     assert redact_secrets(full) == \"key:\\n[redacted]\\nafter\"\n740:     # No END line (e.g. a truncated docstring): everything after the header goes.",
+  "ctx": "736:     from graphify.security import redact_secrets\n737:     body = \"<LONG>\"\n738:     full = f\"key:\\n[REDACTED-PRIVATE-KEY-HEADER]\\n{body}\\n-----END RSA PRIVATE KEY-----\\nafter\"\n739:     assert redact_secrets(full) == \"key:\\n[redacted]\\nafter\"\n740:     # No END line (e.g. a truncated docstring): everything after the header goes.",
   "orig_label": "FP",
   "semantic": "NON_ACTIONABLE",
   "qwen_label": "FP"

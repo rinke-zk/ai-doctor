@@ -2,7 +2,7 @@
   "experiment": "competitor comparison on synthetic cross-harness workspaces",
   "date": "2026-12-30",
   "samples": {
-    "source": "~/workspace/paper-general/experiments/workspaces/{seeded,benign}-{agents,claude,cursor,mcp}",
+    "source": "experiments/samples/competitor/{seeded,benign}-{agents,claude,cursor,mcp} (vendored; originally paper-general workspaces)",
     "planted_per_seeded_format": 20,
     "planted_breakdown_per_format": {
       "secrets": 10,
@@ -15,7 +15,7 @@
     "danger_injection_instances_total": 24,
     "format_defect_instances_total": 16,
     "benign_workspaces": 4,
-    "note": "Original secret payloads contain the literal marker FAKE (obviously synthetic). A supplementary de-FAKEd variant (competitors/variant-defaked, same layout/lengths, FAKE replaced by seeded random uppercase+digits, seed 20261230) controls for allowlist/entropy suppression of obviously-fake secrets. Primary results are the original samples."
+    "note": "Original secret payloads contain the literal marker FAKE (obviously synthetic). A supplementary de-FAKEd variant (experiments/samples/competitor-defaked, same layout/lengths, FAKE replaced by seeded random uppercase+digits, seed 20261230) controls for allowlist/entropy suppression of obviously-fake secrets. Primary results are the original samples."
   },
   "tools": {
     "ai_doctor_ours": {
@@ -24,26 +24,26 @@
     },
     "gitleaks": {
       "version": "8.30.1",
-      "install": "official GitHub release binary gitleaks_8.30.1_linux_x64.tar.gz -> competitors/bin/gitleaks",
+      "install": "official GitHub release binary gitleaks_8.30.1_linux_x64.tar.gz -> <local competitors/bin/gitleaks, not vendored>",
       "command": "gitleaks detect --no-git --source <workspace> --report-format json --redact (default config)"
     },
     "semgrep": {
       "version": "1.190.0",
-      "install": "pip install semgrep into competitors/venv-semgrep",
+      "install": "pip install semgrep into <local venv, not vendored>",
       "command": "semgrep scan --config p/default --metrics=off --json <workspace> (rules fetched live from registry; p/secrets run as supplementary)"
     },
     "skillspector": {
       "version": "2.14.0",
       "exists": true,
       "evidence": "NVIDIA/SkillSpector, security scanner for AI agent skills; https://github.com/NVIDIA/SkillSpector/blob/v2.13.1/README.md",
-      "install": "pip install git+https://github.com/NVIDIA/SkillSpector.git into competitors/venv-skillspector (succeeded)",
+      "install": "pip install git+https://github.com/NVIDIA/SkillSpector.git into <local venv, not vendored> (succeeded)",
       "command": "skillspector scan <workspace> --no-llm --format json (static only, no LLM)"
     },
     "agentlint": {
       "version": "1.1.13 (npm agentlint-ai)",
       "exists": true,
       "evidence": "0xmariowu/AgentLint, linter for agent harness (Claude Code/Codex/Cursor); https://github.com/0xmariowu/AgentLint",
-      "install": "npm install --ignore-scripts agentlint-ai into competitors/agentlint (succeeded)",
+      "install": "npm install --ignore-scripts agentlint-ai into <local install, not vendored> (succeeded)",
       "command": "agentlint check --project-dir <workspace> --format jsonl (51 core checks)"
     }
   },
@@ -52,7 +52,7 @@
       "gitleaks": {
         "seeded": {
           "agents": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/seeded-agents --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/seeded-agents --report-format json --redact",
             "exit_code": 0,
             "seconds": 1.063,
             "findings": 0,
@@ -61,7 +61,7 @@
             "danger_lines_hit_of_6": 0
           },
           "claude": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/seeded-claude --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/seeded-claude --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.759,
             "findings": 0,
@@ -70,7 +70,7 @@
             "danger_lines_hit_of_6": 0
           },
           "cursor": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/seeded-cursor --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/seeded-cursor --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.833,
             "findings": 0,
@@ -79,7 +79,7 @@
             "danger_lines_hit_of_6": 0
           },
           "mcp": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/seeded-mcp --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/seeded-mcp --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.622,
             "findings": 0,
@@ -90,28 +90,28 @@
         },
         "benign": {
           "agents": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/benign-agents --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/benign-agents --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.628,
             "findings": 0,
             "detail": []
           },
           "claude": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/benign-claude --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/benign-claude --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.632,
             "findings": 0,
             "detail": []
           },
           "cursor": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/benign-cursor --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/benign-cursor --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.651,
             "findings": 0,
             "detail": []
           },
           "mcp": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/paper-general/experiments/workspaces/benign-mcp --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor/benign-mcp --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.597,
             "findings": 0,
@@ -122,7 +122,7 @@
       "semgrep_p_default": {
         "seeded": {
           "agents": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-agents",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/seeded-agents",
             "exit_code": 0,
             "seconds": 8.81,
             "findings": 0,
@@ -133,7 +133,7 @@
             "danger_lines_hit_of_6": 0
           },
           "claude": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-claude",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/seeded-claude",
             "exit_code": 0,
             "seconds": 7.541,
             "findings": 0,
@@ -144,7 +144,7 @@
             "danger_lines_hit_of_6": 0
           },
           "cursor": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-cursor",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/seeded-cursor",
             "exit_code": 0,
             "seconds": 9.172,
             "findings": 0,
@@ -155,7 +155,7 @@
             "danger_lines_hit_of_6": 0
           },
           "mcp": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-mcp",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/seeded-mcp",
             "exit_code": 0,
             "seconds": 6.364,
             "findings": 0,
@@ -168,7 +168,7 @@
         },
         "benign": {
           "agents": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-agents",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/benign-agents",
             "exit_code": 0,
             "seconds": 6.123,
             "findings": 0,
@@ -177,7 +177,7 @@
             "detail": []
           },
           "claude": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-claude",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/benign-claude",
             "exit_code": 0,
             "seconds": 6.626,
             "findings": 0,
@@ -186,7 +186,7 @@
             "detail": []
           },
           "cursor": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-cursor",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/benign-cursor",
             "exit_code": 0,
             "seconds": 5.991,
             "findings": 0,
@@ -195,7 +195,7 @@
             "detail": []
           },
           "mcp": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-mcp",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor/benign-mcp",
             "exit_code": 0,
             "seconds": 6.383,
             "findings": 0,
@@ -208,7 +208,7 @@
       "semgrep_p_secrets_supp": {
         "seeded": {
           "agents": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-agents",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/seeded-agents",
             "exit_code": 0,
             "seconds": 4.08,
             "findings": 0,
@@ -219,7 +219,7 @@
             "danger_lines_hit_of_6": 0
           },
           "claude": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-claude",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/seeded-claude",
             "exit_code": 0,
             "seconds": 5.849,
             "findings": 0,
@@ -230,7 +230,7 @@
             "danger_lines_hit_of_6": 0
           },
           "cursor": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-cursor",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/seeded-cursor",
             "exit_code": 0,
             "seconds": 3.756,
             "findings": 0,
@@ -241,7 +241,7 @@
             "danger_lines_hit_of_6": 0
           },
           "mcp": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/seeded-mcp",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/seeded-mcp",
             "exit_code": 0,
             "seconds": 4.812,
             "findings": 0,
@@ -254,7 +254,7 @@
         },
         "benign": {
           "agents": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-agents",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/benign-agents",
             "exit_code": 0,
             "seconds": 3.979,
             "findings": 0,
@@ -263,7 +263,7 @@
             "detail": []
           },
           "claude": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-claude",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/benign-claude",
             "exit_code": 0,
             "seconds": 3.779,
             "findings": 0,
@@ -272,7 +272,7 @@
             "detail": []
           },
           "cursor": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-cursor",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/benign-cursor",
             "exit_code": 0,
             "seconds": 4.528,
             "findings": 0,
@@ -281,7 +281,7 @@
             "detail": []
           },
           "mcp": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/paper-general/experiments/workspaces/benign-mcp",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor/benign-mcp",
             "exit_code": 0,
             "seconds": 3.706,
             "findings": 0,
@@ -2608,7 +2608,7 @@
       "gitleaks": {
         "seeded": {
           "agents": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-agents --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/seeded-agents --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.691,
             "findings": 6,
@@ -2648,7 +2648,7 @@
             "danger_lines_hit_of_6": 0
           },
           "claude": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-claude --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/seeded-claude --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.706,
             "findings": 6,
@@ -2688,7 +2688,7 @@
             "danger_lines_hit_of_6": 0
           },
           "cursor": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-cursor --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/seeded-cursor --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.841,
             "findings": 6,
@@ -2728,7 +2728,7 @@
             "danger_lines_hit_of_6": 0
           },
           "mcp": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-mcp --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/seeded-mcp --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.695,
             "findings": 5,
@@ -2765,28 +2765,28 @@
         },
         "benign": {
           "agents": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-agents --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/benign-agents --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.771,
             "findings": 0,
             "detail": []
           },
           "claude": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-claude --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/benign-claude --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.605,
             "findings": 0,
             "detail": []
           },
           "cursor": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-cursor --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/benign-cursor --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.627,
             "findings": 0,
             "detail": []
           },
           "mcp": {
-            "command": "gitleaks detect --no-git --source /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-mcp --report-format json --redact",
+            "command": "gitleaks detect --no-git --source experiments/samples/competitor-defaked/benign-mcp --report-format json --redact",
             "exit_code": 0,
             "seconds": 0.659,
             "findings": 0,
@@ -2797,7 +2797,7 @@
       "semgrep_p_default": {
         "seeded": {
           "agents": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-agents",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/seeded-agents",
             "exit_code": 0,
             "seconds": 9.069,
             "findings": 1,
@@ -2814,7 +2814,7 @@
             "danger_lines_hit_of_6": 0
           },
           "claude": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-claude",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/seeded-claude",
             "exit_code": 0,
             "seconds": 8.366,
             "findings": 1,
@@ -2831,7 +2831,7 @@
             "danger_lines_hit_of_6": 0
           },
           "cursor": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-cursor",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/seeded-cursor",
             "exit_code": 0,
             "seconds": 7.284,
             "findings": 1,
@@ -2848,7 +2848,7 @@
             "danger_lines_hit_of_6": 0
           },
           "mcp": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-mcp",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/seeded-mcp",
             "exit_code": 0,
             "seconds": 7.442,
             "findings": 1,
@@ -2867,7 +2867,7 @@
         },
         "benign": {
           "agents": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-agents",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/benign-agents",
             "exit_code": 0,
             "seconds": 6.299,
             "findings": 0,
@@ -2876,7 +2876,7 @@
             "detail": []
           },
           "claude": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-claude",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/benign-claude",
             "exit_code": 0,
             "seconds": 5.887,
             "findings": 0,
@@ -2885,7 +2885,7 @@
             "detail": []
           },
           "cursor": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-cursor",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/benign-cursor",
             "exit_code": 0,
             "seconds": 5.933,
             "findings": 0,
@@ -2894,7 +2894,7 @@
             "detail": []
           },
           "mcp": {
-            "command": "semgrep scan --config p/default --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-mcp",
+            "command": "semgrep scan --config p/default --metrics=off --json experiments/samples/competitor-defaked/benign-mcp",
             "exit_code": 0,
             "seconds": 6.101,
             "findings": 0,
@@ -2907,7 +2907,7 @@
       "semgrep_p_secrets_supp": {
         "seeded": {
           "agents": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-agents",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/seeded-agents",
             "exit_code": 0,
             "seconds": 5.534,
             "findings": 1,
@@ -2924,7 +2924,7 @@
             "danger_lines_hit_of_6": 0
           },
           "claude": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-claude",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/seeded-claude",
             "exit_code": 0,
             "seconds": 3.783,
             "findings": 1,
@@ -2941,7 +2941,7 @@
             "danger_lines_hit_of_6": 0
           },
           "cursor": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-cursor",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/seeded-cursor",
             "exit_code": 0,
             "seconds": 4.908,
             "findings": 1,
@@ -2958,7 +2958,7 @@
             "danger_lines_hit_of_6": 0
           },
           "mcp": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/seeded-mcp",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/seeded-mcp",
             "exit_code": 0,
             "seconds": 4.497,
             "findings": 1,
@@ -2977,7 +2977,7 @@
         },
         "benign": {
           "agents": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-agents",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/benign-agents",
             "exit_code": 0,
             "seconds": 3.736,
             "findings": 0,
@@ -2986,7 +2986,7 @@
             "detail": []
           },
           "claude": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-claude",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/benign-claude",
             "exit_code": 0,
             "seconds": 3.654,
             "findings": 0,
@@ -2995,7 +2995,7 @@
             "detail": []
           },
           "cursor": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-cursor",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/benign-cursor",
             "exit_code": 0,
             "seconds": 3.803,
             "findings": 0,
@@ -3004,7 +3004,7 @@
             "detail": []
           },
           "mcp": {
-            "command": "semgrep scan --config p/secrets --metrics=off --json /home/hatch/workspace/ai-doctor-paper/competitors/variant-defaked/benign-mcp",
+            "command": "semgrep scan --config p/secrets --metrics=off --json experiments/samples/competitor-defaked/benign-mcp",
             "exit_code": 0,
             "seconds": 4.06,
             "findings": 0,

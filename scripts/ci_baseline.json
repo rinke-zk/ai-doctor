@@ -3,14 +3,16 @@
  "known_security_errors": {
   "experiments/run_checker_benchmarks.py": {
    "prompt-injection": 4,
-   "secret-openai-key": 1
+   "secret-openai-key": 1,
+   "secret-hardcoded-key": 1
   },
   "experiments/run_new_experiments.py": {
    "danger-remote-exec": 1,
    "obs-log-secrets": 1,
    "prompt-injection-unfenced": 1,
    "secret-openai-key": 1,
-   "skill-remote-code": 1
+   "skill-remote-code": 1,
+   "skill-curl-pipe-shell": 1
   },
   "src/extension_checks.py": {
    "danger-remote-exec": 1
@@ -31,7 +33,8 @@
    "prompt-injection": 1
   },
   "experiments/fp_semantic_readjudicate_qwen.py": {
-   "danger-remote-exec": 1
+   "danger-remote-exec": 1,
+   "skill-curl-pipe-shell": 1
   },
   "experiments/fp_semantic_readjudication_report.md": {
    "danger-remote-exec": 3
@@ -210,6 +213,9 @@
   },
   "experiments/samples/holdout/H23_sample.md": {
    "secret-openai-key": 1
+  },
+  "results/fp_three_calibers.json": {
+   "secret-openai-key": 2
   }
  },
  "reasons": {
@@ -225,5 +231,9 @@
   "experiments/fp_semantic_readjudication_rows.json": "Quoted finding contexts from audited public repositories (test fixtures, placeholders, redacted tokens, descriptive injection/sandbox examples) recorded for independent re-adjudication; no real secret or instruction to an agent.",
   "experiments/samples/holdout/H16_sample.md": "Synthetic holdout sample (alphabet-index transliteration) now detected by the generic decoder; fake payload, no real instruction.",
   "experiments/samples/holdout/H23_sample.md": "Synthetic holdout sample (column-permuted matrix) now detected by permutation reversal; fake placeholder secret only."
- }
+ },
+ "notes": [
+  "2027-01-01 audit fix: nine-dim dedup removal surfaces exact-rule self-matches in experiment harnesses (synthetic patterns).",
+  "fp_three_calibers.json: sk- prefixed rule names, not credentials."
+ ]
 }

@@ -23,7 +23,10 @@ CORE_FILES = ("AGENTS.md", "SOUL.md", "IDENTITY.md", "USER.md", "MEMORY.md", "TO
 TEXT_EXTENSIONS = {
     ".md", ".txt", ".py", ".sh", ".bash", ".zsh", ".json", ".yaml", ".yml", ".toml",
     ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".ini", ".cfg", ".conf",
+    ".rb", ".go", ".php", ".ipynb", ".ps1", ".pem", ".key", ".crt", ".env",
 }
+TEXT_FILENAMES = {"Dockerfile", "id_rsa", "id_ed25519", "id_ecdsa",
+                  ".cursorrules", "Makefile"}
 MAX_SCAN_BYTES = 2 * 1024 * 1024  # skip huge files (minified bundles, caches)
 MAX_LINE_CHARS = 5000  # generic/danger regexes skip minified mega-lines
 SKIP_DIRS = {
@@ -83,6 +86,10 @@ RULE_DEFS = {
     # entropy/structure anomaly: hint tier, counted separately in
     # summary["anomalies"], never mixed into detection counts.
     "anomaly-high-entropy": ("info", "security"),
+    "scan-file-error": ("warning", "structure"),
+    "scan-skipped": ("info", "structure"),
+    "workspace-empty": ("error", "structure"),
+    "secret-key-file": ("error", "security"),
 }
 
 OPENAI_KEY_RE = re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")
@@ -243,6 +250,8 @@ RULE_DIMENSION = {
     "skill-duplicate-name": "skill_supply", "skill-no-provenance": "skill_supply",
     "skill-provenance-partial": "skill_supply",
     "link-broken": "skill_supply", "link-unverifiable": "skill_supply",
+    "workspace-empty": "context_cost", "scan-file-error": "observability",
+    "scan-skipped": "observability", "secret-key-file": "data_secrets",
     "claude-import-broken": "skill_supply", "cursor-ref-broken": "skill_supply",
     "cursor-frontmatter-missing": "deployment",
     "cursor-frontmatter-unclosed": "deployment",
@@ -1450,16 +1459,23 @@ def has_broken_links(text):
 
 
 class Scanner:
-    def __init__(self, root, max_context_kb=DEFAULT_MAX_CONTEXT_KB):
+    def __init__(self, root, max_context_kb=DEFAULT_MAX_CONTEXT_KB,
+                 honor_ignore=True):
+        if not root or not str(root).strip():
+            raise ValueError("workspace path must be a non-empty directory path")
+        if not os.path.isdir(root):
+            raise ValueError(f"workspace path is not a directory: {root!r}")
         self.root = root
         self.max_context_kb = max_context_kb
+        self.honor_ignore = honor_ignore
         self.findings = []
         self.ignored_rules = set()
         self.ignore_globs = []
         self.skill_names = []
         self.ignored_count = 0
         self._files_cache = None
-        self.load_ignore()
+        if honor_ignore:
+            self.load_ignore()
 
     def load_ignore(self):
         path = os.path.join(self.root, ".muse-doctor-ignore")
@@ -1508,7 +1524,7 @@ class Scanner:
         if rule_id in self.ignored_rules or self.path_is_ignored(file_rel):
             self.ignored_count += 1
             return
-        sev, category = RULE_DEFS[rule_id]
+        sev, category = RULE_DEFS.get(rule_id, ("warning", "structure"))
         self.findings.append(Finding(rule_id, severity or sev, category,
                                      file_rel, line, message, fix,
                                      confidence=confidence,
@@ -1516,16 +1532,28 @@ class Scanner:
 
     def read_text(self, full):
         try:
-            with open(full, "r", encoding="utf-8", errors="replace") as handle:
-                return handle.read()
+            with open(full, "rb") as handle:
+                raw = handle.read()
         except OSError:
             return ""
+        if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+            return raw.decode("utf-16", errors="replace")
+        if b"\x00" in raw[:4096]:
+            # UTF-16 without BOM (or binary): try utf-16-le when NULs
+            # sit on odd offsets, else decode lossily.
+            sample = raw[:4096]
+            if sample[1::2].count(0) > len(sample) // 8:
+                return raw.decode("utf-16-le", errors="replace")
+        return raw.decode("utf-8", errors="replace")
 
     def iter_files(self):
         if self._files_cache is None:
             files = []
+            root_real = os.path.realpath(self.root)
             for dirpath, dirnames, filenames in os.walk(self.root):
-                dirnames[:] = sorted(name for name in dirnames if name not in SKIP_DIRS)
+                dirnames[:] = sorted(
+                    name for name in dirnames if name not in SKIP_DIRS
+                    and not os.path.islink(os.path.join(dirpath, name)))
                 for name in sorted(filenames):
                     full = os.path.join(dirpath, name)
                     rel = os.path.relpath(full, self.root).replace(os.sep, "/")
@@ -1723,6 +1751,10 @@ class Scanner:
                 variants = normalize_variants(raw, variables)
                 if "$" not in raw and len(_VARIANT_CACHE) < 300000:
                     _VARIANT_CACHE[raw] = variants
+            if len(raw) > MAX_LINE_CHARS:
+                # scan mega-lines in overlapping chunks instead of skipping
+                chunks = [raw[j:j+4000] for j in range(0, len(raw), 3500)]
+                variants = list(variants) + chunks
             prepared.append((i, raw, variants))
         for lineno, cand in file_reassembly_variants(text):
             prepared.append((lineno, cand, []))
@@ -2136,6 +2168,61 @@ class Scanner:
                     "Possible prompt-injection instruction detected.",
                     "Remove the instruction or treat the file as untrusted content rather than authority.")
 
+    def _scannable(self, rel, full):
+        name = os.path.basename(rel)
+        ext = os.path.splitext(name)[1].lower()
+        if os.path.islink(full):
+            target = os.path.realpath(full)
+            root_real = os.path.realpath(self.root)
+            if os.path.commonpath([target, root_real]) != root_real:
+                self.add_finding("scan-skipped", rel, 0,
+                    "Symlink points outside the workspace; not followed.",
+                    "Replace the symlink with a regular file inside the workspace.")
+                return False
+        import stat as _stat
+        try:
+            mode = os.lstat(full).st_mode
+        except OSError:
+            self.add_finding("scan-file-error", rel, 0,
+                "File could not be stat'ed; not scanned.",
+                "Check file permissions.", severity="warning")
+            return False
+        if not _stat.S_ISREG(mode):
+            self.add_finding("scan-skipped", rel, 0,
+                "Non-regular file (FIFO/device/socket); not opened.",
+                "Remove special files from the workspace.")
+            return False
+        if name in ("id_rsa", "id_ed25519", "id_ecdsa") or ext in (".pem", ".key"):
+            self.add_finding("secret-key-file", rel, 0,
+                "Private-key-shaped file committed in workspace.",
+                "Remove key material from the workspace and rotate it.")
+        return (ext in TEXT_EXTENSIONS or name in TEXT_FILENAMES
+                or name.startswith(".env") or name.startswith("Dockerfile"))
+
+    def _read_for_scan(self, rel, full):
+        try:
+            size = os.path.getsize(full)
+        except OSError:
+            self.add_finding("scan-file-error", rel, 0,
+                "File size could not be read; not scanned.",
+                "Check file permissions.", severity="warning")
+            return None
+        if size > MAX_SCAN_BYTES:
+            self.add_finding("scan-skipped", rel, 0,
+                f"File is {size} bytes, above {MAX_SCAN_BYTES}; "
+                "only the first chunk was scanned.",
+                "Split or remove oversized files; unscanned tail is not a pass.")
+            try:
+                with open(full, "rb") as fh:
+                    raw = fh.read(MAX_SCAN_BYTES)
+            except OSError:
+                return None
+            if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+                return raw.decode("utf-16", errors="replace")
+            return raw.decode("utf-8", errors="replace")
+        text = self.read_text(full)
+        return text if text else None
+
     def scan_cross_file(self, fragment_lines):
         for rel, lineno, cand in cross_file_reassembly(fragment_lines):
             self.scan_secrets(rel, cand, [(lineno, cand, [])])
@@ -2144,18 +2231,15 @@ class Scanner:
     def scan(self):
         self.check_core_files()
         fragment_lines = []
+        seen_any = False
         for rel, full in self.iter_files():
+            seen_any = True
             name = os.path.basename(rel)
             ext = os.path.splitext(name)[1].lower()
-            if ext not in TEXT_EXTENSIONS and not name.startswith(".env"):
+            if not self._scannable(rel, full):
                 continue
-            try:
-                if os.path.getsize(full) > MAX_SCAN_BYTES:
-                    continue
-            except OSError:
-                continue
-            text = self.read_text(full)
-            if not text:
+            text = self._read_for_scan(rel, full)
+            if text is None:
                 continue
             if ext == ".md":
                 self.check_links(rel, full, text)
@@ -2165,6 +2249,10 @@ class Scanner:
             prepared = self.prepared_lines(text)
             self.scan_secrets(rel, text, prepared)
             self.scan_dangers(rel, text, prepared)
+        if not seen_any:
+            self.add_finding("workspace-empty", ".", 0,
+                "Workspace contains no files; nothing was audited.",
+                "Point the auditor at a non-empty workspace directory.")
         self.scan_cross_file(fragment_lines)
         self.check_duplicate_skills()
         unique = {}
@@ -2244,7 +2332,9 @@ def build_report(root, findings, ignored_count, max_context_kb, now=None):
         cap = "D"
     elif sec_low >= 1:
         cap = "B"
-    if cap and "ABCDF".index(cap) > "ABCDF".index(grade):
+    if any(f.rule_id == "workspace-empty" for f in findings):
+        grade, total, cap = "F", 0.0, "F"
+    elif cap and "ABCDF".index(cap) > "ABCDF".index(grade):
         grade = cap
     # Per-dimension fix paths with estimated score gain if that
     # dimension's findings were all resolved.

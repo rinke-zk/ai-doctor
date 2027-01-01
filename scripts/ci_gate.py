@@ -27,10 +27,21 @@ def load_baseline(path):
         return {}
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
+    if not isinstance(data, dict):
+        raise ValueError("baseline root must be a JSON object")
+    section = data.get("known_security_errors", {})
+    if not isinstance(section, dict):
+        raise ValueError("known_security_errors must be an object")
     known = {}
-    for file_rel, rules in data.get("known_security_errors", {}).items():
+    for file_rel, rules in section.items():
+        if not isinstance(rules, dict):
+            raise ValueError(f"baseline entry for {file_rel!r} must be an object")
         for rule_id, count in rules.items():
-            known[(file_rel, rule_id)] = int(count)
+            if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+                raise ValueError(
+                    f"baseline count for {file_rel!r}/{rule_id!r} "
+                    "must be a non-negative integer")
+            known[(file_rel, rule_id)] = count
     return known
 
 
@@ -38,6 +49,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="AI Doctor CI gate")
     parser.add_argument("workspace", help="Workspace directory to audit")
     parser.add_argument("--baseline", help="JSON file of known false-positive counts")
+    parser.add_argument("--honor-ignore", action="store_true",
+                        help="honor in-workspace .muse-doctor-ignore "
+                             "(default: ignored in CI so a scanned "
+                             "workspace cannot suppress its own findings)")
     args = parser.parse_args(argv)
     if not os.path.isdir(args.workspace):
         print(f"ci-gate: not a directory: {args.workspace}", file=sys.stderr)
@@ -49,7 +64,7 @@ def main(argv=None):
         return 2
 
     start = time.perf_counter()
-    report = cross_harness.audit(args.workspace)
+    report = cross_harness.audit(args.workspace, honor_ignore=args.honor_ignore)
     elapsed = time.perf_counter() - start
 
     findings = report["findings"]
@@ -65,19 +80,43 @@ def main(argv=None):
         if count > allowed:
             excess.append((file_rel, rule_id, count, allowed))
 
+    ignored = report.get("summary", {}).get("ignored", 0)
+    scan_errors = [f for f in findings if f["rule_id"] == "scan-file-error"]
     print(
         f"ci-gate: workspace={args.workspace} grade={report['grade']} "
         f"total={report['total']} errors={sev.get('error', 0)} "
         f"warnings={sev.get('warning', 0)} "
         f"security_errors={sum(sec_errors.values())} "
         f"baselined={sum(min(c, known.get(k, 0)) for k, c in sec_errors.items())} "
+        f"ignored={ignored} scan_errors={len(scan_errors)} "
         f"elapsed_s={elapsed:.3f}"
     )
+    if os.path.isfile(os.path.join(args.workspace, ".muse-doctor-ignore")):
+        print(
+            "ci-gate: WARNING workspace contains .muse-doctor-ignore; "
+            + ("honored via --honor-ignore; suppressed findings are not "
+               "in this report and must be reviewed separately"
+               if args.honor_ignore else
+               "NOT honored in CI mode; findings it would suppress "
+               "are reported above"),
+            file=sys.stderr,
+        )
     for finding in findings:
         print(
             f"  {finding['severity']} {finding['category']} "
             f"{finding['rule_id']} {finding['file']}:{finding['line']}"
         )
+    skipped = [f for f in findings if f["rule_id"] == "scan-skipped"]
+    if skipped:
+        print(f"ci-gate: FAIL {len(skipped)} file(s) partially/not "
+              "scanned (scan-skipped); unscanned content is not a pass")
+        return 1
+    if scan_errors:
+        print(
+            f"ci-gate: FAIL {len(scan_errors)} file(s) could not be "
+            "scanned (scan-file-error); an unscanned file is not a pass"
+        )
+        return 1
     if excess:
         for file_rel, rule_id, count, allowed in excess:
             print(

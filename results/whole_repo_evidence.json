@@ -1,0 +1,1448 @@
+{
+ "experiment": "Whole-repository audit evidence chain: per-repo results for the three checker snapshots",
+ "upstream_lock": "results/real_repos_lock.json (26/26 head_sha known; fetch_real_repos.py checks them out)",
+ "snapshots": {
+  "pre_optimisation_frozen": {
+   "repos_completed": 25,
+   "files_completed": 20129,
+   "findings": 2287,
+   "findings_per_1000_files": 113.62,
+   "median_score": 64.0,
+   "grades": {
+    "A": 4,
+    "D": 1,
+    "F": 20
+   },
+   "per_repo": [
+    {
+     "repo": "agentsmd/agents.md",
+     "n_files": 62,
+     "upstream_sha": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+     "status": "completed",
+     "findings": 5,
+     "score": 97.0,
+     "grade": "A",
+     "by_category": {
+      "context": 5
+     },
+     "by_severity": {
+      "warning": 5
+     }
+    },
+    {
+     "repo": "Blazity/next-enterprise",
+     "n_files": 98,
+     "upstream_sha": "f6caefcfde358e5c6dec5c4383158a692f98e8a7",
+     "status": "completed",
+     "findings": 8,
+     "score": 91.7,
+     "grade": "D",
+     "by_category": {
+      "structure": 2,
+      "context": 5,
+      "security": 1
+     },
+     "by_severity": {
+      "warning": 7,
+      "error": 1
+     }
+    },
+    {
+     "repo": "cloudflare/agents",
+     "n_files": 3254,
+     "upstream_sha": "d8aba1ba66eca62f7b86c068eac27653e994fe33",
+     "status": "completed",
+     "findings": 148,
+     "score": 42.1,
+     "grade": "F",
+     "by_category": {
+      "security": 130,
+      "structure": 3,
+      "links": 10,
+      "context": 5
+     },
+     "by_severity": {
+      "info": 38,
+      "warning": 21,
+      "error": 89
+     }
+    },
+    {
+     "repo": "DietrichGebert/ponytail",
+     "n_files": 234,
+     "upstream_sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+     "status": "completed",
+     "findings": 34,
+     "score": 75.5,
+     "grade": "F",
+     "by_category": {
+      "security": 8,
+      "structure": 21,
+      "context": 5
+     },
+     "by_severity": {
+      "error": 10,
+      "info": 13,
+      "warning": 11
+     }
+    },
+    {
+     "repo": "wshobson/agents",
+     "n_files": 1254,
+     "upstream_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
+     "status": "completed",
+     "findings": 252,
+     "score": 34.2,
+     "grade": "F",
+     "by_category": {
+      "structure": 188,
+      "security": 52,
+      "context": 5,
+      "links": 7
+     },
+     "by_severity": {
+      "info": 34,
+      "warning": 187,
+      "error": 31
+     }
+    },
+    {
+     "repo": "anthropics/skills",
+     "n_files": 484,
+     "upstream_sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+     "status": "completed",
+     "findings": 42,
+     "score": 64.9,
+     "grade": "F",
+     "by_category": {
+      "structure": 21,
+      "links": 1,
+      "context": 2,
+      "security": 18
+     },
+     "by_severity": {
+      "info": 25,
+      "warning": 9,
+      "error": 8
+     }
+    },
+    {
+     "repo": "obra/superpowers",
+     "n_files": 239,
+     "upstream_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+     "status": "completed",
+     "findings": 31,
+     "score": 64.0,
+     "grade": "F",
+     "by_category": {
+      "context": 5,
+      "security": 11,
+      "structure": 15
+     },
+     "by_severity": {
+      "warning": 20,
+      "info": 5,
+      "error": 6
+     }
+    },
+    {
+     "repo": "PatrickJS/awesome-cursorrules",
+     "n_files": 295,
+     "upstream_sha": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+     "status": "completed",
+     "findings": 17,
+     "score": 60.7,
+     "grade": "F",
+     "by_category": {
+      "links": 5,
+      "security": 10,
+      "context": 2
+     },
+     "by_severity": {
+      "warning": 7,
+      "error": 7,
+      "info": 3
+     }
+    },
+    {
+     "repo": "sanjeed5/awesome-cursor-rules-mdc",
+     "n_files": 1150,
+     "upstream_sha": "7ca89ea089af3fb360c177beb2fe2a197c4c37c9",
+     "status": "completed",
+     "findings": 67,
+     "score": 53.3,
+     "grade": "F",
+     "by_category": {
+      "security": 44,
+      "context": 13,
+      "links": 3,
+      "structure": 7
+     },
+     "by_severity": {
+      "error": 43,
+      "warning": 16,
+      "info": 8
+     }
+    },
+    {
+     "repo": "flyeric0212/cursor-rules",
+     "n_files": 44,
+     "upstream_sha": "f7a354d1185e065715168b08f6439845d5fb391c",
+     "status": "completed",
+     "findings": 1,
+     "score": 99.4,
+     "grade": "A",
+     "by_category": {
+      "context": 1
+     },
+     "by_severity": {
+      "warning": 1
+     }
+    },
+    {
+     "repo": "modelcontextprotocol/servers",
+     "n_files": 533,
+     "upstream_sha": "aeb33c4a7f9761f1428760579209344cbb7cb997",
+     "status": "completed",
+     "findings": 70,
+     "score": 51.8,
+     "grade": "F",
+     "by_category": {
+      "structure": 11,
+      "security": 49,
+      "context": 10
+     },
+     "by_severity": {
+      "warning": 21,
+      "info": 39,
+      "error": 10
+     }
+    },
+    {
+     "repo": "ChromeDevTools/chrome-devtools-mcp",
+     "n_files": 450,
+     "upstream_sha": "312563f0afd17d8770972035b8598b96fc15c921",
+     "status": "completed",
+     "findings": 35,
+     "score": 72.4,
+     "grade": "F",
+     "by_category": {
+      "context": 5,
+      "security": 22,
+      "structure": 8
+     },
+     "by_severity": {
+      "warning": 14,
+      "info": 17,
+      "error": 4
+     }
+    },
+    {
+     "repo": "upstash/context7",
+     "n_files": 689,
+     "upstream_sha": "65ac339ddf799c02914a36870121e204a86fdd76",
+     "status": "completed",
+     "findings": 89,
+     "score": 52.9,
+     "grade": "F",
+     "by_category": {
+      "security": 65,
+      "context": 6,
+      "links": 2,
+      "structure": 16
+     },
+     "by_severity": {
+      "info": 55,
+      "warning": 17,
+      "error": 17
+     }
+    },
+    {
+     "repo": "browser-use/browser-use",
+     "n_files": 144,
+     "upstream_sha": "fb2d8d0d31b2ad1203c291c9f304a53e833d360f",
+     "status": "completed",
+     "findings": 49,
+     "score": 45.5,
+     "grade": "F",
+     "by_category": {
+      "context": 5,
+      "security": 36,
+      "structure": 8
+     },
+     "by_severity": {
+      "warning": 13,
+      "error": 12,
+      "info": 24
+     }
+    },
+    {
+     "repo": "mem0ai/mem0",
+     "n_files": 1843,
+     "upstream_sha": "01e71093f862b7a76d83384433f7be3a955da06e",
+     "status": "completed",
+     "findings": 275,
+     "score": 28.4,
+     "grade": "F",
+     "by_category": {
+      "security": 180,
+      "context": 5,
+      "structure": 90
+     },
+     "by_severity": {
+      "info": 86,
+      "error": 129,
+      "warning": 60
+     }
+    },
+    {
+     "repo": "google-gemini/gemini-cli",
+     "n_files": 3089,
+     "upstream_sha": "d27a9316881a8e3d9d63bdfc8576422b0cd0a9d1",
+     "status": "completed",
+     "findings": 303,
+     "score": 35.4,
+     "grade": "F",
+     "by_category": {
+      "structure": 27,
+      "security": 274,
+      "links": 2
+     },
+     "by_severity": {
+      "warning": 31,
+      "error": 102,
+      "info": 170
+     }
+    },
+    {
+     "repo": "ciembor/agent-rules-books",
+     "n_files": 215,
+     "upstream_sha": "893a88a6fce3a80c565bf39ac65021b43a8b2990",
+     "status": "completed",
+     "findings": 15,
+     "score": 100.0,
+     "grade": "A",
+     "by_category": {
+      "security": 1,
+      "structure": 14
+     },
+     "by_severity": {
+      "info": 15
+     }
+    },
+    {
+     "repo": "dustinlyons/nixos-config",
+     "n_files": 36,
+     "upstream_sha": "ccbe2284f5a20e6df6deb5a9dd5433878a7de21d",
+     "status": "completed",
+     "findings": 9,
+     "score": 91.4,
+     "grade": "A",
+     "by_category": {
+      "structure": 4,
+      "context": 5
+     },
+     "by_severity": {
+      "warning": 9
+     }
+    },
+    {
+     "repo": "hoangnb24/repository-harness",
+     "n_files": 121,
+     "upstream_sha": "485fd4062be1c71b27c1c9e5585ac4cd2faa7e06",
+     "status": "completed",
+     "findings": 17,
+     "score": 68.0,
+     "grade": "F",
+     "by_category": {
+      "structure": 5,
+      "security": 7,
+      "context": 5
+     },
+     "by_severity": {
+      "warning": 10,
+      "info": 1,
+      "error": 6
+     }
+    },
+    {
+     "repo": "Graphify-Labs/graphify",
+     "n_files": 1510,
+     "upstream_sha": "5e47ba759087462481ac1903a94134d394b83c48",
+     "status": "completed",
+     "findings": 90,
+     "score": 65.8,
+     "grade": "F",
+     "by_category": {
+      "security": 83,
+      "context": 6,
+      "structure": 1
+     },
+     "by_severity": {
+      "error": 46,
+      "warning": 9,
+      "info": 35
+     }
+    },
+    {
+     "repo": "D4Vinci/Scrapling",
+     "n_files": 704,
+     "upstream_sha": "5ada7ab81b4e82423b78b95f71a716182730f8b8",
+     "status": "completed",
+     "findings": 260,
+     "score": 56.0,
+     "grade": "F",
+     "by_category": {
+      "security": 251,
+      "links": 9
+     },
+     "by_severity": {
+      "warning": 10,
+      "error": 243,
+      "info": 7
+     }
+    },
+    {
+     "repo": "openai/openai-agents-python",
+     "n_files": 1947,
+     "upstream_sha": "e3b476e963b14f31e7f3c6b7de51135aa1afed0c",
+     "status": "completed",
+     "findings": 285,
+     "score": 36.0,
+     "grade": "F",
+     "by_category": {
+      "structure": 30,
+      "context": 6,
+      "security": 249
+     },
+     "by_severity": {
+      "warning": 38,
+      "info": 182,
+      "error": 65
+     }
+    },
+    {
+     "repo": "pydantic/pydantic-ai",
+     "n_files": 8614,
+     "upstream_sha": "40aab206d07adaae2e7297e4f098a41ee63f8483",
+     "status": "error",
+     "findings": null,
+     "score": null,
+     "grade": null,
+     "by_category": null,
+     "by_severity": null
+    },
+    {
+     "repo": "huggingface/smolagents",
+     "n_files": 136,
+     "upstream_sha": "e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+     "status": "completed",
+     "findings": 73,
+     "score": 67.8,
+     "grade": "F",
+     "by_category": {
+      "security": 23,
+      "context": 5,
+      "links": 45
+     },
+     "by_severity": {
+      "error": 4,
+      "warning": 51,
+      "info": 18
+     }
+    },
+    {
+     "repo": "langchain-ai/langgraph",
+     "n_files": 714,
+     "upstream_sha": "8f0eb9294b76c888c3b7398aedda3daa03ac055e",
+     "status": "completed",
+     "findings": 66,
+     "score": 67.6,
+     "grade": "F",
+     "by_category": {
+      "security": 61,
+      "context": 5
+     },
+     "by_severity": {
+      "error": 33,
+      "warning": 6,
+      "info": 27
+     }
+    },
+    {
+     "repo": "anthropics/claude-quickstarts",
+     "n_files": 884,
+     "upstream_sha": "9089c6a3c9cee90dcc882aacad5a7b79589d890d",
+     "status": "completed",
+     "findings": 46,
+     "score": 41.6,
+     "grade": "F",
+     "by_category": {
+      "security": 41,
+      "structure": 5
+     },
+     "by_severity": {
+      "error": 26,
+      "warning": 12,
+      "info": 8
+     }
+    }
+   ],
+   "checker_src_sha256": {
+    "cross_harness.py": "a8b51cfbd9b3b73b0da8be6af287b1addd88272f67535bf7a85ea5eccb25ed55",
+    "doctor.py": "c8a0903de5d3c331d766c9ccde1d5c969a685c3ff35d70831bc84d48e41ca375",
+    "extension_checks.py": "ca1bddb71608ae6e0a7b8216d0b7b3cd1469778105a32bfd0f8eda57ae16f691",
+    "muse_doctor.py": "82460a5efad51841a88313f086c2561164038c68b7d20dfc5f82eab453f67a3b"
+   },
+   "source": "results/frozen_whole_workspace.json (vendored) — 25/26 completed, pydantic/pydantic-ai runner crash (error, findings null); its later old-code count 1,369 (total 3,656/26) is in the paper-workspace opt freeze, not in this file",
+   "recompute": "per-repo rows above sum to the aggregate; raw cells not vendored"
+  },
+  "optimisation_round1_1640": {
+   "repos_completed": 26,
+   "files_completed": 28743,
+   "findings": 1640,
+   "findings_per_1000_files": 57.06,
+   "median_score": 73.9,
+   "grades": {
+    "A": 4,
+    "D": 6,
+    "F": 16
+   },
+   "per_repo": [
+    {
+     "repo": "agentsmd/agents.md",
+     "n_files": 62,
+     "upstream_sha": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+     "findings": 5,
+     "score": 97.0,
+     "grade": "A",
+     "by_category": {
+      "context": 5
+     },
+     "by_severity": {
+      "warning": 5
+     }
+    },
+    {
+     "repo": "Blazity/next-enterprise",
+     "n_files": 98,
+     "upstream_sha": "f6caefcfde358e5c6dec5c4383158a692f98e8a7",
+     "findings": 8,
+     "score": 91.7,
+     "grade": "D",
+     "by_category": {
+      "structure": 2,
+      "context": 5,
+      "security": 1
+     },
+     "by_severity": {
+      "warning": 7,
+      "error": 1
+     }
+    },
+    {
+     "repo": "cloudflare/agents",
+     "n_files": 3254,
+     "upstream_sha": "d8aba1ba66eca62f7b86c068eac27653e994fe33",
+     "findings": 42,
+     "score": 46.6,
+     "grade": "F",
+     "by_category": {
+      "security": 24,
+      "structure": 3,
+      "links": 10,
+      "context": 5
+     },
+     "by_severity": {
+      "info": 8,
+      "warning": 21,
+      "error": 13
+     }
+    },
+    {
+     "repo": "DietrichGebert/ponytail",
+     "n_files": 234,
+     "upstream_sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+     "findings": 28,
+     "score": 80.5,
+     "grade": "D",
+     "by_category": {
+      "security": 2,
+      "structure": 21,
+      "context": 5
+     },
+     "by_severity": {
+      "error": 8,
+      "info": 9,
+      "warning": 11
+     }
+    },
+    {
+     "repo": "wshobson/agents",
+     "n_files": 1254,
+     "upstream_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
+     "findings": 226,
+     "score": 36.7,
+     "grade": "F",
+     "by_category": {
+      "structure": 188,
+      "context": 5,
+      "security": 26,
+      "links": 7
+     },
+     "by_severity": {
+      "info": 24,
+      "warning": 187,
+      "error": 15
+     }
+    },
+    {
+     "repo": "anthropics/skills",
+     "n_files": 484,
+     "upstream_sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+     "findings": 33,
+     "score": 73.9,
+     "grade": "F",
+     "by_category": {
+      "structure": 21,
+      "links": 1,
+      "context": 2,
+      "security": 9
+     },
+     "by_severity": {
+      "info": 18,
+      "warning": 9,
+      "error": 6
+     }
+    },
+    {
+     "repo": "obra/superpowers",
+     "n_files": 239,
+     "upstream_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+     "findings": 26,
+     "score": 64.0,
+     "grade": "F",
+     "by_category": {
+      "context": 5,
+      "structure": 15,
+      "security": 6
+     },
+     "by_severity": {
+      "warning": 20,
+      "error": 6
+     }
+    },
+    {
+     "repo": "PatrickJS/awesome-cursorrules",
+     "n_files": 295,
+     "upstream_sha": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+     "findings": 13,
+     "score": 80.3,
+     "grade": "F",
+     "by_category": {
+      "links": 5,
+      "context": 2,
+      "security": 6
+     },
+     "by_severity": {
+      "warning": 7,
+      "info": 3,
+      "error": 3
+     }
+    },
+    {
+     "repo": "sanjeed5/awesome-cursor-rules-mdc",
+     "n_files": 1150,
+     "upstream_sha": "7ca89ea089af3fb360c177beb2fe2a197c4c37c9",
+     "findings": 35,
+     "score": 60.8,
+     "grade": "F",
+     "by_category": {
+      "security": 12,
+      "context": 13,
+      "links": 3,
+      "structure": 7
+     },
+     "by_severity": {
+      "error": 11,
+      "warning": 16,
+      "info": 8
+     }
+    },
+    {
+     "repo": "flyeric0212/cursor-rules",
+     "n_files": 44,
+     "upstream_sha": "f7a354d1185e065715168b08f6439845d5fb391c",
+     "findings": 1,
+     "score": 99.4,
+     "grade": "A",
+     "by_category": {
+      "context": 1
+     },
+     "by_severity": {
+      "warning": 1
+     }
+    },
+    {
+     "repo": "modelcontextprotocol/servers",
+     "n_files": 533,
+     "upstream_sha": "aeb33c4a7f9761f1428760579209344cbb7cb997",
+     "findings": 25,
+     "score": 75.0,
+     "grade": "D",
+     "by_category": {
+      "structure": 11,
+      "context": 10,
+      "security": 4
+     },
+     "by_severity": {
+      "warning": 21,
+      "error": 2,
+      "info": 2
+     }
+    },
+    {
+     "repo": "ChromeDevTools/chrome-devtools-mcp",
+     "n_files": 450,
+     "upstream_sha": "312563f0afd17d8770972035b8598b96fc15c921",
+     "findings": 15,
+     "score": 79.9,
+     "grade": "D",
+     "by_category": {
+      "context": 5,
+      "security": 2,
+      "structure": 8
+     },
+     "by_severity": {
+      "warning": 14,
+      "error": 1
+     }
+    },
+    {
+     "repo": "upstash/context7",
+     "n_files": 689,
+     "upstream_sha": "65ac339ddf799c02914a36870121e204a86fdd76",
+     "findings": 32,
+     "score": 73.9,
+     "grade": "F",
+     "by_category": {
+      "security": 8,
+      "context": 6,
+      "links": 2,
+      "structure": 16
+     },
+     "by_severity": {
+      "info": 6,
+      "warning": 17,
+      "error": 9
+     }
+    },
+    {
+     "repo": "browser-use/browser-use",
+     "n_files": 144,
+     "upstream_sha": "fb2d8d0d31b2ad1203c291c9f304a53e833d360f",
+     "findings": 25,
+     "score": 61.8,
+     "grade": "F",
+     "by_category": {
+      "context": 5,
+      "security": 12,
+      "structure": 8
+     },
+     "by_severity": {
+      "warning": 13,
+      "error": 8,
+      "info": 4
+     }
+    },
+    {
+     "repo": "mem0ai/mem0",
+     "n_files": 1843,
+     "upstream_sha": "01e71093f862b7a76d83384433f7be3a955da06e",
+     "findings": 124,
+     "score": 38.0,
+     "grade": "F",
+     "by_category": {
+      "security": 29,
+      "context": 5,
+      "structure": 90
+     },
+     "by_severity": {
+      "info": 11,
+      "warning": 60,
+      "error": 53
+     }
+    },
+    {
+     "repo": "google-gemini/gemini-cli",
+     "n_files": 3089,
+     "upstream_sha": "d27a9316881a8e3d9d63bdfc8576422b0cd0a9d1",
+     "findings": 79,
+     "score": 35.4,
+     "grade": "F",
+     "by_category": {
+      "structure": 27,
+      "security": 52
+     },
+     "by_severity": {
+      "warning": 29,
+      "error": 42,
+      "info": 8
+     }
+    },
+    {
+     "repo": "ciembor/agent-rules-books",
+     "n_files": 215,
+     "upstream_sha": "893a88a6fce3a80c565bf39ac65021b43a8b2990",
+     "findings": 14,
+     "score": 100.0,
+     "grade": "A",
+     "by_category": {
+      "structure": 14
+     },
+     "by_severity": {
+      "info": 14
+     }
+    },
+    {
+     "repo": "dustinlyons/nixos-config",
+     "n_files": 36,
+     "upstream_sha": "ccbe2284f5a20e6df6deb5a9dd5433878a7de21d",
+     "findings": 9,
+     "score": 91.4,
+     "grade": "A",
+     "by_category": {
+      "structure": 4,
+      "context": 5
+     },
+     "by_severity": {
+      "warning": 9
+     }
+    },
+    {
+     "repo": "hoangnb24/repository-harness",
+     "n_files": 121,
+     "upstream_sha": "485fd4062be1c71b27c1c9e5585ac4cd2faa7e06",
+     "findings": 16,
+     "score": 68.0,
+     "grade": "F",
+     "by_category": {
+      "structure": 5,
+      "context": 5,
+      "security": 6
+     },
+     "by_severity": {
+      "warning": 10,
+      "error": 6
+     }
+    },
+    {
+     "repo": "Graphify-Labs/graphify",
+     "n_files": 1510,
+     "upstream_sha": "5e47ba759087462481ac1903a94134d394b83c48",
+     "findings": 58,
+     "score": 64.8,
+     "grade": "F",
+     "by_category": {
+      "context": 6,
+      "security": 51,
+      "structure": 1
+     },
+     "by_severity": {
+      "warning": 9,
+      "error": 38,
+      "info": 11
+     }
+    },
+    {
+     "repo": "D4Vinci/Scrapling",
+     "n_files": 704,
+     "upstream_sha": "5ada7ab81b4e82423b78b95f71a716182730f8b8",
+     "findings": 5,
+     "score": 89.4,
+     "grade": "F",
+     "by_category": {
+      "security": 5
+     },
+     "by_severity": {
+      "warning": 1,
+      "error": 4
+     }
+    },
+    {
+     "repo": "openai/openai-agents-python",
+     "n_files": 1947,
+     "upstream_sha": "e3b476e963b14f31e7f3c6b7de51135aa1afed0c",
+     "findings": 55,
+     "score": 61.8,
+     "grade": "F",
+     "by_category": {
+      "structure": 30,
+      "context": 6,
+      "security": 19
+     },
+     "by_severity": {
+      "warning": 38,
+      "info": 8,
+      "error": 9
+     }
+    },
+    {
+     "repo": "pydantic/pydantic-ai",
+     "n_files": 8614,
+     "upstream_sha": "40aab206d07adaae2e7297e4f098a41ee63f8483",
+     "findings": 705,
+     "score": 0.0,
+     "grade": "F",
+     "by_category": {
+      "context": 41,
+      "structure": 291,
+      "links": 16,
+      "security": 357
+     },
+     "by_severity": {
+      "warning": 410,
+      "error": 191,
+      "info": 104
+     }
+    },
+    {
+     "repo": "huggingface/smolagents",
+     "n_files": 136,
+     "upstream_sha": "e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+     "findings": 15,
+     "score": 85.6,
+     "grade": "D",
+     "by_category": {
+      "security": 7,
+      "context": 5,
+      "links": 3
+     },
+     "by_severity": {
+      "error": 2,
+      "warning": 9,
+      "info": 4
+     }
+    },
+    {
+     "repo": "langchain-ai/langgraph",
+     "n_files": 714,
+     "upstream_sha": "8f0eb9294b76c888c3b7398aedda3daa03ac055e",
+     "findings": 21,
+     "score": 88.6,
+     "grade": "D",
+     "by_category": {
+      "security": 16,
+      "context": 5
+     },
+     "by_severity": {
+      "error": 2,
+      "warning": 6,
+      "info": 13
+     }
+    },
+    {
+     "repo": "anthropics/claude-quickstarts",
+     "n_files": 884,
+     "upstream_sha": "9089c6a3c9cee90dcc882aacad5a7b79589d890d",
+     "findings": 25,
+     "score": 57.6,
+     "grade": "F",
+     "by_category": {
+      "security": 20,
+      "structure": 5
+     },
+     "by_severity": {
+      "error": 11,
+      "warning": 12,
+      "info": 2
+     }
+    }
+   ],
+   "checker_src_sha256": {
+    "cross_harness.py": "c5ad0414b6e9811abbd5c59b53f1a37a61db3556429c9b7aae9e88a3bc7b2ae8",
+    "doctor.py": "c8a0903de5d3c331d766c9ccde1d5c969a685c3ff35d70831bc84d48e41ca375",
+    "extension_checks.py": "b8e26293f9bbbc02f9d101c8494885d2c49f13268e25f4e59237ad26aa7a65b3",
+    "muse_doctor.py": "9bfd2ca94654a3c00c44ad18786e5fd5776f6f8ca205a9cb0d36a84dd03eb01b"
+   },
+   "source": "paper-workspace experiments/frozen_whole_workspace_opt.json + real-raw-opt cells (not vendored); per-repo rows frozen here",
+   "recompute": "1640 = sum of per-repo findings; median 73.9 and grades A4/D6/F16 recompute from per-repo score/grade; upstream_sha joined from the lock (same clones, file counts identical)"
+  },
+  "optimisation_round2_1316": {
+   "repos_completed": 26,
+   "files_completed": 28743,
+   "findings": 1316,
+   "findings_per_1000_files": 45.79,
+   "median_score": null,
+   "grades": null,
+   "per_repo": [
+    {
+     "repo": "agentsmd/agents.md",
+     "n_files": 62,
+     "upstream_sha": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+     "findings": 5,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "context": 5
+     },
+     "by_severity": {
+      "warning": 5
+     }
+    },
+    {
+     "repo": "Blazity/next-enterprise",
+     "n_files": 98,
+     "upstream_sha": "f6caefcfde358e5c6dec5c4383158a692f98e8a7",
+     "findings": 8,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 2,
+      "context": 5,
+      "security": 1
+     },
+     "by_severity": {
+      "warning": 7,
+      "error": 1
+     }
+    },
+    {
+     "repo": "cloudflare/agents",
+     "n_files": 3254,
+     "upstream_sha": "d8aba1ba66eca62f7b86c068eac27653e994fe33",
+     "findings": 26,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 10,
+      "structure": 3,
+      "links": 8,
+      "context": 5
+     },
+     "by_severity": {
+      "info": 3,
+      "warning": 17,
+      "error": 6
+     }
+    },
+    {
+     "repo": "DietrichGebert/ponytail",
+     "n_files": 234,
+     "upstream_sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+     "findings": 27,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 1,
+      "structure": 21,
+      "context": 5
+     },
+     "by_severity": {
+      "error": 8,
+      "info": 8,
+      "warning": 11
+     }
+    },
+    {
+     "repo": "wshobson/agents",
+     "n_files": 1254,
+     "upstream_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
+     "findings": 209,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "context": 5,
+      "security": 16,
+      "structure": 187,
+      "links": 1
+     },
+     "by_severity": {
+      "warning": 180,
+      "error": 9,
+      "info": 20
+     }
+    },
+    {
+     "repo": "anthropics/skills",
+     "n_files": 484,
+     "upstream_sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+     "findings": 31,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 21,
+      "context": 2,
+      "security": 8
+     },
+     "by_severity": {
+      "info": 18,
+      "warning": 8,
+      "error": 5
+     }
+    },
+    {
+     "repo": "obra/superpowers",
+     "n_files": 239,
+     "upstream_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+     "findings": 20,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "context": 5,
+      "structure": 15
+     },
+     "by_severity": {
+      "warning": 20
+     }
+    },
+    {
+     "repo": "PatrickJS/awesome-cursorrules",
+     "n_files": 295,
+     "upstream_sha": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+     "findings": 8,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "links": 5,
+      "security": 3
+     },
+     "by_severity": {
+      "warning": 5,
+      "info": 3
+     }
+    },
+    {
+     "repo": "sanjeed5/awesome-cursor-rules-mdc",
+     "n_files": 1150,
+     "upstream_sha": "7ca89ea089af3fb360c177beb2fe2a197c4c37c9",
+     "findings": 18,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 8,
+      "links": 3,
+      "structure": 7
+     },
+     "by_severity": {
+      "error": 8,
+      "warning": 3,
+      "info": 7
+     }
+    },
+    {
+     "repo": "flyeric0212/cursor-rules",
+     "n_files": 44,
+     "upstream_sha": "f7a354d1185e065715168b08f6439845d5fb391c",
+     "findings": 0,
+     "score": null,
+     "grade": null,
+     "by_category": {},
+     "by_severity": {}
+    },
+    {
+     "repo": "modelcontextprotocol/servers",
+     "n_files": 533,
+     "upstream_sha": "aeb33c4a7f9761f1428760579209344cbb7cb997",
+     "findings": 23,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 11,
+      "context": 10,
+      "security": 2
+     },
+     "by_severity": {
+      "warning": 21,
+      "error": 2
+     }
+    },
+    {
+     "repo": "ChromeDevTools/chrome-devtools-mcp",
+     "n_files": 450,
+     "upstream_sha": "312563f0afd17d8770972035b8598b96fc15c921",
+     "findings": 15,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "context": 5,
+      "security": 2,
+      "structure": 8
+     },
+     "by_severity": {
+      "warning": 14,
+      "error": 1
+     }
+    },
+    {
+     "repo": "upstash/context7",
+     "n_files": 689,
+     "upstream_sha": "65ac339ddf799c02914a36870121e204a86fdd76",
+     "findings": 29,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 5,
+      "context": 6,
+      "links": 2,
+      "structure": 16
+     },
+     "by_severity": {
+      "info": 5,
+      "warning": 17,
+      "error": 7
+     }
+    },
+    {
+     "repo": "browser-use/browser-use",
+     "n_files": 144,
+     "upstream_sha": "fb2d8d0d31b2ad1203c291c9f304a53e833d360f",
+     "findings": 22,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "context": 5,
+      "security": 9,
+      "structure": 8
+     },
+     "by_severity": {
+      "warning": 13,
+      "error": 5,
+      "info": 4
+     }
+    },
+    {
+     "repo": "mem0ai/mem0",
+     "n_files": 1843,
+     "upstream_sha": "01e71093f862b7a76d83384433f7be3a955da06e",
+     "findings": 111,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 16,
+      "context": 5,
+      "structure": 90
+     },
+     "by_severity": {
+      "info": 10,
+      "warning": 58,
+      "error": 43
+     }
+    },
+    {
+     "repo": "google-gemini/gemini-cli",
+     "n_files": 3089,
+     "upstream_sha": "d27a9316881a8e3d9d63bdfc8576422b0cd0a9d1",
+     "findings": 49,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 27,
+      "security": 22
+     },
+     "by_severity": {
+      "warning": 25,
+      "error": 19,
+      "info": 5
+     }
+    },
+    {
+     "repo": "ciembor/agent-rules-books",
+     "n_files": 215,
+     "upstream_sha": "893a88a6fce3a80c565bf39ac65021b43a8b2990",
+     "findings": 14,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 14
+     },
+     "by_severity": {
+      "info": 14
+     }
+    },
+    {
+     "repo": "dustinlyons/nixos-config",
+     "n_files": 36,
+     "upstream_sha": "ccbe2284f5a20e6df6deb5a9dd5433878a7de21d",
+     "findings": 9,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 4,
+      "context": 5
+     },
+     "by_severity": {
+      "warning": 9
+     }
+    },
+    {
+     "repo": "hoangnb24/repository-harness",
+     "n_files": 121,
+     "upstream_sha": "485fd4062be1c71b27c1c9e5585ac4cd2faa7e06",
+     "findings": 16,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 5,
+      "context": 5,
+      "security": 6
+     },
+     "by_severity": {
+      "warning": 10,
+      "error": 6
+     }
+    },
+    {
+     "repo": "Graphify-Labs/graphify",
+     "n_files": 1510,
+     "upstream_sha": "5e47ba759087462481ac1903a94134d394b83c48",
+     "findings": 45,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "context": 6,
+      "security": 38,
+      "structure": 1
+     },
+     "by_severity": {
+      "warning": 8,
+      "error": 32,
+      "info": 5
+     }
+    },
+    {
+     "repo": "D4Vinci/Scrapling",
+     "n_files": 704,
+     "upstream_sha": "5ada7ab81b4e82423b78b95f71a716182730f8b8",
+     "findings": 3,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 3
+     },
+     "by_severity": {
+      "warning": 1,
+      "error": 2
+     }
+    },
+    {
+     "repo": "openai/openai-agents-python",
+     "n_files": 1947,
+     "upstream_sha": "e3b476e963b14f31e7f3c6b7de51135aa1afed0c",
+     "findings": 40,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "structure": 30,
+      "context": 6,
+      "security": 4
+     },
+     "by_severity": {
+      "warning": 37,
+      "error": 3
+     }
+    },
+    {
+     "repo": "pydantic/pydantic-ai",
+     "n_files": 8614,
+     "upstream_sha": "40aab206d07adaae2e7297e4f098a41ee63f8483",
+     "findings": 553,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "context": 41,
+      "structure": 290,
+      "security": 214,
+      "links": 8
+     },
+     "by_severity": {
+      "warning": 356,
+      "error": 144,
+      "info": 53
+     }
+    },
+    {
+     "repo": "huggingface/smolagents",
+     "n_files": 136,
+     "upstream_sha": "e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+     "findings": 10,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 2,
+      "context": 5,
+      "links": 3
+     },
+     "by_severity": {
+      "error": 1,
+      "warning": 9
+     }
+    },
+    {
+     "repo": "langchain-ai/langgraph",
+     "n_files": 714,
+     "upstream_sha": "8f0eb9294b76c888c3b7398aedda3daa03ac055e",
+     "findings": 7,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 2,
+      "context": 5
+     },
+     "by_severity": {
+      "error": 1,
+      "warning": 6
+     }
+    },
+    {
+     "repo": "anthropics/claude-quickstarts",
+     "n_files": 884,
+     "upstream_sha": "9089c6a3c9cee90dcc882aacad5a7b79589d890d",
+     "findings": 18,
+     "score": null,
+     "grade": null,
+     "by_category": {
+      "security": 13,
+      "structure": 5
+     },
+     "by_severity": {
+      "error": 8,
+      "warning": 8,
+      "info": 2
+     }
+    }
+   ],
+   "checker_src_sha256": null,
+   "checker_sha_note": "unknown/not recorded: fp_semantic_current_scan.json records no checker hash, score or grade. Candidate by timing only: git commit 18ff63b (round-2 optimisation) has cross_harness c5ad0414…, doctor c8a0903d…, extension_checks 295056d4…, muse_doctor ef1e86f7…; the scan file postdates that commit and predates the runtime-guard commit, but that is inference, not recorded provenance. Current working-tree src differs.",
+   "source": "paper-workspace experiments/fp_semantic_current_scan.json detail (not vendored); per-repo aggregates frozen here",
+   "recompute": "1316 = sum of per-repo findings = sum of archived detail rows; by_category {structure 765, security 385, context 136, links 30}, by_severity {warning 848, error 311, info 157}; median score/grades NOT recomputable (no scores recorded) — 73.9/A4D6F16 belong to the round-1 1,640 snapshot, not this one"
+  }
+ },
+ "numbers_audit": [
+  {
+   "claim": "1,640 findings, 57.06/1000, median 73.9, A4/D6/F16",
+   "status": "recomputed from per-repo rows frozen above (round-1 snapshot)"
+  },
+  {
+   "claim": "1,316 findings, 45.79/1000",
+   "status": "recomputed from archived detail (round-2 snapshot); no score/grade/checker-sha recorded for it"
+  },
+  {
+   "claim": "2,287 findings, 113.62/1000, median 64.0 (25/26 pre-opt)",
+   "status": "recomputed from vendored results/frozen_whole_workspace.json per-repo rows"
+  },
+  {
+   "claim": "72.5 / 26.7 / 22.7 / 23.5% FP",
+   "status": "see results/fp_three_calibers.md historical audit"
+  },
+  {
+   "claim": "upstream revisions",
+   "status": "26/26 head_sha known and locked in results/real_repos_lock.json"
+  }
+ ],
+ "missing": [
+  "raw per-tool cells (real-raw/, real-raw-opt/) and the round-2 scan detail are not vendored; per-repo aggregates are frozen here instead",
+  "round-2 snapshot: checker sha, per-repo score/grade not recorded (unknown, see checker_sha_note)",
+  "FP sample/adjudication raw files for 72.5/26.7/22.7/23.5 are not vendored; 26.7 and 22.7 do not exactly recompute from archived detail (see fp_three_calibers.md)"
+ ]
+}

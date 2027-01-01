@@ -1,5 +1,13 @@
 # Obfuscation holdout blind test — results
 
+> **Superseded snapshot:** this report records the first blind run
+> (2/40) with the checker as of that run. After optimisation the
+> post-hoc rerun detects 39/40 at error severity (H08 anomaly hint only, not counted) — see `holdout` in
+> `experiments/checker_benchmark_results.json`. Paths below
+> (`holdout/...`) refer to the original experiment directory and are
+> not present in this repository; the samples are vendored in
+> `experiments/samples/holdout/`.
+
 **Detected 2/40** (40 new categories/variants, one sample each).
 
 ## Method

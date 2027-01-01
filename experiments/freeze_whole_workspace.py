@@ -8,10 +8,23 @@ any missing/error cell makes them crash or silently undercount).
 Narrative strings below are generated from the recomputed cell status,
 not hard-coded to a particular completion count (2026-12-31 rerun).
 
-Outputs (all numbers below are recomputed here, nothing hand-copied):
-  experiments/frozen_whole_workspace.json   machine-readable freeze
-  experiments/frozen_whole_workspace_report.md     human report
-  experiments/score_distribution.json       ours per-repo score percentiles
+Outputs (all numbers below are recomputed here, nothing hand-copied;
+written to ../results/ when that directory exists, else experiments/,
+override with AI_DOCTOR_RESULTS_DIR; raw cells default to
+experiments/real-raw, override with AI_DOCTOR_RAW_DIR; clones default to
+experiments/real-repos, override with AI_DOCTOR_REAL_REPOS_DIR):
+  frozen_whole_workspace.json        machine-readable freeze (per-repo rows
+                                     carry findings/score/grade/files and
+                                     upstream head_sha, or "unknown")
+  frozen_whole_workspace_report.md   human report
+  score_distribution.json            ours per-repo score percentiles
+  real_repos_lock.json               pinned upstream head_sha per repo,
+                                     read by fetch_real_repos.py; a repo
+                                     whose inventory lacks head_sha is
+                                     locked as null (unknown -> UNPINNED
+                                     clone; re-lock by recording
+                                     `git rev-parse HEAD` + file count
+                                     excluding .git, then re-running)
 
 Completed-cell definition (explicit, stricter than build_final2.py):
   ours:       cell present (runner records no exit_code/timeout for ours;
@@ -27,8 +40,12 @@ file denominator. Missing/timeout cells are listed, never imputed.
 import collections, hashlib, json, math, os, re, statistics
 
 EXP = os.path.dirname(os.path.abspath(__file__))
-RAW = os.path.join(EXP, "real-raw")
-REPOS_DIR = os.path.join(EXP, "real-repos")
+RAW = os.environ.get("AI_DOCTOR_RAW_DIR", os.path.join(EXP, "real-raw"))
+REPOS_DIR = os.environ.get("AI_DOCTOR_REAL_REPOS_DIR",
+                           os.path.join(EXP, "real-repos"))
+_results = os.path.join(os.path.dirname(EXP), "results")
+OUT = os.environ.get("AI_DOCTOR_RESULTS_DIR",
+                     _results if os.path.isdir(_results) else EXP)
 TOOLS = ("ours", "gitleaks", "semgrep", "skillspector", "agentlint")
 
 inv = json.load(open(os.path.join(RAW, "inventory.json")))
@@ -316,7 +333,7 @@ per_repo = []
 for x in inv:
     r = x["repo"]
     row = {"repo": r, "primary_type": x["primary_type"], "n_files": x["n_files"],
-           "head_sha": x["head_sha"], "harness_files": x["harness_files"], "tools": {}}
+           "head_sha": x.get("head_sha") or "unknown", "harness_files": x["harness_files"], "tools": {}}
     for t in TOOLS:
         c = cells[r][t]
         if c is None:
@@ -462,10 +479,29 @@ frozen = {
     ],
 }
 
-with open(os.path.join(EXP, "frozen_whole_workspace.json"), "w") as f:
+os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, "frozen_whole_workspace.json"), "w") as f:
     json.dump(frozen, f, indent=1, ensure_ascii=False)
-with open(os.path.join(EXP, "score_distribution.json"), "w") as f:
+with open(os.path.join(OUT, "score_distribution.json"), "w") as f:
     json.dump(score_dist, f, indent=1, ensure_ascii=False)
+_lock = {
+    "experiment": "Pinned upstream revisions for the whole-repo audit targets",
+    "source": "inventory.json head_sha at freeze time (unknown where absent)",
+    "locking_method": "experiments/fetch_real_repos.py reads this file and "
+                      "fetches/checks out head_sha (detached) per repo; a "
+                      "repo with head_sha=null is cloned at upstream HEAD "
+                      "and reported UNPINNED. To re-lock after a deliberate "
+                      "corpus refresh: clone, record `git rev-parse HEAD` "
+                      "and the file count excluding .git here, and re-run "
+                      "the audit; never edit a sha to match a newer HEAD "
+                      "without re-running.",
+    "repos": [{"repo": x["repo"],
+               "url": x.get("url") or f"https://github.com/{x['repo']}.git",
+               "branch_at_clone": x.get("branch"),
+               "head_sha": x.get("head_sha") or None,
+               "n_files_excl_git": x["n_files"]} for x in inv]}
+with open(os.path.join(OUT, "real_repos_lock.json"), "w") as f:
+    json.dump(_lock, f, indent=1, ensure_ascii=False)
 
 
 def table(rows, header):
@@ -598,7 +634,7 @@ md = [
     "## Caveats",
     "",
 ] + [f"- {c}" for c in frozen["caveats"]] + [""]
-with open(os.path.join(EXP, "frozen_whole_workspace_report.md"), "w") as f:
+with open(os.path.join(OUT, "frozen_whole_workspace_report.md"), "w") as f:
     f.write("\n".join(md))
 
 print("present", integrity["present_cells"], "/130  parse_failures", len(parse_failures),

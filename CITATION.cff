@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use AI Doctor in your research, please cite it as below."
+title: "AI Doctor: A Comprehensive Health-Check Framework for AI and LLM Agent Systems"
+type: software
+authors:
+  - family-names: Yang
+    given-names: Zhikai
+    email: yangyangzhikai5@gmail.com
+  - family-names: Zhao
+    given-names: Junxi
+  - family-names: Li
+    given-names: Yifei
+repository-code: "https://github.com/rinke-zk/ai-doctor"
+license: MIT

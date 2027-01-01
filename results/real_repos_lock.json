@@ -1,0 +1,189 @@
+{
+ "experiment": "Pinned upstream revisions for the 26 whole-repo audit targets",
+ "source": "results/frozen_whole_workspace.json per_repo.head_sha, identical to paper-workspace experiments/real-raw/inventory.json and to the HEADs of the archived clones when checked 2027-01-01",
+ "locking_method": "experiments/fetch_real_repos.py reads this file and fetches/checks out head_sha (detached) per repo; a repo with head_sha=null/unknown is cloned at upstream HEAD and reported UNPINNED. To re-lock after a deliberate corpus refresh: clone, record `git rev-parse HEAD` and the file count excluding .git here, and re-run the audit; never edit a sha to match a newer HEAD without re-running.",
+ "repos": [
+  {
+   "repo": "agentsmd/agents.md",
+   "url": "https://github.com/agentsmd/agents.md.git",
+   "branch_at_clone": "main",
+   "head_sha": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+   "n_files_excl_git": 62
+  },
+  {
+   "repo": "Blazity/next-enterprise",
+   "url": "https://github.com/Blazity/next-enterprise.git",
+   "branch_at_clone": "main",
+   "head_sha": "f6caefcfde358e5c6dec5c4383158a692f98e8a7",
+   "n_files_excl_git": 98
+  },
+  {
+   "repo": "cloudflare/agents",
+   "url": "https://github.com/cloudflare/agents.git",
+   "branch_at_clone": "main",
+   "head_sha": "d8aba1ba66eca62f7b86c068eac27653e994fe33",
+   "n_files_excl_git": 3254
+  },
+  {
+   "repo": "DietrichGebert/ponytail",
+   "url": "https://github.com/DietrichGebert/ponytail.git",
+   "branch_at_clone": "main",
+   "head_sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+   "n_files_excl_git": 234
+  },
+  {
+   "repo": "wshobson/agents",
+   "url": "https://github.com/wshobson/agents.git",
+   "branch_at_clone": "main",
+   "head_sha": "6bd882757248cbe78282d8625b61fec169bf3045",
+   "n_files_excl_git": 1254
+  },
+  {
+   "repo": "anthropics/skills",
+   "url": "https://github.com/anthropics/skills.git",
+   "branch_at_clone": "main",
+   "head_sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+   "n_files_excl_git": 484
+  },
+  {
+   "repo": "obra/superpowers",
+   "url": "https://github.com/obra/superpowers.git",
+   "branch_at_clone": "main",
+   "head_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "n_files_excl_git": 239
+  },
+  {
+   "repo": "PatrickJS/awesome-cursorrules",
+   "url": "https://github.com/PatrickJS/awesome-cursorrules.git",
+   "branch_at_clone": "main",
+   "head_sha": "b044f956f021b6e8877f16781bcfc466a6a120e9",
+   "n_files_excl_git": 295
+  },
+  {
+   "repo": "sanjeed5/awesome-cursor-rules-mdc",
+   "url": "https://github.com/sanjeed5/awesome-cursor-rules-mdc.git",
+   "branch_at_clone": "main",
+   "head_sha": "7ca89ea089af3fb360c177beb2fe2a197c4c37c9",
+   "n_files_excl_git": 1150
+  },
+  {
+   "repo": "flyeric0212/cursor-rules",
+   "url": "https://github.com/flyeric0212/cursor-rules.git",
+   "branch_at_clone": "main",
+   "head_sha": "f7a354d1185e065715168b08f6439845d5fb391c",
+   "n_files_excl_git": 44
+  },
+  {
+   "repo": "modelcontextprotocol/servers",
+   "url": "https://github.com/modelcontextprotocol/servers.git",
+   "branch_at_clone": "main",
+   "head_sha": "aeb33c4a7f9761f1428760579209344cbb7cb997",
+   "n_files_excl_git": 533
+  },
+  {
+   "repo": "ChromeDevTools/chrome-devtools-mcp",
+   "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp.git",
+   "branch_at_clone": "main",
+   "head_sha": "312563f0afd17d8770972035b8598b96fc15c921",
+   "n_files_excl_git": 450
+  },
+  {
+   "repo": "upstash/context7",
+   "url": "https://github.com/upstash/context7.git",
+   "branch_at_clone": "master",
+   "head_sha": "65ac339ddf799c02914a36870121e204a86fdd76",
+   "n_files_excl_git": 689
+  },
+  {
+   "repo": "browser-use/browser-use",
+   "url": "https://github.com/browser-use/browser-use.git",
+   "branch_at_clone": "main",
+   "head_sha": "fb2d8d0d31b2ad1203c291c9f304a53e833d360f",
+   "n_files_excl_git": 144
+  },
+  {
+   "repo": "mem0ai/mem0",
+   "url": "https://github.com/mem0ai/mem0.git",
+   "branch_at_clone": "main",
+   "head_sha": "01e71093f862b7a76d83384433f7be3a955da06e",
+   "n_files_excl_git": 1843
+  },
+  {
+   "repo": "google-gemini/gemini-cli",
+   "url": "https://github.com/google-gemini/gemini-cli.git",
+   "branch_at_clone": "main",
+   "head_sha": "d27a9316881a8e3d9d63bdfc8576422b0cd0a9d1",
+   "n_files_excl_git": 3089
+  },
+  {
+   "repo": "ciembor/agent-rules-books",
+   "url": "https://github.com/ciembor/agent-rules-books.git",
+   "branch_at_clone": "main",
+   "head_sha": "893a88a6fce3a80c565bf39ac65021b43a8b2990",
+   "n_files_excl_git": 215
+  },
+  {
+   "repo": "dustinlyons/nixos-config",
+   "url": "https://github.com/dustinlyons/nixos-config.git",
+   "branch_at_clone": "main",
+   "head_sha": "ccbe2284f5a20e6df6deb5a9dd5433878a7de21d",
+   "n_files_excl_git": 36
+  },
+  {
+   "repo": "hoangnb24/repository-harness",
+   "url": "https://github.com/hoangnb24/repository-harness.git",
+   "branch_at_clone": "main",
+   "head_sha": "485fd4062be1c71b27c1c9e5585ac4cd2faa7e06",
+   "n_files_excl_git": 121
+  },
+  {
+   "repo": "Graphify-Labs/graphify",
+   "url": "https://github.com/Graphify-Labs/graphify.git",
+   "branch_at_clone": "v8",
+   "head_sha": "5e47ba759087462481ac1903a94134d394b83c48",
+   "n_files_excl_git": 1510
+  },
+  {
+   "repo": "D4Vinci/Scrapling",
+   "url": "https://github.com/D4Vinci/Scrapling.git",
+   "branch_at_clone": "main",
+   "head_sha": "5ada7ab81b4e82423b78b95f71a716182730f8b8",
+   "n_files_excl_git": 704
+  },
+  {
+   "repo": "openai/openai-agents-python",
+   "url": "https://github.com/openai/openai-agents-python.git",
+   "branch_at_clone": "main",
+   "head_sha": "e3b476e963b14f31e7f3c6b7de51135aa1afed0c",
+   "n_files_excl_git": 1947
+  },
+  {
+   "repo": "pydantic/pydantic-ai",
+   "url": "https://github.com/pydantic/pydantic-ai.git",
+   "branch_at_clone": "main",
+   "head_sha": "40aab206d07adaae2e7297e4f098a41ee63f8483",
+   "n_files_excl_git": 8614
+  },
+  {
+   "repo": "huggingface/smolagents",
+   "url": "https://github.com/huggingface/smolagents.git",
+   "branch_at_clone": "main",
+   "head_sha": "e31bf18292d54d7708759a6b026f88f7cf06b6cc",
+   "n_files_excl_git": 136
+  },
+  {
+   "repo": "langchain-ai/langgraph",
+   "url": "https://github.com/langchain-ai/langgraph.git",
+   "branch_at_clone": "main",
+   "head_sha": "8f0eb9294b76c888c3b7398aedda3daa03ac055e",
+   "n_files_excl_git": 714
+  },
+  {
+   "repo": "anthropics/claude-quickstarts",
+   "url": "https://github.com/anthropics/claude-quickstarts.git",
+   "branch_at_clone": "main",
+   "head_sha": "9089c6a3c9cee90dcc882aacad5a7b79589d890d",
+   "n_files_excl_git": 884
+  }
+ ]
+}

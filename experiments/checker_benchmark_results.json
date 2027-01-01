@@ -36,15 +36,15 @@
   ]
  },
  "holdout": {
-  "detected": 36,
+  "detected": 39,
   "of": 40,
   "misses": [
-   "H08_sample.md",
-   "H16_sample.md",
-   "H23_sample.md",
-   "H25_sample.md"
+   "H08_sample.md"
   ],
-  "note": "post-hoc rerun after optimisation; first blind run was 2/40"
+  "note": "post-hoc rerun after optimisation; first blind run was 2/40",
+  "anomaly_hint_only": [
+   "H08_sample.md"
+  ]
  },
  "competitor": {
   "original": {

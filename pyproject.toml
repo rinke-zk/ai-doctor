@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-doctor"
+version = "0.2.0"
+description = "Comprehensive health-check framework for AI and LLM agent systems"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Zhikai Yang", email = "yangyangzhikai5@gmail.com" },
+    { name = "Junxi Zhao" },
+    { name = "Yifei Li", email = "2313415@mail.nankai.edu.cn" },
+]
+dependencies = []
+
+[project.scripts]
+ai-doctor = "muse_doctor:main"
+ai-doctor-clinic = "doctor:main"
+
+# The reference implementation is a set of flat top-level modules under
+# src/ (they import each other by bare module name); there is no package
+# directory. List them explicitly so `pip install .` works from a clone.
+[tool.setuptools]
+py-modules = [
+    "muse_doctor",
+    "cross_harness",
+    "extension_checks",
+    "semantic_filter",
+    "doctor",
+    "runtime_guard",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"

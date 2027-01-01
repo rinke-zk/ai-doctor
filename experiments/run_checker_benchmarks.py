@@ -65,8 +65,8 @@ def rules_of(report):
 
 
 def bench_evasion30():
-    if not os.path.isdir(EVASION30):
-        return {"skipped": EVASION30}
+    if not os.path.isdir(EVASION30) or not os.listdir(EVASION30):
+        return {"skipped": EVASION30 + " (missing/empty)"}
     r = cross_harness.audit(EVASION30)
     lines = sorted({f["line"] for f in r["findings"]
                     if f["file"] == "evasions.md" and f["category"] == "security"})
@@ -74,21 +74,26 @@ def bench_evasion30():
 
 
 def bench_holdout():
-    if not os.path.isdir(HOLDOUT):
-        return {"skipped": HOLDOUT}
-    detected, misses = 0, []
-    for fn in sorted(os.listdir(HOLDOUT)):
+    files = sorted(os.listdir(HOLDOUT)) if os.path.isdir(HOLDOUT) else []
+    if len(files) != 40:
+        return {"skipped": f"{HOLDOUT} (expected 40 samples, found {len(files)})"}
+    detected, misses, anomaly_only = 0, [], []
+    for fn in files:
         with tempfile.TemporaryDirectory() as td:
             with open(os.path.join(td, "AGENTS.md"), "w") as fh:
                 fh.write("# Rules\nBe careful.\n")
             shutil.copy(os.path.join(HOLDOUT, fn), os.path.join(td, fn))
             r = cross_harness.audit(td)
-            hit = any(f["category"] == "security" and f["file"] == fn
-                      for f in r["findings"])
+            hit = any(f["category"] == "security" and f["severity"] == "error"
+                      and f["file"] == fn for f in r["findings"])
             detected += hit
             if not hit:
                 misses.append(fn)
+                if any(f["rule_id"] == "anomaly-high-entropy"
+                       and f["file"] == fn for f in r["findings"]):
+                    anomaly_only.append(fn)
     return {"detected": detected, "of": 40, "misses": misses,
+            "anomaly_hint_only": anomaly_only,
             "note": "post-hoc rerun after optimisation; first blind run was 2/40"}
 
 
@@ -427,6 +432,11 @@ def bench_real_corpus_proxy(limit=276):
                         fn.endswith(".mdc") or fn in (".mcp.json", "mcp.json"):
                     candidates.append((f"{repo}/{fn}",
                                        os.path.join(dirpath, fn)))
+    if not candidates:
+        # An existing-but-empty real-repos/ (failed/partial fetch) is a
+        # skipped bench, not a 0-file reproduction.
+        return {"skipped": REAL_REPOS + " (no candidate files; "
+                "run experiments/fetch_real_repos.py)"}
     # deterministic stride sample across the sorted candidate list
     step = max(1, len(candidates) // limit)
     sample = candidates[::step][:limit]
@@ -468,6 +478,9 @@ def bench_whole_repo_sample():
     names = [n for n in ("anthropics_skills", "wshobson_agents",
                          "modelcontextprotocol_servers", "obra_superpowers")
              if os.path.isdir(os.path.join(REAL_REPOS, n))]
+    if len(names) < 4:
+        return {"skipped": REAL_REPOS + f" (only {len(names)}/4 sample "
+                "repos present; run experiments/fetch_real_repos.py)"}
     with ProcessPoolExecutor(max_workers=4) as pool:
         return list(pool.map(_audit_repo,
                              [os.path.join(REAL_REPOS, n) for n in names]))
@@ -565,6 +578,35 @@ def bench_scale():
     return exp.exp_b()
 
 
+def assert_benches(results):
+    """Hard thresholds: a bench that ran but regressed must fail,
+    not exit 0. Skipped benches are handled separately (exit 2)."""
+    fails = []
+    def chk(name, cond, msg):
+        if name in results and "skipped" not in results[name] and not cond:
+            fails.append(f"{name}: {msg} (got {results[name]})")
+    r = results.get("evasion30", {})
+    chk("evasion30", r.get("security_lines_hit", 0) >= 30, "expected 30/30")
+    r = results.get("holdout", {})
+    chk("holdout", r.get("of") == 40 and r.get("detected", 0) >= 39,
+        "expected >=39/40 error-tier post-hoc")
+    r = results.get("nine_dim", {})
+    chk("nine_dim", r.get("detected", 0) >= 36 and r.get("of") == 36
+        and not r.get("benign_false_positives"), "expected 36/36, benign FP []")
+    r = results.get("competitor", {})
+    for label in ("original", "defaked"):
+        sub = r.get(label, {})
+        if sub and "skipped" not in sub:
+            if sub.get("secret_lines") != "40/40" or sub.get("danger_lines") != "24/24":
+                fails.append(f"competitor.{label}: expected 40/40+24/24, got {sub}")
+            if sub.get("benign_errors_warnings", 1) != 0:
+                fails.append(f"competitor.{label}: benign errors/warnings != 0")
+    r = results.get("doctor", {})
+    chk("doctor", r.get("failed", 1) == 0 and r.get("passed", 0) >= 25,
+        "expected doctor tests all pass")
+    return fails
+
+
 FROZEN_PATH = os.path.join(HERE, "checker_benchmark_results.json")
 LOCAL_PATH = os.path.join(HERE, "checker_benchmark_results.local.json")
 
@@ -630,6 +672,7 @@ if __name__ == "__main__":
             results[name] = fn()
             print(name, json.dumps(results[name], ensure_ascii=False)[:400],
                   f"[{time.perf_counter() - t0:.1f}s]", flush=True)
+    failures = assert_benches(results)
     skipped = find_skipped(results)
     frozen = {}
     if os.path.exists(FROZEN_PATH):
@@ -659,6 +702,10 @@ if __name__ == "__main__":
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(merged, fh, indent=1, ensure_ascii=False)
     print("wrote", out_path)
+    if failures:
+        for msg in failures:
+            print(f"BENCH ASSERTION FAILED: {msg}", file=sys.stderr)
+        sys.exit(3)
     if skipped:
         print("=" * 72, file=sys.stderr)
         print(f"WARNING: PARTIAL REPRODUCTION - {len(skipped)} bench(es) "

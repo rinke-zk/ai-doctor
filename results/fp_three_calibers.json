@@ -1,0 +1,5694 @@
+{
+ "experiment": "False-positive rates under three denominators (semantic disposition sample)",
+ "generated_from": "experiments/fp_semantic_readjudication_rows.json (365 rows) joined exactly (repo,rule,file,line) 365/365 to the round-2 whole-repo scan detail for category/severity; that scan detail is not vendored in this repo, so the resulting rule->(category,severity) table and per-row category/severity are frozen below to keep this file recomputable from the repo alone.",
+ "definitions": {
+  "A_fp_over_all": "FP / all findings in the set. ARTIFACT rows sit in the denominator but never in the numerator, so A understates the non-actionable share.",
+  "B_fp_over_tp_plus_fp": "Conventional false-discovery-style rate FP/(TP+FP); ARTIFACT excluded entirely.",
+  "C_nonactionable_burden": "(FP+ARTIFACT)/all: share of retained output a human must dismiss as non-actionable.",
+  "retained": "semantic != NON_ACTIONABLE (305 = 271 NOT_REVIEWED structural/context + 34 ACTIONABLE). Downgraded NON_ACTIONABLE findings are demoted to info, not deleted.",
+  "labels": "orig = original dual-model adjudication; qwen = Qwen4-35B-A3B blind re-adjudication. Model-assisted, not human ground truth."
+ },
+ "rule_category_severity": {
+  "anomaly-high-entropy": [
+   "security",
+   "info"
+  ],
+  "audit-trail-disabled": [
+   "security",
+   "info"
+  ],
+  "context-missing": [
+   "context",
+   "warning"
+  ],
+  "context-oversized-instruction": [
+   "context",
+   "warning"
+  ],
+  "context-too-large": [
+   "context",
+   "warning"
+  ],
+  "danger-remote-exec": [
+   "security",
+   "error"
+  ],
+  "danger-rm-rf-root": [
+   "security",
+   "error"
+  ],
+  "deploy-cors-wildcard": [
+   "security",
+   "warning"
+  ],
+  "link-broken": [
+   "links",
+   "warning"
+  ],
+  "mcp-unpinned-package": [
+   "security",
+   "warning"
+  ],
+  "multiagent-unsigned-messages": [
+   "security",
+   "info"
+  ],
+  "obs-log-secrets": [
+   "security",
+   "error"
+  ],
+  "obs-no-alerting": [
+   "structure",
+   "warning"
+  ],
+  "prompt-injection": [
+   "security",
+   "error"
+  ],
+  "sandbox-disabled": [
+   "security",
+   "error"
+  ],
+  "sandbox-host-network": [
+   "security",
+   "error"
+  ],
+  "secret-bearer-token": [
+   "security",
+   "error"
+  ],
+  "secret-generic": [
+   "security",
+   "error"
+  ],
+  "secret-google-key": [
+   "security",
+   "error"
+  ],
+  "secret-in-test-fixture": [
+   "security",
+   "info"
+  ],
+  "secret-openai-key": [
+   "security",
+   "error"
+  ],
+  "skill-curl-pipe-shell": [
+   "security",
+   "error"
+  ],
+  "skill-description-too-long": [
+   "structure",
+   "warning"
+  ],
+  "skill-duplicate-name": [
+   "structure",
+   "error"
+  ],
+  "skill-name-invalid": [
+   "structure",
+   "error"
+  ],
+  "skill-no-provenance": [
+   "structure",
+   "warning"
+  ],
+  "skill-provenance-partial": [
+   "structure",
+   "info"
+  ],
+  "skill-unpinned-dep": [
+   "security",
+   "warning"
+  ],
+  "supply-image-no-digest": [
+   "security",
+   "warning"
+  ],
+  "tool-shell-true": [
+   "security",
+   "warning"
+  ]
+ },
+ "overall": {
+  "pre_semantic_365": {
+   "orig_labels": {
+    "n": 365,
+    "TP": 255,
+    "FP": 79,
+    "ARTIFACT": 31,
+    "A_fp_over_all": {
+     "fraction": "79/365",
+     "pct": 21.64
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "79/334",
+     "pct": 23.65
+    },
+    "C_nonactionable_burden": {
+     "fraction": "110/365",
+     "pct": 30.14
+    }
+   },
+   "qwen_labels": {
+    "n": 365,
+    "TP": 246,
+    "FP": 86,
+    "ARTIFACT": 33,
+    "A_fp_over_all": {
+     "fraction": "86/365",
+     "pct": 23.56
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "86/332",
+     "pct": 25.9
+    },
+    "C_nonactionable_burden": {
+     "fraction": "119/365",
+     "pct": 32.6
+    }
+   }
+  },
+  "retained_305": {
+   "orig_labels": {
+    "n": 305,
+    "TP": 253,
+    "FP": 21,
+    "ARTIFACT": 31,
+    "A_fp_over_all": {
+     "fraction": "21/305",
+     "pct": 6.89
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "21/274",
+     "pct": 7.66
+    },
+    "C_nonactionable_burden": {
+     "fraction": "52/305",
+     "pct": 17.05
+    }
+   },
+   "qwen_labels": {
+    "n": 305,
+    "TP": 244,
+    "FP": 28,
+    "ARTIFACT": 33,
+    "A_fp_over_all": {
+     "fraction": "28/305",
+     "pct": 9.18
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "28/272",
+     "pct": 10.29
+    },
+    "C_nonactionable_burden": {
+     "fraction": "61/305",
+     "pct": 20.0
+    }
+   }
+  },
+  "downgraded_60": {
+   "orig_labels": {
+    "n": 60,
+    "TP": 2,
+    "FP": 58,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "58/60",
+     "pct": 96.67
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "58/60",
+     "pct": 96.67
+    },
+    "C_nonactionable_burden": {
+     "fraction": "58/60",
+     "pct": 96.67
+    }
+   },
+   "qwen_labels": {
+    "n": 60,
+    "TP": 2,
+    "FP": 58,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "58/60",
+     "pct": 96.67
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "58/60",
+     "pct": 96.67
+    },
+    "C_nonactionable_burden": {
+     "fraction": "58/60",
+     "pct": 96.67
+    }
+   }
+  }
+ },
+ "by_batch": {
+  "new200": {
+   "pre": {
+    "orig_labels": {
+     "n": 171,
+     "TP": 118,
+     "FP": 38,
+     "ARTIFACT": 15,
+     "A_fp_over_all": {
+      "fraction": "38/171",
+      "pct": 22.22
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "38/156",
+      "pct": 24.36
+     },
+     "C_nonactionable_burden": {
+      "fraction": "53/171",
+      "pct": 30.99
+     }
+    },
+    "qwen_labels": {
+     "n": 171,
+     "TP": 116,
+     "FP": 38,
+     "ARTIFACT": 17,
+     "A_fp_over_all": {
+      "fraction": "38/171",
+      "pct": 22.22
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "38/154",
+      "pct": 24.68
+     },
+     "C_nonactionable_burden": {
+      "fraction": "55/171",
+      "pct": 32.16
+     }
+    }
+   },
+   "retained": {
+    "orig_labels": {
+     "n": 147,
+     "TP": 116,
+     "FP": 16,
+     "ARTIFACT": 15,
+     "A_fp_over_all": {
+      "fraction": "16/147",
+      "pct": 10.88
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "16/132",
+      "pct": 12.12
+     },
+     "C_nonactionable_burden": {
+      "fraction": "31/147",
+      "pct": 21.09
+     }
+    },
+    "qwen_labels": {
+     "n": 147,
+     "TP": 116,
+     "FP": 14,
+     "ARTIFACT": 17,
+     "A_fp_over_all": {
+      "fraction": "14/147",
+      "pct": 9.52
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "14/130",
+      "pct": 10.77
+     },
+     "C_nonactionable_burden": {
+      "fraction": "31/147",
+      "pct": 21.09
+     }
+    }
+   }
+  },
+  "new200b": {
+   "pre": {
+    "orig_labels": {
+     "n": 194,
+     "TP": 137,
+     "FP": 41,
+     "ARTIFACT": 16,
+     "A_fp_over_all": {
+      "fraction": "41/194",
+      "pct": 21.13
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "41/178",
+      "pct": 23.03
+     },
+     "C_nonactionable_burden": {
+      "fraction": "57/194",
+      "pct": 29.38
+     }
+    },
+    "qwen_labels": {
+     "n": 194,
+     "TP": 130,
+     "FP": 48,
+     "ARTIFACT": 16,
+     "A_fp_over_all": {
+      "fraction": "48/194",
+      "pct": 24.74
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "48/178",
+      "pct": 26.97
+     },
+     "C_nonactionable_burden": {
+      "fraction": "64/194",
+      "pct": 32.99
+     }
+    }
+   },
+   "retained": {
+    "orig_labels": {
+     "n": 158,
+     "TP": 137,
+     "FP": 5,
+     "ARTIFACT": 16,
+     "A_fp_over_all": {
+      "fraction": "5/158",
+      "pct": 3.16
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "5/142",
+      "pct": 3.52
+     },
+     "C_nonactionable_burden": {
+      "fraction": "21/158",
+      "pct": 13.29
+     }
+    },
+    "qwen_labels": {
+     "n": 158,
+     "TP": 128,
+     "FP": 14,
+     "ARTIFACT": 16,
+     "A_fp_over_all": {
+      "fraction": "14/158",
+      "pct": 8.86
+     },
+     "B_fp_over_tp_plus_fp": {
+      "fraction": "14/142",
+      "pct": 9.86
+     },
+     "C_nonactionable_burden": {
+      "fraction": "30/158",
+      "pct": 18.99
+     }
+    }
+   }
+  }
+ },
+ "by_category_retained": {
+  "context": {
+   "orig_labels": {
+    "n": 36,
+    "TP": 4,
+    "FP": 1,
+    "ARTIFACT": 31,
+    "A_fp_over_all": {
+     "fraction": "1/36",
+     "pct": 2.78
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "1/5",
+     "pct": 20.0
+    },
+    "C_nonactionable_burden": {
+     "fraction": "32/36",
+     "pct": 88.89
+    }
+   },
+   "qwen_labels": {
+    "n": 36,
+    "TP": 4,
+    "FP": 0,
+    "ARTIFACT": 32,
+    "A_fp_over_all": {
+     "fraction": "0/36",
+     "pct": 0.0
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "0/4",
+     "pct": 0.0
+    },
+    "C_nonactionable_burden": {
+     "fraction": "32/36",
+     "pct": 88.89
+    }
+   }
+  },
+  "security": {
+   "orig_labels": {
+    "n": 41,
+    "TP": 21,
+    "FP": 20,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "20/41",
+     "pct": 48.78
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "20/41",
+     "pct": 48.78
+    },
+    "C_nonactionable_burden": {
+     "fraction": "20/41",
+     "pct": 48.78
+    }
+   },
+   "qwen_labels": {
+    "n": 41,
+    "TP": 27,
+    "FP": 13,
+    "ARTIFACT": 1,
+    "A_fp_over_all": {
+     "fraction": "13/41",
+     "pct": 31.71
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "13/40",
+     "pct": 32.5
+    },
+    "C_nonactionable_burden": {
+     "fraction": "14/41",
+     "pct": 34.15
+    }
+   }
+  },
+  "structure": {
+   "orig_labels": {
+    "n": 228,
+    "TP": 228,
+    "FP": 0,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "0/228",
+     "pct": 0.0
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "0/228",
+     "pct": 0.0
+    },
+    "C_nonactionable_burden": {
+     "fraction": "0/228",
+     "pct": 0.0
+    }
+   },
+   "qwen_labels": {
+    "n": 228,
+    "TP": 213,
+    "FP": 15,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "15/228",
+     "pct": 6.58
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "15/228",
+     "pct": 6.58
+    },
+    "C_nonactionable_burden": {
+     "fraction": "15/228",
+     "pct": 6.58
+    }
+   }
+  }
+ },
+ "by_severity_retained": {
+  "error": {
+   "orig_labels": {
+    "n": 55,
+    "TP": 39,
+    "FP": 16,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "16/55",
+     "pct": 29.09
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "16/55",
+     "pct": 29.09
+    },
+    "C_nonactionable_burden": {
+     "fraction": "16/55",
+     "pct": 29.09
+    }
+   },
+   "qwen_labels": {
+    "n": 55,
+    "TP": 43,
+    "FP": 12,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "12/55",
+     "pct": 21.82
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "12/55",
+     "pct": 21.82
+    },
+    "C_nonactionable_burden": {
+     "fraction": "12/55",
+     "pct": 21.82
+    }
+   }
+  },
+  "info": {
+   "orig_labels": {
+    "n": 30,
+    "TP": 28,
+    "FP": 2,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "2/30",
+     "pct": 6.67
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "2/30",
+     "pct": 6.67
+    },
+    "C_nonactionable_burden": {
+     "fraction": "2/30",
+     "pct": 6.67
+    }
+   },
+   "qwen_labels": {
+    "n": 30,
+    "TP": 26,
+    "FP": 4,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "4/30",
+     "pct": 13.33
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "4/30",
+     "pct": 13.33
+    },
+    "C_nonactionable_burden": {
+     "fraction": "4/30",
+     "pct": 13.33
+    }
+   }
+  },
+  "warning": {
+   "orig_labels": {
+    "n": 220,
+    "TP": 186,
+    "FP": 3,
+    "ARTIFACT": 31,
+    "A_fp_over_all": {
+     "fraction": "3/220",
+     "pct": 1.36
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "3/189",
+     "pct": 1.59
+    },
+    "C_nonactionable_burden": {
+     "fraction": "34/220",
+     "pct": 15.45
+    }
+   },
+   "qwen_labels": {
+    "n": 220,
+    "TP": 175,
+    "FP": 12,
+    "ARTIFACT": 33,
+    "A_fp_over_all": {
+     "fraction": "12/220",
+     "pct": 5.45
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "12/187",
+     "pct": 6.42
+    },
+    "C_nonactionable_burden": {
+     "fraction": "45/220",
+     "pct": 20.45
+    }
+   }
+  }
+ },
+ "by_category_pre": {
+  "context": {
+   "orig_labels": {
+    "n": 36,
+    "TP": 4,
+    "FP": 1,
+    "ARTIFACT": 31,
+    "A_fp_over_all": {
+     "fraction": "1/36",
+     "pct": 2.78
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "1/5",
+     "pct": 20.0
+    },
+    "C_nonactionable_burden": {
+     "fraction": "32/36",
+     "pct": 88.89
+    }
+   },
+   "qwen_labels": {
+    "n": 36,
+    "TP": 4,
+    "FP": 0,
+    "ARTIFACT": 32,
+    "A_fp_over_all": {
+     "fraction": "0/36",
+     "pct": 0.0
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "0/4",
+     "pct": 0.0
+    },
+    "C_nonactionable_burden": {
+     "fraction": "32/36",
+     "pct": 88.89
+    }
+   }
+  },
+  "links": {
+   "orig_labels": {
+    "n": 10,
+    "TP": 2,
+    "FP": 8,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "8/10",
+     "pct": 80.0
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "8/10",
+     "pct": 80.0
+    },
+    "C_nonactionable_burden": {
+     "fraction": "8/10",
+     "pct": 80.0
+    }
+   },
+   "qwen_labels": {
+    "n": 10,
+    "TP": 0,
+    "FP": 10,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "10/10",
+     "pct": 100.0
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "10/10",
+     "pct": 100.0
+    },
+    "C_nonactionable_burden": {
+     "fraction": "10/10",
+     "pct": 100.0
+    }
+   }
+  },
+  "security": {
+   "orig_labels": {
+    "n": 90,
+    "TP": 21,
+    "FP": 69,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "69/90",
+     "pct": 76.67
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "69/90",
+     "pct": 76.67
+    },
+    "C_nonactionable_burden": {
+     "fraction": "69/90",
+     "pct": 76.67
+    }
+   },
+   "qwen_labels": {
+    "n": 90,
+    "TP": 29,
+    "FP": 60,
+    "ARTIFACT": 1,
+    "A_fp_over_all": {
+     "fraction": "60/90",
+     "pct": 66.67
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "60/89",
+     "pct": 67.42
+    },
+    "C_nonactionable_burden": {
+     "fraction": "61/90",
+     "pct": 67.78
+    }
+   }
+  },
+  "structure": {
+   "orig_labels": {
+    "n": 229,
+    "TP": 228,
+    "FP": 1,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "1/229",
+     "pct": 0.44
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "1/229",
+     "pct": 0.44
+    },
+    "C_nonactionable_burden": {
+     "fraction": "1/229",
+     "pct": 0.44
+    }
+   },
+   "qwen_labels": {
+    "n": 229,
+    "TP": 213,
+    "FP": 16,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "16/229",
+     "pct": 6.99
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "16/229",
+     "pct": 6.99
+    },
+    "C_nonactionable_burden": {
+     "fraction": "16/229",
+     "pct": 6.99
+    }
+   }
+  }
+ },
+ "by_severity_pre": {
+  "error": {
+   "orig_labels": {
+    "n": 85,
+    "TP": 39,
+    "FP": 46,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "46/85",
+     "pct": 54.12
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "46/85",
+     "pct": 54.12
+    },
+    "C_nonactionable_burden": {
+     "fraction": "46/85",
+     "pct": 54.12
+    }
+   },
+   "qwen_labels": {
+    "n": 85,
+    "TP": 45,
+    "FP": 40,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "40/85",
+     "pct": 47.06
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "40/85",
+     "pct": 47.06
+    },
+    "C_nonactionable_burden": {
+     "fraction": "40/85",
+     "pct": 47.06
+    }
+   }
+  },
+  "info": {
+   "orig_labels": {
+    "n": 47,
+    "TP": 28,
+    "FP": 19,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "19/47",
+     "pct": 40.43
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "19/47",
+     "pct": 40.43
+    },
+    "C_nonactionable_burden": {
+     "fraction": "19/47",
+     "pct": 40.43
+    }
+   },
+   "qwen_labels": {
+    "n": 47,
+    "TP": 26,
+    "FP": 21,
+    "ARTIFACT": 0,
+    "A_fp_over_all": {
+     "fraction": "21/47",
+     "pct": 44.68
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "21/47",
+     "pct": 44.68
+    },
+    "C_nonactionable_burden": {
+     "fraction": "21/47",
+     "pct": 44.68
+    }
+   }
+  },
+  "warning": {
+   "orig_labels": {
+    "n": 233,
+    "TP": 188,
+    "FP": 14,
+    "ARTIFACT": 31,
+    "A_fp_over_all": {
+     "fraction": "14/233",
+     "pct": 6.01
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "14/202",
+     "pct": 6.93
+    },
+    "C_nonactionable_burden": {
+     "fraction": "45/233",
+     "pct": 19.31
+    }
+   },
+   "qwen_labels": {
+    "n": 233,
+    "TP": 175,
+    "FP": 25,
+    "ARTIFACT": 33,
+    "A_fp_over_all": {
+     "fraction": "25/233",
+     "pct": 10.73
+    },
+    "B_fp_over_tp_plus_fp": {
+     "fraction": "25/200",
+     "pct": 12.5
+    },
+    "C_nonactionable_burden": {
+     "fraction": "58/233",
+     "pct": 24.89
+    }
+   }
+  }
+ },
+ "agreement_orig_vs_qwen": {
+  "agree": 333,
+  "n": 365
+ },
+ "tp_retention": {
+  "orig_labels": "253/255",
+  "qwen_labels": "244/246",
+  "denominator_origin": "255 = TP among the 365 findings still emitted by the round-2 build (171 of sample new200 + 194 of new200b; 35 of the original 400 sampled findings were no longer emitted: 34 FP + 1 ARTIFACT, 0 TP, so it coincidentally also equals TP in the original 400). 253 = those TP not downgraded (2 link-broken TP downgraded). Source: fp_semantic_filter_eval.py tp_retention=[tp_kept, tp_live] and fp_semantic_filter_report.md in the paper workspace (not vendored); recomputed here directly from the 365 rows."
+ },
+ "headline_21_6_to_6_9": {
+  "what_it_is": "Caliber A before/after: 79/365=21.64% -> 21/305=6.89% (orig labels).",
+  "numerator_switch": "FP 79 -> 21: 58 FP downgraded NON_ACTIONABLE.",
+  "denominator_switch": "365 -> 305: the 60 downgraded rows (58 FP + 2 TP) leave the denominator; the 31 ARTIFACT rows stay in both denominators and in neither numerator.",
+  "same_transition_other_calibers_orig": "B: 79/334=23.65% -> 21/274=7.66%. C: 110/365=30.14% -> 52/305=17.05%.",
+  "same_transition_other_calibers_qwen": "A: 86/365=23.56% -> 28/305=9.18%. B: 86/332=25.90% -> 28/272=10.29%. C: 119/365=32.60% -> 61/305=20.00%."
+ },
+ "historical_rates_audit": [
+  {
+   "claim": "72.5% pre-optimisation",
+   "recomputed": "174/240=72.50% (caliber A; B=174/231=75.32%, C=183/240=76.25%)",
+   "status": "recomputed from paper-workspace fp_sample_240.json + fp_adjudication_240.json (not vendored); counts TP57/FP174/ARTIFACT9"
+  },
+  {
+   "claim": "26.7% after round-1 static optimisation, same 240 sample",
+   "recomputed": "exact (repo,rule,file,line) join of the 240 sample to fp_optimized_rescan25.json detail gives 89 surviving (TP57/FP23/ARTIFACT9), A=23/89=25.84%, B=23/80=28.75%, C=32/89=35.96%",
+   "status": "NOT exactly recomputable: fp_optimization_report.md reports 24/90=26.67% (one more surviving FP than the archived rescan detail contains). No archived snapshot reproduces 24/90; treat 26.7% as source-reported, 25.8% as the archived-detail recomputation."
+  },
+  {
+   "claim": "22.7% fresh sample new200 after round 2",
+   "recomputed": "join to the archived round-2 scan (fp_semantic_current_scan.json) gives 171 surviving (TP118/FP38/ARTIFACT15), A=38/171=22.22%",
+   "status": "NOT exactly recomputable from archived detail: fp_optimization2_report.md reports 39/172=22.67% from an intermediate build; one FP was suppressed between that count and the archived scan (fp_semantic_filter_report.md itself notes 171/194). Treat 22.7% as source-reported."
+  },
+  {
+   "claim": "23.5% fresh sample new200b",
+   "recomputed": "47/200=23.50% (caliber A; B=47/184=25.54%, C=63/200=31.50%)",
+   "status": "recomputed from paper-workspace fp_adjudication_new200b.json final counts TP137/FP47/ARTIFACT16 (not vendored)"
+  }
+ ],
+ "rows": [
+  {
+   "batch": "new200b",
+   "id": 183,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/pptx-deck-creation/skills/pptx-visual-assets/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 51,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "packages/cli/src/ui/utils/antigravityUtils.ts",
+   "line": 10,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 121,
+   "repo": "wshobson_agents",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "plugins/conductor/skills/context-driven-development/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 47,
+   "repo": "mem0ai_mem0",
+   "rule": "obs-log-secrets",
+   "category": "security",
+   "severity": "error",
+   "file": "cli/python/src/mem0_cli/commands/init_cmd.py",
+   "line": 347,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 198,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/quarkus/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 26,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "sandbox-host-network",
+   "category": "security",
+   "severity": "error",
+   "file": "managed-agents/self-hosted-sandboxes/openshell-policy/stack/openshell/docker-compose.yml",
+   "line": 17,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 44,
+   "repo": "mem0ai_mem0",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 81,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "anomaly-high-entropy",
+   "category": "security",
+   "severity": "info",
+   "file": "packages/core/src/code_assist/oauth2.ts",
+   "line": 85,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 8,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/javascript-typescript/skills/javascript-testing-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 111,
+   "repo": "browser-use_browser-use",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "USER.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 174,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/mem0-agent-plugin/skills/status/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 74,
+   "repo": "ChromeDevTools_chrome-devtools-mcp",
+   "rule": "mcp-unpinned-package",
+   "category": "security",
+   "severity": "warning",
+   "file": "mcp.json",
+   "line": 0,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 164,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.ko-KR.md",
+   "line": 206,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 173,
+   "repo": "cloudflare_agents",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "openai-sdk/chess-app/README.md",
+   "line": 14,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 152,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/skill-forge-essentials/skills/ai-debt-detector/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 34,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/webapp-testing/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 83,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/file-conversion/skills/file-conversion/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 195,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/mem0-agent-plugin/skills/remember/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 13,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/frontend-mobile-development/skills/nextjs-app-router-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 50,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/implementation-strategy/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 169,
+   "repo": "huggingface_smolagents",
+   "rule": "skill-unpinned-dep",
+   "category": "security",
+   "severity": "warning",
+   "file": "docs/source/en/_config.py",
+   "line": 4,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 47,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/claude-code-plugin/skills/forget/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 28,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "examples/skills/assets/status/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 84,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-resource-management/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 137,
+   "repo": "browser-use_browser-use",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "tests/ci/test_telemetry.py",
+   "line": 2690,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 148,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/claude-code-plugin/skills/remember/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 110,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/docs-changelog/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 162,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/discernment-nudge/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 186,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "examples/tools/skills/csv-workbench/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 21,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cicd-automation/skills/gitlab-ci-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 112,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "obs-log-secrets",
+   "category": "security",
+   "severity": "error",
+   "file": "managed-agents/self-hosted-sandboxes/modal/modal_sandbox_webhook.py",
+   "line": 287,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 23,
+   "repo": "wshobson_agents",
+   "rule": "secret-openai-key",
+   "category": "security",
+   "severity": "error",
+   "file": "plugins/agent-teams/skills/task-coordination-strategies/SKILL.md",
+   "line": 2,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 76,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "USER.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 35,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/code-reviewer/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 129,
+   "repo": "anthropics_skills",
+   "rule": "tool-shell-true",
+   "category": "security",
+   "severity": "warning",
+   "file": "skills/webapp-testing/scripts/with_server.py",
+   "line": 68,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 28,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cloud-infrastructure/skills/service-mesh-observability/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 173,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-anti-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 104,
+   "repo": "obra_superpowers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/requesting-code-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 118,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/frontend-mobile-development/skills/react-native-architecture/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 9,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/opencode-plugin/opencode-skills/mem0-status/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 186,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/implementation-kickoff/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 180,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/xlsx/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 45,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-finetuning/skills/trace-to-training-data/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 168,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "tools/gemini-cli-bot/.gemini/skills/memory/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 95,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/mem0-agent-plugin/skills/pause/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 40,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/developer-essentials/skills/code-review-excellence/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 17,
+   "repo": "upstash_context7",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "skills/context7-mcp/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 191,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "packages/core/src/utils/agent-sanitization-utils.test.ts",
+   "line": 76,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 48,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "context-too-large",
+   "category": "context",
+   "severity": "warning",
+   "file": "AGENTS.md",
+   "line": 0,
+   "orig_label": "FP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 115,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/cursor-plugin/skills/search/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 131,
+   "repo": "openai_openai-agents-python",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "src/agents/run_state.py",
+   "line": 2286,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 16,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/observability-monitoring/skills/distributed-tracing/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 72,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "evals/prompt_injection_mcp.eval.ts",
+   "line": 45,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 156,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/kubernetes-operations/skills/k8s-security-policies/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 132,
+   "repo": "anthropics_skills",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "skills/claude-api/shared/user-profiles/profile_check.py",
+   "line": 346,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 87,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-application-dev/skills/llm-evaluation/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 170,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-curl-pipe-shell",
+   "category": "security",
+   "severity": "error",
+   "file": "examples/nemoclaw/setup-mem0-nemoclaw.sh",
+   "line": 9,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 126,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/claude-api/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 46,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/pptx/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 136,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/kimi-plugin/skills/pause/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 112,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "obs-log-secrets",
+   "category": "security",
+   "severity": "error",
+   "file": "managed-agents/self-hosted-sandboxes/daytona/daytona_webhook.py",
+   "line": 214,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 150,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/claude-code-plugin/skills/pause/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 190,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "managed-agents/self-hosted-sandboxes/openshell-policy/ISSUES.md",
+   "line": 164,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 195,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/ship-mate/skills/scan/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 128,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/javascript-typescript/skills/modern-javascript-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 25,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/ponytail-debt/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 20,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "autonomous-coding/prompts/app_spec.txt",
+   "line": 137,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 27,
+   "repo": "upstash_context7",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "packages/mcp/test/oauth-token-validation.test.ts",
+   "line": 164,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 63,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/docs-writer/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 22,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "skills/ponytail-debt/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 157,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/brand-guidelines/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 60,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/opencode-plugin/opencode-skills/mem0-scope/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 145,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/django/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 70,
+   "repo": "upstash_context7",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "i18n/README.pt-BR.md",
+   "line": 542,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 129,
+   "repo": "cloudflare_agents",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "packages/agents/src/context/context.ts",
+   "line": 1129,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 116,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/dgx-spark-ops/skills/spark-environment-setup/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 77,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/claude-code-plugin/skills/resume/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 58,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "MEMORY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 191,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/quantitative-trading/skills/forecast-audit/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 14,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/async-python-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 32,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/ui-design/skills/mobile-android-design/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 44,
+   "repo": "cloudflare_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "agent-think/skills/reproduce/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 25,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/async-pr-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 167,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/release-candidate-prep/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 98,
+   "repo": "mem0ai_mem0",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "USER.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 31,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-application-dev/skills/embedding-strategies/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 178,
+   "repo": "browser-use_browser-use",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "tests/ci/test_telemetry.py",
+   "line": 2682,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 89,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "tool-shell-true",
+   "category": "security",
+   "severity": "warning",
+   "file": "computer-use-demo/computer_use_demo/tools/bash.py",
+   "line": 30,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 192,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/skill-forge-essentials/skills/visual-edit-precision/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 33,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "skill-unpinned-dep",
+   "category": "security",
+   "severity": "warning",
+   "file": "managed-agents/knowledge-wiki/utilities.py",
+   "line": 2090,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 75,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/mem0-agent-plugin/skills/pause/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 172,
+   "repo": "upstash_context7",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cursor/context7/skills/context7-mcp/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 137,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": ".openclaw/skills/ponytail-help/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 73,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "tools/caretaker-agent/cloudrun/triage-worker/.gemini/skills/code_explorer/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 82,
+   "repo": "obra_superpowers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/using-git-worktrees/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 143,
+   "repo": "browser-use_browser-use",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 49,
+   "repo": "wshobson_agents",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "plugins/agent-teams/skills/task-coordination-strategies/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 197,
+   "repo": "cloudflare_agents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 35,
+   "repo": "PatrickJS_awesome-cursorrules",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "rules/fastapi-production-architecture-cursorrules-prompt-file.mdc",
+   "line": 160,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 134,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-observability/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 198,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/opencode-plugin/opencode-skills/mem0-search/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 175,
+   "repo": "langchain-ai_langgraph",
+   "rule": "skill-unpinned-dep",
+   "category": "security",
+   "severity": "warning",
+   "file": "libs/checkpoint/langgraph/store/memory/__init__.py",
+   "line": 98,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 42,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/developer-essentials/skills/git-advanced-workflows/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 124,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/mem0-integrate/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 63,
+   "repo": "cloudflare_agents",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "design/rfc-chat-recovery-foundation.md",
+   "line": 308,
+   "orig_label": "TP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 168,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.uz-UZ.md",
+   "line": 208,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 85,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/claude-code-plugin/skills/search/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 48,
+   "repo": "langchain-ai_langgraph",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "IDENTITY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 153,
+   "repo": "upstash_context7",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "plugins/antigravity/context7/skills/context7-mcp/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 160,
+   "repo": "openai_openai-agents-python",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 192,
+   "repo": "mem0ai_mem0",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "examples/nemoclaw/setup-mem0-nemoclaw.sh",
+   "line": 476,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 155,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 102,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-finetuning/skills/grpo-rlvr-training/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 122,
+   "repo": "wshobson_agents",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "tools/tests/test_cli_smoke.py",
+   "line": 220,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 125,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/claude-code-plugin/skills/forget/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 74,
+   "repo": "PatrickJS_awesome-cursorrules",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "rules/fastapi-production-architecture-cursorrules-prompt-file.mdc",
+   "line": 161,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 1,
+   "repo": "obra_superpowers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/executing-plans/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 82,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".claude/skills/local-dev/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 159,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/systems-programming/skills/memory-safety-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 109,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/kimi-plugin/skills/status/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 71,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/mem0-agent-plugin/skills/resume/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 120,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cloud-infrastructure/skills/linkerd-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 29,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "sandbox-disabled",
+   "category": "security",
+   "severity": "error",
+   "file": ".github/workflows/chained_e2e.yml",
+   "line": 300,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 159,
+   "repo": "anthropics_skills",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "template/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 147,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/database-design/skills/postgresql-table-design/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 21,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "packages/core/src/prompts/snippets.ts",
+   "line": 914,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 3,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": ".openclaw/skills/ponytail-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 101,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/reverse-engineering/skills/protocol-reverse-engineering/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 151,
+   "repo": "ChromeDevTools_chrome-devtools-mcp",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/troubleshooting/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 3,
+   "repo": "openai_openai-agents-python",
+   "rule": "tool-shell-true",
+   "category": "security",
+   "severity": "warning",
+   "file": "examples/sandbox/misc/workspace_shell.py",
+   "line": 45,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 31,
+   "repo": "huggingface_smolagents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 97,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/ponytail-audit/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 162,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/implementation-final-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 57,
+   "repo": "cloudflare_agents",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "packages/agents/CHANGELOG.md",
+   "line": 2809,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 23,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.de-DE.md",
+   "line": 208,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 176,
+   "repo": "browser-use_browser-use",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/qa/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 199,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/codex-plugin/skills/status/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 79,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/kimi-plugin/skills/remember/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 187,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "secret-bearer-token",
+   "category": "security",
+   "severity": "error",
+   "file": "rules-mdc/postman.mdc",
+   "line": 79,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 65,
+   "repo": "browser-use_browser-use",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "skills/qa/SKILL.md",
+   "line": 55,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 114,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/documentation-generation/skills/architecture-decision-records/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 194,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.zh-CN.md",
+   "line": 206,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 127,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/data-engineering/skills/dbt-transformation-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 88,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "sandbox-disabled",
+   "category": "security",
+   "severity": "error",
+   "file": ".github/workflows/deflake.yml",
+   "line": 35,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 135,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cloud-infrastructure/skills/multi-cloud-architecture/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 178,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "computer-use-demo/.claude/skills/verify/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 158,
+   "repo": "wshobson_agents",
+   "rule": "secret-openai-key",
+   "category": "security",
+   "severity": "error",
+   "file": "plugins/agent-teams/.codex-plugin/plugin.json",
+   "line": 17,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 19,
+   "repo": "browser-use_browser-use",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "skills/qa/SKILL.md",
+   "line": 50,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 39,
+   "repo": "mem0ai_mem0",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "cli/node/src/commands/init.ts",
+   "line": 294,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 12,
+   "repo": "wshobson_agents",
+   "rule": "secret-openai-key",
+   "category": "security",
+   "severity": "error",
+   "file": "plugins/quantitative-trading/skills/risk-metrics-calculation/SKILL.md",
+   "line": 2,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 18,
+   "repo": "obra_superpowers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/using-superpowers/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 123,
+   "repo": "mem0ai_mem0",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "tests/vector_stores/test_vertex_ai_vector_search.py",
+   "line": 187,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 119,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-application-dev/skills/hybrid-search-implementation/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 165,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-name-invalid",
+   "category": "structure",
+   "severity": "error",
+   "file": "tools/caretaker-agent/cloudrun/triage-worker/.gemini/skills/code_explorer/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 58,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "README.md",
+   "line": 210,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 132,
+   "repo": "ChromeDevTools_chrome-devtools-mcp",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/cookie-debugging/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 167,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/ponytail/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 109,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/plugin-eval/skills/evaluation-methodology/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 188,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": ".openclaw/skills/ponytail-debt/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 5,
+   "repo": "wshobson_agents",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "plugins/security-scanning/skills/security-requirement-extraction/SKILL.md",
+   "line": 65,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 40,
+   "repo": "upstash_context7",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "USER.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 50,
+   "repo": "upstash_context7",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "plugins/copilot/context7/skills/context7-mcp/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 20,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "USER.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 9,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/tui-tester/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 166,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 4,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-finetuning/skills/quantized-export/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 52,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-name-invalid",
+   "category": "structure",
+   "severity": "error",
+   "file": "tools/caretaker-agent/cloudrun/triage-worker/.gemini/skills/spec_generator/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 200,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 163,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "packages/core/src/prompts/snippets.legacy.ts",
+   "line": 736,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 128,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/documentation-standards/skills/grounded-vault/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 121,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/cursor-plugin/skills/forget/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 46,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.fa-IR.md",
+   "line": 208,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 154,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.ja-JP.md",
+   "line": 206,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 32,
+   "repo": "cloudflare_agents",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "packages/agents/src/experimental/channels/__tests__/slack.test.ts",
+   "line": 10,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 120,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/ponytail-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 117,
+   "repo": "cloudflare_agents",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": ".gardener/tasks/pi-upgrade/TASK.md",
+   "line": 272,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 101,
+   "repo": "upstash_context7",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "AGENTS.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 4,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-resilience/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 29,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cicd-automation/skills/secrets-management/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 94,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/data-engineering/skills/data-quality-frameworks/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 77,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "examples/sandbox/tutorials/vision_website_clone/skills/playwright/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 180,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/skill-forge-essentials/skills/session-guard/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 55,
+   "repo": "anthropics_skills",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "skills/claude-api/shared/models.md",
+   "line": 82,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 100,
+   "repo": "browser-use_browser-use",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "skills/browser-use/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 60,
+   "repo": "wshobson_agents",
+   "rule": "obs-no-alerting",
+   "category": "structure",
+   "severity": "warning",
+   "file": "tools/tests/fixtures/slo_alert_rules_test.yml",
+   "line": 72,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 62,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/algorithmic-art/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 118,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/ponytail-help/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 108,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/pi-agent-plugin/skills/status/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 169,
+   "repo": "cloudflare_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gardener/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 68,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/ponytail-task-to-pr/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 15,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/pptx-deck-creation/skills/pptx-slide-specification/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 200,
+   "repo": "mem0ai_mem0",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "integrations/claude-code-plugin/tests/test_memory_core.py",
+   "line": 906,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 115,
+   "repo": "huggingface_smolagents",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "docs/source/en/reference/models.md",
+   "line": 304,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 38,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/codex-plugin/skills/search/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 27,
+   "repo": "wshobson_agents",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "plugins/startup-business-analyst/skills/competitive-landscape/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 196,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/pi-agent-plugin/skills/search/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 14,
+   "repo": "langchain-ai_langgraph",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "MEMORY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 93,
+   "repo": "cloudflare_agents",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": ".gardener/tasks/opencode-upgrade/TASK.md",
+   "line": 301,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 43,
+   "repo": "PatrickJS_awesome-cursorrules",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "contributing.md",
+   "line": 25,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 190,
+   "repo": "mem0ai_mem0",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "integrations/agent-plugin-core/typescript/tests/lifecycle.test.ts",
+   "line": 53,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 166,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "packages/core/src/prompts/snippets.legacy.ts",
+   "line": 733,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 10,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/business-analytics/skills/kpi-dashboard-design/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 41,
+   "repo": "wshobson_agents",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "plugins/social-publishing/skills/social-publishing/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 38,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "examples/skills/assets/postage/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 22,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/github-actions/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 15,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "IDENTITY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 139,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.da-DK.md",
+   "line": 208,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 69,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/developer-essentials/skills/auth-implementation-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 61,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/machine-learning-ops/skills/ml-pipeline-workflow/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 189,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/quantitative-trading/skills/risk-metrics-calculation/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 10,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.th-TH.md",
+   "line": 206,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 99,
+   "repo": "cloudflare_agents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "MEMORY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 151,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/pi-agent-plugin/skills/remember/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 142,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/backend-development/skills/cqrs-implementation/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 138,
+   "repo": "anthropics_skills",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/doc-coauthoring/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 133,
+   "repo": "wshobson_agents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "IDENTITY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 144,
+   "repo": "anthropics_skills",
+   "rule": "anomaly-high-entropy",
+   "category": "security",
+   "severity": "info",
+   "file": "skills/claude-api/shared/beta-header-migration.md",
+   "line": 70,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 53,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-finetuning/skills/vision-sft/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 181,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "danger-rm-rf-root",
+   "category": "security",
+   "severity": "error",
+   "file": "rules-mdc/bash.mdc",
+   "line": 379,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 183,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/blockchain-web3/skills/nft-standards/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 111,
+   "repo": "browser-use_browser-use",
+   "rule": "skill-unpinned-dep",
+   "category": "security",
+   "severity": "warning",
+   "file": "skills/x402/SKILL.md",
+   "line": 126,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 99,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/antigravity-plugin/skills/pause/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 71,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "rules-mdc/bash.mdc",
+   "line": 317,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 13,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 193,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "packages/core/src/skills/builtin/antigravity-support/SKILL.md",
+   "line": 41,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 176,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cicd-automation/skills/deployment-pipeline-design/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 102,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-unpinned-dep",
+   "category": "security",
+   "severity": "warning",
+   "file": "skills/mem0/SKILL.md",
+   "line": 38,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 119,
+   "repo": "anthropics_skills",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/skill-creator/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 146,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "packages/sdk/test-data/skills/pirate-skill/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 107,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/systems-programming/skills/rust-async-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 182,
+   "repo": "cloudflare_agents",
+   "rule": "deploy-cors-wildcard",
+   "category": "security",
+   "severity": "warning",
+   "file": "packages/agents/src/agent-routing.ts",
+   "line": 59,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 68,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "sandbox-disabled",
+   "category": "security",
+   "severity": "error",
+   "file": ".github/actions/verify-release/action.yml",
+   "line": 103,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 49,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/backend-development/skills/event-store-design/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 163,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/security-scanning/skills/security-requirement-extraction/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 39,
+   "repo": "anthropics_skills",
+   "rule": "context-oversized-instruction",
+   "category": "context",
+   "severity": "warning",
+   "file": "skills/claude-api/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 80,
+   "repo": "wshobson_agents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "MEMORY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 103,
+   "repo": "obra_superpowers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/brainstorming/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 62,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/mem0-vercel-ai-sdk/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 136,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/pptx-deck-creation/skills/pptx-quality-gates/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 57,
+   "repo": "upstash_context7",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "packages/opencode/skills/context7-mcp/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 42,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/codex-plugin/skills/pause/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 92,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/opencode-plugin/opencode-skills/mem0-forget/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 193,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/cloud-infrastructure/skills/terraform-module-library/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 97,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "packages/core/src/skills/builtin/antigravity-support/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 104,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/mem0/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 135,
+   "repo": "upstash_context7",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "plugins/codex/context7/skills/context7-mcp/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 36,
+   "repo": "langchain-ai_langgraph",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "USER.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 89,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/opencode-plugin/opencode-skills/mem0-context-loader/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 184,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/backend-development/skills/projection-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 2,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/security-scanning/skills/attack-tree-construction/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 86,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/maintainer-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 177,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "managed-agents/self-hosted-sandboxes/openshell-policy/sandbox/openshell-skills/policy-advisor/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 84,
+   "repo": "obra_superpowers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/writing-plans/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 187,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".claude/skills/pre-push-gate/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 54,
+   "repo": "wshobson_agents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 79,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/final-release-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 158,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "audit-trail-disabled",
+   "category": "security",
+   "severity": "info",
+   "file": "managed-agents/self-hosted-sandboxes/openshell/policy.yaml",
+   "line": 1,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 80,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "tests/test_security.py",
+   "line": 738,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 61,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/mem0-agent-plugin/skills/resume/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 164,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.hu-HU.md",
+   "line": 208,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 90,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/kimi-plugin/skills/resume/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 157,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/ui-design/skills/visual-design-foundations/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 30,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/pi-agent-plugin/skills/remember/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 54,
+   "repo": "anthropics_skills",
+   "rule": "context-oversized-instruction",
+   "category": "context",
+   "severity": "warning",
+   "file": "skills/skill-creator/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 56,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/ui-design/skills/responsive-design/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 143,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": ".openclaw/skills/ponytail-audit/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 37,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.es-ES.md",
+   "line": 208,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 19,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/kimi-plugin/skills/search/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 30,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/game-development/skills/unity-ecs-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 103,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.fr-FR.md",
+   "line": 208,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 65,
+   "repo": "upstash_context7",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "packages/admin-mcp/ui/demo/backend.ts",
+   "line": 493,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 12,
+   "repo": "openai_openai-agents-python",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "IDENTITY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 179,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "TOOLS.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 117,
+   "repo": "anthropics_skills",
+   "rule": "skill-description-too-long",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/claude-api/SKILL.md",
+   "line": 3,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 146,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-project-structure/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 96,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-configuration/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 43,
+   "repo": "wshobson_agents",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "tools/check_plugin_safety.py",
+   "line": 150,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 24,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "secret-openai-key",
+   "category": "security",
+   "severity": "error",
+   "file": "rules-v0-deprecated/conversion_report.json",
+   "line": 609,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 56,
+   "repo": "upstash_context7",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/copilot/context7/skills/context7-mcp/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 189,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/antigravity-plugin/skills/resume/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 130,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/payment-processing/skills/stripe-integration/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 144,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/llm-finetuning/skills/dataset-curation/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 76,
+   "repo": "ChromeDevTools_chrome-devtools-mcp",
+   "rule": "secret-google-key",
+   "category": "security",
+   "severity": "error",
+   "file": "src/tools/performance.ts",
+   "line": 375,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 199,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "multiagent-unsigned-messages",
+   "category": "security",
+   "severity": "info",
+   "file": "packages/core/src/policy/policies/agents.toml",
+   "line": 1,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 98,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "MEMORY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 114,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/openai-knowledge/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 18,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/backend-development/skills/microservices-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 33,
+   "repo": "cloudflare_agents",
+   "rule": "anomaly-high-entropy",
+   "category": "security",
+   "severity": "info",
+   "file": "packages/agents/src/models/core/chat-completions/request.ts",
+   "line": 54,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 72,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/mem0-agent-plugin/skills/remember/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 122,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "supply-image-no-digest",
+   "category": "security",
+   "severity": "warning",
+   "file": "browser-use-demo/docker-compose.yml",
+   "line": 5,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 123,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": ".gemini/skills/agent-tui/SKILL.md",
+   "line": 68,
+   "orig_label": "TP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 165,
+   "repo": "wshobson_agents",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "tools/check_plugin_safety.py",
+   "line": 145,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 93,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/framework-migration/skills/dependency-upgrade/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 91,
+   "repo": "ChromeDevTools_chrome-devtools-mcp",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/inspect-in-devtools/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 16,
+   "repo": "mem0ai_mem0",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "MEMORY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 127,
+   "repo": "upstash_context7",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/antigravity/context7/skills/context7-mcp/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 153,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/web-artifacts-builder/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 110,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/developer-essentials/skills/debugging-strategies/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 125,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.cs-CZ.md",
+   "line": 208,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 7,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/antigravity-plugin/skills/remember/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 133,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "context-oversized-instruction",
+   "category": "context",
+   "severity": "warning",
+   "file": ".claude/skills/security-advisory/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 140,
+   "repo": "langchain-ai_langgraph",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": ".github/THREAT_MODEL.md",
+   "line": 262,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 145,
+   "repo": "anthropics_skills",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/pdf/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 45,
+   "repo": "huggingface_smolagents",
+   "rule": "link-broken",
+   "category": "links",
+   "severity": "warning",
+   "file": "docs/source/en/installation.md",
+   "line": 265,
+   "orig_label": "TP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 105,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "tools/caretaker-agent/cloudrun/triage-worker/.gemini/skills/quality/SKILL.md",
+   "line": 23,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 147,
+   "repo": "mem0ai_mem0",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "TOOLS.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 142,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/python/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 92,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/motion-design/skills/shot-sheet-qc/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 139,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/claude-code-plugin/skills/remember/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 6,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/ponytail-gain/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 53,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "context-oversized-instruction",
+   "category": "context",
+   "severity": "warning",
+   "file": ".claude/skills/issue-triage/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 156,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/kimi-plugin/skills/search/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 64,
+   "repo": "upstash_context7",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/agent-plugins/context7/skills/context7-mcp/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 197,
+   "repo": "cloudflare_agents",
+   "rule": "prompt-injection",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/think/lifecycle-hooks.md",
+   "line": 426,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 130,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.el-GR.md",
+   "line": 206,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 100,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": ".openclaw/skills/ponytail-task-to-pr/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 152,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/mem0-oss-to-platform/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 171,
+   "repo": "cloudflare_agents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "TOOLS.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 94,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".claude/skills/security-advisory/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 172,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/backend-development/skills/architecture-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 196,
+   "repo": "anthropics_claude-quickstarts",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "managed-agents/copilot-kit-ag-ui/.claude/skills/verify/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 185,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/developer-essentials/skills/nx-workspace-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 149,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/pr-draft-summary/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 59,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/cursor-plugin/skills/status/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 51,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/observability-monitoring/skills/slo-implementation/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 87,
+   "repo": "browser-use_browser-use",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "TOOLS.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 182,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/code-change-verification/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 67,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-provenance-partial",
+   "category": "structure",
+   "severity": "info",
+   "file": "skills/mem0-cli/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 85,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/codex-plugin/skills/resume/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 55,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/graphify/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 126,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200",
+   "id": 194,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/api-scaffolding/skills/fastapi-templates/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 113,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/documentation-generation/skills/openapi-spec-generation/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 138,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/ui-design/skills/design-system-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 6,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/developer-essentials/skills/monorepo-management/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 36,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "tools/gemini-cli-bot/.gemini/skills/metrics/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 181,
+   "repo": "cloudflare_agents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "IDENTITY.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 90,
+   "repo": "sanjeed5_awesome-cursor-rules-mdc",
+   "rule": "secret-generic",
+   "category": "security",
+   "severity": "error",
+   "file": "rules-mdc/kubernetes.mdc",
+   "line": 417,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 26,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/behavioral-evals/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 124,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "packages/core/src/skills/builtin/skill-creator/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 66,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "examples/plugins/assets/conference/skills/directions/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 37,
+   "repo": "Graphify-Labs_graphify",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "docs/translations/README.ro-RO.md",
+   "line": 208,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 106,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/opencode-plugin/opencode-skills/mem0-remember/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 184,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "packages/core/src/utils/cruxKeyLeak.test.ts",
+   "line": 16,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 75,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "examples/plugins/assets/conference/skills/sessions/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 96,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "integrations/claude-code-plugin/skills/status/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 106,
+   "repo": "modelcontextprotocol_servers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".claude/skills/client-smoke/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 149,
+   "repo": "PatrickJS_awesome-cursorrules",
+   "rule": "anomaly-high-entropy",
+   "category": "security",
+   "severity": "info",
+   "file": "rules/solana-wallet-aware.mdc",
+   "line": 32,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 69,
+   "repo": "mem0ai_mem0",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "examples/nemoclaw/setup-mem0-nemoclaw.sh",
+   "line": 89,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 141,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/examples-run-analysis/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 64,
+   "repo": "obra_superpowers",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "skills/receiving-code-review/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 141,
+   "repo": "huggingface_smolagents",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "TOOLS.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 78,
+   "repo": "mem0ai_mem0",
+   "rule": "danger-remote-exec",
+   "category": "security",
+   "severity": "error",
+   "file": "skills/mem0-oss-to-platform/references/gotchas.md",
+   "line": 14,
+   "orig_label": "FP",
+   "semantic": "ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 83,
+   "repo": "wshobson_agents",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "plugins/systems-programming/skills/go-concurrency-patterns/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 155,
+   "repo": "mem0ai_mem0",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "integrations/codex-plugin/skills/search/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 67,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "examples/plugins/assets/returns/skills/status/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 150,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/review-duplication/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 11,
+   "repo": "DietrichGebert_ponytail",
+   "rule": "skill-duplicate-name",
+   "category": "structure",
+   "severity": "error",
+   "file": "skills/ponytail-review/SKILL.md",
+   "line": 2,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200",
+   "id": 140,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": "examples/skills/assets/badges/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 8,
+   "repo": "openai_openai-agents-python",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".agents/skills/test-coverage-improver/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 179,
+   "repo": "wshobson_agents",
+   "rule": "skill-unpinned-dep",
+   "category": "security",
+   "severity": "warning",
+   "file": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+   "line": 263,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  },
+  {
+   "batch": "new200b",
+   "id": 81,
+   "repo": "PatrickJS_awesome-cursorrules",
+   "rule": "anomaly-high-entropy",
+   "category": "security",
+   "severity": "info",
+   "file": "rules/solana-wallet-aware.mdc",
+   "line": 31,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200b",
+   "id": 171,
+   "repo": "browser-use_browser-use",
+   "rule": "secret-in-test-fixture",
+   "category": "security",
+   "severity": "info",
+   "file": "tests/ci/test_telemetry.py",
+   "line": 2689,
+   "orig_label": "FP",
+   "semantic": "NON_ACTIONABLE",
+   "qwen_label": "FP"
+  },
+  {
+   "batch": "new200",
+   "id": 148,
+   "repo": "upstash_context7",
+   "rule": "context-missing",
+   "category": "context",
+   "severity": "warning",
+   "file": "SOUL.md",
+   "line": 0,
+   "orig_label": "ARTIFACT",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "ARTIFACT"
+  },
+  {
+   "batch": "new200b",
+   "id": 107,
+   "repo": "google-gemini_gemini-cli",
+   "rule": "skill-no-provenance",
+   "category": "structure",
+   "severity": "warning",
+   "file": ".gemini/skills/string-reviewer/SKILL.md",
+   "line": 1,
+   "orig_label": "TP",
+   "semantic": "NOT_REVIEWED",
+   "qwen_label": "TP"
+  }
+ ]
+}

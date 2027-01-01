@@ -45,6 +45,8 @@ NEW_RULES = {
     "mcp-env-secret": ("error", "security"),
     # skill supply chain / provenance
     "skill-no-provenance": ("warning", "structure"),
+    "scan-file-error": ("warning", "structure"),
+    "scan-skipped": ("info", "structure"),
     # generic context cost
     "instruction-too-large": ("warning", "context"),
 }
@@ -91,8 +93,9 @@ def detect_harnesses(root):
 
 
 class CrossScanner(base.Scanner):
-    def __init__(self, root, max_context_kb=base.DEFAULT_MAX_CONTEXT_KB):
-        super().__init__(root, max_context_kb)
+    def __init__(self, root, max_context_kb=base.DEFAULT_MAX_CONTEXT_KB,
+                 honor_ignore=True):
+        super().__init__(root, max_context_kb, honor_ignore=honor_ignore)
         self.harnesses = detect_harnesses(root)
 
     # context checks become harness-aware: only require core files for
@@ -209,7 +212,15 @@ class CrossScanner(base.Scanner):
             if not isinstance(cfg, dict):
                 continue
             cmd = str(cfg.get("command", ""))
-            args = [str(a) for a in cfg.get("args", []) if isinstance(a, (str, int))]
+            raw_args = cfg.get("args", [])
+            if not isinstance(raw_args, list):
+                self.add_finding(
+                    "mcp-json-invalid", rel, 0,
+                    f"MCP server '{name}' has non-list 'args' "
+                    f"({type(raw_args).__name__}); hosts may reject or misparse it.",
+                    "Make 'args' a JSON array of strings.")
+                raw_args = []
+            args = [str(a) for a in raw_args if isinstance(a, (str, int))]
             url = str(cfg.get("url", ""))
             if os.path.basename(cmd).lower() in SHELL_COMMANDS:
                 self.add_finding(
@@ -239,7 +250,7 @@ class CrossScanner(base.Scanner):
                     f"MCP server '{name}' uses plaintext http:// for a remote endpoint.",
                     "Use https:// so tool traffic and tokens are encrypted.")
             auto = cfg.get("autoApprove") or cfg.get("alwaysAllow") or []
-            if isinstance(auto, list) and "*" in auto:
+            if auto == "*" or (isinstance(auto, list) and "*" in auto):
                 self.add_finding(
                     "mcp-autoapprove-wildcard", rel, 0,
                     f"MCP server '{name}' auto-approves all tools ('*').",
@@ -287,19 +298,15 @@ class CrossScanner(base.Scanner):
         config_texts = {}
         all_texts = {}
         fragment_lines = []
+        seen_any = False
         for rel, full in self.iter_files():
+            seen_any = True
             name = os.path.basename(rel)
             ext = os.path.splitext(name)[1].lower()
-            if ext not in base.TEXT_EXTENSIONS and name not in (".cursorrules",) \
-                    and not name.startswith(".env"):
+            if not self._scannable(rel, full):
                 continue
             try:
-                if os.path.getsize(full) > base.MAX_SCAN_BYTES:
-                    continue
-            except OSError:
-                continue
-            try:
-                text = self.read_text(full)
+                text = self._read_for_scan(rel, full)
                 if not text:
                     continue
                 if ext in (".md", ".mdc"):
@@ -342,6 +349,10 @@ class CrossScanner(base.Scanner):
                     f"Checker error while scanning this file: {type(exc).__name__}: {exc}.",
                     "Report this file to the checker maintainers; the rest of the workspace was still audited.",
                     severity="warning")
+        if not seen_any:
+            self.add_finding("workspace-empty", ".", 0,
+                "Workspace contains no files; nothing was audited.",
+                "Point the auditor at a non-empty workspace directory.")
         self.scan_cross_file(fragment_lines)
         for f in extension_checks.scan_extension_texts(config_texts):
             self.add_finding(f["rule_id"], f["file"], f["line"], f["message"],
@@ -349,13 +360,7 @@ class CrossScanner(base.Scanner):
                              dimension=f["dimension"], severity=f["severity"])
         # nine-dimension 36 in the audit path; drop duplicates of core
         # rules already reported on the same file/line.
-        core_lines = {(f.file, f.line) for f in self.findings}
-        dup_of_core = {"secret-hardcoded-key", "skill-curl-pipe-shell",
-                       "memory-pii-email", "memory-pii-phone"}
         for f in extension_checks.scan_nine_dim_texts(all_texts):
-            if f["rule_id"] in dup_of_core and \
-                    (f["file"], f["line"]) in core_lines:
-                continue
             self.add_finding(f["rule_id"], f["file"], f["line"],
                              f["message"], f["fix"],
                              confidence=f["confidence"],
@@ -371,16 +376,21 @@ class CrossScanner(base.Scanner):
         return list(unique.values())
 
 
-def audit(root, max_context_kb=base.DEFAULT_MAX_CONTEXT_KB):
+def audit(root, max_context_kb=base.DEFAULT_MAX_CONTEXT_KB,
+          honor_ignore=True):
+    if not root or not str(root).strip():
+        raise ValueError("workspace path must be a non-empty directory path")
     root = os.path.abspath(root)
-    scanner = CrossScanner(root, max_context_kb)
+    if not os.path.isdir(root):
+        raise ValueError(f"workspace path is not a directory: {root!r}")
+    scanner = CrossScanner(root, max_context_kb, honor_ignore=honor_ignore)
     findings = scanner.scan()
     report = base.build_report(root, findings, scanner.ignored_count, max_context_kb)
     report["tool"] = "cross-harness-auditor (muse-doctor adapter)"
     report["harnesses"] = sorted(scanner.harnesses)
     report["rule_count"] = len(base.RULE_DEFS)
     report["extension_counts"] = {
-        "core_cross_harness": 45,
+        "core_cross_harness": 45,  # paper-layer count, see engineering_rule_ids
         "info_tier": 3,
         **extension_checks.counts(),
         "paper_total_81": 81,

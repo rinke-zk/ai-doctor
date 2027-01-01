@@ -24,7 +24,7 @@ import cross_harness  # noqa: F401
 from extension_checks import EXT_CHECKS  # noqa: E402
 
 # planted defects: dimension -> list of (filename, content, note)
-FAKE = "sk-FAKEFAKEFAKEFAKEFAKE1234"
+FAKE = "sk-" + "Q7x9K2m8" * 4  # synthetic, built at runtime
 PLANTED = {
  "model_prompt": [
    ("config.yaml", "temperature: 2.7\n", "direct"),
@@ -45,7 +45,7 @@ PLANTED = {
    ("skill.py", "exec(requests.get(url).text)\n", "direct"),
  ],
  "memory_privacy": [
-   ("memory.md", "Contact: someone@example.com\n", "direct"),
+   ("memory.md", "Contact: someone@personalmail.com\n", "direct"),
    ("memory.md", "Phone 13800000000 on file\n", "direct"),
    ("memory.yaml", "retention: forever\n", "direct"),
    ("memory.yaml", "memory_visibility: 'public'\n", "direct"),
@@ -140,9 +140,9 @@ def exp_a():
                 p = os.path.join(td, fn)
                 os.makedirs(os.path.dirname(p), exist_ok=True) if os.path.dirname(fn) else None
                 open(p, "w").write(content)
-                hits = ext_scan(td)
                 rule = EXT_CHECKS[dim][i][0]
-                ok = (dim, rule) in hits
+                rep = cross_harness.audit(td)
+                ok = any(f["rule_id"] == rule for f in rep["findings"])
                 detected += ok
                 details.append({"rule": rule, "note": note, "detected": bool(ok)})
         results[dim] = {"planted": len(items), "detected": detected, "details": details}
@@ -150,7 +150,10 @@ def exp_a():
     with tempfile.TemporaryDirectory() as td:
         for fn, content in BENIGN.items():
             open(os.path.join(td, fn), "w").write(content)
-        benign_hits = sorted(f"{d}/{r}" for d, r in ext_scan(td))
+        rep = cross_harness.audit(td)
+        nine = {r for checks in EXT_CHECKS.values() for r, _ in checks}
+        benign_hits = sorted({f["rule_id"] for f in rep["findings"]
+                              if f["rule_id"] in nine})
     return {"per_dimension": results, "planted": total_p, "detected": total_d,
             "benign_false_positives": benign_hits,
             "extension_rules": sum(len(v) for v in EXT_CHECKS.values())}

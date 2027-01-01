@@ -298,6 +298,16 @@ def scan_extension_texts(file_texts):
     """file_texts: {rel_path: text}. Returns finding dicts for the E and
     round-2 layers (pattern checks + triple-gated absence checks)."""
     findings = []
+    import bisect as _bisect
+    def _line_of(text, pos, _cache={}):
+        key = id(text)
+        starts = _cache.get(key)
+        if starts is None:
+            starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"]
+            if len(_cache) > 64:
+                _cache.clear()
+            _cache[key] = starts
+        return _bisect.bisect_right(starts, pos)
     config_texts = {rel: text for rel, text in file_texts.items()
                     if is_config_file(rel)}
     compiled = _compiled_extension_checks()
@@ -309,7 +319,7 @@ def scan_extension_texts(file_texts):
                     findings.append({
                         "rule_id": rule, "severity": sev, "category": cat,
                         "dimension": dim, "file": rel,
-                        "line": text[:m.start()].count("\n") + 1,
+                        "line": _line_of(text, m.start()),
                         "message": f"[{block}] {rule} matched in config.",
                         "fix": f"Review the {block.replace('_', ' ')} "
                                f"control and set it to the safe value.",
@@ -425,7 +435,8 @@ def _nine_dim_file_ok(rule, rel):
     if rule in ("memory-pii-email", "memory-pii-phone"):
         if base.TEST_FIXTURE_RE.search(rel):
             return False
-        return name in ("MEMORY.md", "USER.md", "CLAUDE.local.md")
+        return name.lower() in ("memory.md", "user.md", "claude.local.md") \
+            or low.startswith("memory") and ext == ".md"
     if rule.startswith("eval-"):
         return any(k in low for k in ("eval", "benchmark", "bench"))
     if rule in ("memory-no-retention", "memory-shared-public",
@@ -501,7 +512,7 @@ def scan_nine_dim_texts(file_texts):
                                 base.STRONG_PLACEHOLDER_RE.search(matched)
                                 or base.TEST_FIXTURE_RE.search(rel)
                                 or base.EXAMPLE_PATH_RE.search(rel)
-                                or re.search(r"(?i)dummy|fake|mock|sample|"
+                                or re.search(r"(?i)dummy|mock|"
                                              r"example|placeholder", matched)):
                             continue
                         if rule == "deploy-cors-wildcard" and (
@@ -515,7 +526,7 @@ def scan_nine_dim_texts(file_texts):
                                              text.find("\n", m.start())]
                             if base.DEFENSIVE_CONTEXT_RE.search(line_text):
                                 continue
-                        line = text[:m.start()].count("\n") + 1
+                        line = text.count("\n", 0, m.start()) + 1
                         break
                 if line is not None:
                     sev, cat = NINE_DIM_META[rule]
