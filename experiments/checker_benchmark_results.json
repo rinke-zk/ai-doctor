@@ -293,26 +293,27 @@
   "candidates": 2005,
   "files": 276,
   "files_with_findings": 62,
-  "total_findings": 135,
+  "total_findings": 134,
   "by_severity": {
    "warning": 47,
-   "info": 85,
-   "error": 3
+   "info": 82,
+   "error": 5
   },
   "by_rule": {
-   "link-unverifiable": 78,
+   "link-unverifiable": 75,
    "skill-no-provenance": 45,
    "skill-provenance-partial": 7,
    "context-oversized-instruction": 2,
    "danger-remote-exec": 2,
+   "skill-curl-pipe-shell": 2,
    "prompt-injection": 1
   },
-  "elapsed_s": 2.6
+  "elapsed_s": 2.2
  },
  "whole_repo_sample": [
   {
    "repo": "anthropics_skills",
-   "elapsed_s": 29.09,
+   "elapsed_s": 49.89,
    "findings": 31,
    "summary": {
     "errors": 5,
@@ -338,12 +339,12 @@
   },
   {
    "repo": "wshobson_agents",
-   "elapsed_s": 53.97,
-   "findings": 209,
+   "elapsed_s": 51.83,
+   "findings": 210,
    "summary": {
     "errors": 9,
     "warnings": 180,
-    "info": 20,
+    "info": 21,
     "anomalies": 0,
     "security_errors_high_confidence": 9,
     "security_errors_low_confidence": 0,
@@ -364,11 +365,11 @@
   },
   {
    "repo": "modelcontextprotocol_servers",
-   "elapsed_s": 42.5,
-   "findings": 23,
+   "elapsed_s": 43.63,
+   "findings": 32,
    "summary": {
     "errors": 2,
-    "warnings": 21,
+    "warnings": 30,
     "info": 0,
     "anomalies": 0,
     "security_errors_high_confidence": 2,
@@ -379,15 +380,17 @@
    "grade": "D",
    "by_rule_top": {
     "skill-no-provenance": 11,
+    "deploy-no-healthcheck": 7,
     "context-missing": 5,
     "context-oversized-instruction": 4,
+    "tool-shell-true": 2,
     "prompt-injection": 2,
     "context-too-large": 1
    }
   },
   {
    "repo": "obra_superpowers",
-   "elapsed_s": 16.72,
+   "elapsed_s": 13.82,
    "findings": 20,
    "summary": {
     "errors": 0,
@@ -409,8 +412,8 @@
  "scale": {
   "100_benign": {
    "files": 101,
-   "median_s": 0.0298,
-   "min_s": 0.0289,
+   "median_s": 0.0314,
+   "min_s": 0.0312,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -418,17 +421,17 @@
   },
   "100_seeded": {
    "files": 101,
-   "median_s": 0.03,
-   "min_s": 0.0299,
-   "findings": 6,
+   "median_s": 0.0331,
+   "min_s": 0.0322,
+   "findings": 7,
    "grade": "D",
    "score": null,
    "planted_secrets": 1
   },
   "500_benign": {
    "files": 501,
-   "median_s": 0.1983,
-   "min_s": 0.1899,
+   "median_s": 0.1535,
+   "min_s": 0.1521,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -436,17 +439,17 @@
   },
   "500_seeded": {
    "files": 501,
-   "median_s": 0.1891,
-   "min_s": 0.1631,
-   "findings": 6,
+   "median_s": 0.1537,
+   "min_s": 0.1529,
+   "findings": 7,
    "grade": "D",
    "score": null,
    "planted_secrets": 1
   },
   "1000_benign": {
    "files": 1001,
-   "median_s": 0.281,
-   "min_s": 0.2767,
+   "median_s": 0.3026,
+   "min_s": 0.2948,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -454,17 +457,17 @@
   },
   "1000_seeded": {
    "files": 1001,
-   "median_s": 0.2754,
-   "min_s": 0.2716,
-   "findings": 7,
-   "grade": "D",
+   "median_s": 0.3041,
+   "min_s": 0.3017,
+   "findings": 9,
+   "grade": "F",
    "score": null,
    "planted_secrets": 2
   },
   "2500_benign": {
    "files": 2501,
-   "median_s": 0.8927,
-   "min_s": 0.8751,
+   "median_s": 0.9759,
+   "min_s": 0.9373,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -472,17 +475,17 @@
   },
   "2500_seeded": {
    "files": 2501,
-   "median_s": 0.8817,
-   "min_s": 0.8663,
-   "findings": 10,
+   "median_s": 0.9711,
+   "min_s": 0.9549,
+   "findings": 15,
    "grade": "F",
    "score": null,
    "planted_secrets": 5
   },
   "5000_benign": {
    "files": 5001,
-   "median_s": 1.7528,
-   "min_s": 1.7297,
+   "median_s": 1.9137,
+   "min_s": 1.845,
    "findings": 5,
    "grade": "A",
    "score": null,
@@ -490,9 +493,9 @@
   },
   "5000_seeded": {
    "files": 5001,
-   "median_s": 1.7569,
-   "min_s": 1.7405,
-   "findings": 15,
+   "median_s": 1.9093,
+   "min_s": 1.8739,
+   "findings": 25,
    "grade": "F",
    "score": null,
    "planted_secrets": 10
@@ -521,5 +524,25 @@
   "exit_code": 0,
   "passed": 25,
   "failed": 0
+ },
+ "_reproduction": {
+  "complete": true,
+  "ran": [
+   "a_units",
+   "b_hex",
+   "competitor",
+   "d_scoring",
+   "doctor",
+   "evasion30",
+   "extensions",
+   "holdout",
+   "nine_dim",
+   "real_corpus_proxy",
+   "scale",
+   "static_extra",
+   "whole_repo_sample"
+  ],
+  "skipped": [],
+  "note": "all benches ran, none skipped"
  }
 }

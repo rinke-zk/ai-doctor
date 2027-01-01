@@ -3,8 +3,13 @@
 
 Synthetic samples are vendored under experiments/samples/ (evasion30,
 holdout, competitor, competitor-defaked; all secrets fake placeholders).
-Real-repo benches need experiments/fetch_real_repos.py first (clones the
-26 public targets into experiments/samples/real-repos/, gitignored).
+Real-repo benches auto-fetch their samples on first run
+(experiments/fetch_real_repos.py --minimal: the 26 public targets at
+pinned revisions into experiments/samples/real-repos/, gitignored;
+4 whole-repo trees in full, 22 sparse candidate-file trees, so a fresh
+clone reproduces all benches with no manual step). Opt out with
+--no-auto-fetch or AI_DOCTOR_NO_AUTO_FETCH=1 (offline runs then report
+the two benches skipped and exit 2, never a fake pass).
 Locations can be overridden by env vars: EVASION30_DIR, HOLDOUT_SAMPLES,
 COMPETITOR_WS, DEFAKED_WS, REAL_REPOS_DIR. Missing = skipped, not faked:
 any skipped bench prints a loud WARNING, marks the output
@@ -426,7 +431,9 @@ def bench_real_corpus_proxy(limit=276):
         if not os.path.isdir(root):
             continue
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d != ".git"]
+            # Sorted: candidate order (hence the stride sample) must not
+            # depend on filesystem enumeration order.
+            dirnames[:] = sorted(d for d in dirnames if d != ".git")
             for fn in sorted(filenames):
                 if fn in ("AGENTS.md", "SKILL.md", "CLAUDE.md") or \
                         fn.endswith(".mdc") or fn in (".mcp.json", "mcp.json"):
@@ -578,6 +585,51 @@ def bench_scale():
     return exp.exp_b()
 
 
+REAL_BENCHES = ("real_corpus_proxy", "whole_repo_sample")
+WHOLE_REPO_NAMES = ("anthropics_skills", "wshobson_agents",
+                    "modelcontextprotocol_servers", "obra_superpowers")
+
+
+def real_samples_complete(which):
+    """All sample trees the requested real-repo benches read are present.
+    real_corpus_proxy enumerates candidates across all 26 targets, so
+    any missing target changes its counts; whole_repo_sample needs its
+    four full trees."""
+    if "real_corpus_proxy" in which:
+        try:
+            import fetch_real_repos as fetch
+            names = [r.replace("/", "_") for r in fetch.REPOS]
+        except Exception:
+            names = list(WHOLE_REPO_NAMES)
+        return all(os.path.isdir(os.path.join(REAL_REPOS, n))
+                   for n in names)
+    if "whole_repo_sample" in which:
+        return all(os.path.isdir(os.path.join(REAL_REPOS, n))
+                   for n in WHOLE_REPO_NAMES)
+    return True
+
+
+def ensure_real_samples(which):
+    """Auto-fetch pinned real-repo samples when missing/incomplete.
+    Returns True when samples are complete afterwards. Fetch failure
+    (e.g. offline) leaves benches to report skipped + exit 2."""
+    needed = [b for b in REAL_BENCHES if b in which]
+    if not needed or real_samples_complete(needed):
+        return True
+    print("real-repo samples missing/incomplete; auto-fetching pinned "
+          "targets (experiments/fetch_real_repos.py --minimal; "
+          "--no-auto-fetch to opt out) ...", flush=True)
+    import subprocess
+    proc = subprocess.run(
+        [sys.executable, os.path.join(HERE, "fetch_real_repos.py"),
+         "--minimal"])
+    if proc.returncode != 0:
+        print("WARNING: auto-fetch failed; real-repo benches will be "
+              "reported skipped (partial reproduction).", file=sys.stderr)
+        return False
+    return real_samples_complete(needed)
+
+
 def assert_benches(results):
     """Hard thresholds: a bench that ran but regressed must fail,
     not exit 0. Skipped benches are handled separately (exit 2)."""
@@ -601,6 +653,14 @@ def assert_benches(results):
                 fails.append(f"competitor.{label}: expected 40/40+24/24, got {sub}")
             if sub.get("benign_errors_warnings", 1) != 0:
                 fails.append(f"competitor.{label}: benign errors/warnings != 0")
+    r = results.get("real_corpus_proxy", {})
+    chk("real_corpus_proxy", r.get("files") == 276
+        and r.get("candidates", 0) >= 276,
+        "expected 276 sampled candidate files")
+    r = results.get("whole_repo_sample", {})
+    if isinstance(r, list):
+        if len(r) != 4:
+            fails.append(f"whole_repo_sample: expected 4 repos, got {len(r)}")
     r = results.get("doctor", {})
     chk("doctor", r.get("failed", 1) == 0 and r.get("passed", 0) >= 25,
         "expected doctor tests all pass")
@@ -649,6 +709,9 @@ if __name__ == "__main__":
     ap.add_argument("--update-frozen", action="store_true",
                     help="explicitly overwrite the frozen "
                          "checker_benchmark_results.json")
+    ap.add_argument("--no-auto-fetch", action="store_true",
+                    help="do not auto-fetch real-repo samples when "
+                         "missing (they report skipped, exit 2)")
     ap.add_argument("--allow-partial", action="store_true",
                     help="exit 0 even if some benches were skipped")
     args = ap.parse_args()
@@ -665,6 +728,10 @@ if __name__ == "__main__":
     unknown = [w for w in which if w != "all" and w not in benches]
     if unknown:
         ap.error(f"unknown bench(es): {unknown}; choose from {sorted(benches)}")
+    if not args.no_auto_fetch and not os.environ.get(
+            "AI_DOCTOR_NO_AUTO_FETCH"):
+        ensure_real_samples(
+            [n for n in benches if "all" in which or n in which])
     results = {}
     for name, fn in benches.items():
         if "all" in which or name in which:

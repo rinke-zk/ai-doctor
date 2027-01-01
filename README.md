@@ -186,11 +186,18 @@ results.
 No third-party dependencies; Python 3.10+. Synthetic benchmark samples
 are vendored in `experiments/samples/` (all secrets fake placeholders),
 so evasion30/holdout/competitor run from a clean clone. The two
-real-repo benches (`real_corpus_proxy`, `whole_repo_sample`) need
-`python3 experiments/fetch_real_repos.py` first (fetches the 26 public
-targets at the revisions pinned in `results/real_repos_lock.json`, so
-upstream drift does not move the counts; a target with no locked sha
-would be cloned UNPINNED at HEAD and reported as such).
+real-repo benches (`real_corpus_proxy`, `whole_repo_sample`)
+auto-fetch their samples on first run: the 26 public targets at the
+revisions pinned in `results/real_repos_lock.json` (so upstream drift
+does not move the counts; a target with no locked sha would be cloned
+UNPINNED at HEAD and reported as such), into the gitignored
+`experiments/samples/real-repos/`. Only what the benches read is
+fetched -- the four whole-repo trees in full, the other 22 as sparse
+candidate-file checkouts -- because the full trees are hundreds of MB
+and several targets carry no licence for redistribution, so they are
+not vendored. `python3 experiments/fetch_real_repos.py` fetches all
+26 in full; `--no-auto-fetch` (or `AI_DOCTOR_NO_AUTO_FETCH=1`) opts
+out, and an offline run then reports the two benches skipped.
 If any bench is skipped, `run_checker_benchmarks.py` prints a loud
 `WARNING: PARTIAL REPRODUCTION`, marks `"_reproduction":
 {"complete": false}` in its output and exits 2 (`--allow-partial` to
