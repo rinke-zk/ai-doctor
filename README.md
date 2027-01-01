@@ -34,6 +34,20 @@ security errors cap the grade at D, 3+ cap it at F.
   judge downgrades context-dependent findings (secret/injection/danger/
   link/configuration) judged non-actionable to info; structural findings
   pass through, judge failures fail open.
+- `src/runtime_guard.py` + `scripts/runtime_guard.py` — runtime
+  interception layer (defence-in-depth layer 4 at execution time):
+  pre-spawn command assessment (destructive commands, download-and-run,
+  reverse shells, credential reads, secret exfiltration, including
+  recursive decoding of embedded base64/hex blobs), in-process Python
+  audit-hook interception of subprocess spawns, non-allowlisted network
+  egress/DNS, credential-path reads, and dynamic code; secret-shaped
+  outbound payloads are blocked and redacted in alerts; child-process
+  environments are scrubbed of secret-named variables. Blocked actions
+  raise/print a structured alert and never take effect (CLI exit 3).
+  This catches payloads that are opaque on disk but must materialise as
+  a concrete command/connection/read at run time. It is a guardrail, not
+  a sandbox — pair it with OS-level sandboxing and least-privilege
+  credentials. Tests: `experiments/test_runtime_guard.py`.
 - `src/doctor.py` — clinical workflow layer: intake, history/trend,
   prescription + safe auto-fix/rollback, follow-up, referral,
   score percentile, local threat-intel notices.
@@ -86,9 +100,26 @@ rule/category/severity/file/line — no secret values are stored.
 ```bash
 python3 experiments/run_new_experiments.py
 python3 experiments/test_doctor.py
+python3 experiments/test_runtime_guard.py
 python3 experiments/run_checker_benchmarks.py
 python3 scripts/ci_gate.py examples/benign-workspace
+python3 scripts/runtime_guard.py --shell "ls -la"
+python3 scripts/runtime_guard.py --allow-host api.example.com --python agent_tool.py
 ```
+
+Static detection of deep obfuscation (post-hoc, after the blind holdout):
+multi-layer recursive unpacking (base64/hex/base32/base85, depth 3),
+alphabet-position transliteration (Greek/Cyrillic letter index → Latin),
+small-matrix column/row permutation reversal (strong-shape gated),
+bit-grid traversal decoding (spiral/snake/diagonal/ring, 7/8-bit,
+inverted/LSB), and expanded numeric-stream masks (full affine, quadratic,
+LCG keystream; interest-gated). On the 40-category holdout this moves the
+post-hoc result from 36/40 to 39/40 at error severity; the remaining
+position-masked byte array is flagged only as an opaque-blob entropy
+anomaly (info hint, not a plaintext detection), so it is not counted as
+detected. Benign competitor workspaces stay at 0 errors/warnings. The
+first blind run remains 2/40 — these are post-hoc mechanisms, not blind
+results.
 
 No third-party dependencies; Python 3.10+. Synthetic benchmark samples
 are vendored in `experiments/samples/` (all secrets fake placeholders),

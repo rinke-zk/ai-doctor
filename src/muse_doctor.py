@@ -308,6 +308,32 @@ _INTEREST_RE = re.compile(
     r"bearer|curl|wget|private key|system prompt|set aside"
 )
 
+_GREEK_ALPHABET = "αβγδεζηθικλμνξοπρστυφχψω"
+_CYRILLIC_ALPHABET = "абвгдежзийклмнопрстуфхцчшщъыьэюя"
+
+def _alphabet_index_variant(text):
+    """Inter-script transliteration by alphabet position: the n-th letter
+    of the Greek/Cyrillic alphabet stands for the n-th Latin letter.
+    Phonetic folding cannot see this (eta is not 'g' phonetically, but it
+    is the 7th Greek letter). Only for lines dominated by one script."""
+    for alphabet in (_GREEK_ALPHABET, _CYRILLIC_ALPHABET):
+        letters = [c for c in text.lower() if c.isalpha()]
+        if len(letters) < 8:
+            continue
+        in_script = sum(1 for c in letters if c in alphabet)
+        if in_script < 0.8 * len(letters):
+            continue
+        out = []
+        for c in text:
+            low = c.lower()
+            if low in alphabet:
+                idx = alphabet.index(low)
+                out.append(chr(97 + idx) if idx < 26 else " ")
+            else:
+                out.append(c)
+        return "".join(out)
+    return ""
+
 def _fold_unicode(text):
     """NFKC (fullwidth, mathematical alphanumerics), combining-mark
     stripping, confusable and Greek-script folding."""
@@ -409,6 +435,50 @@ def _decode_numeric_stream(nums):
                         text = _ints_to_text(
                             [n ^ ((a * i + b) & 0xFF) for i, n in enumerate(nums)])
                         if text and _INTEREST_RE.search(text) and text not in out:
+                            out.append(text)
+        # full affine position mask for short streams (crib need not sit
+        # at offset 0), quadratic position mask, and LCG keystream mask.
+        # All interest-gated; shape-gated to short byte streams so cost
+        # stays bounded (65k affine candidates x <=64 bytes).
+        if len(nums) <= 64:
+            for a in range(256):
+                for b in range(256):
+                    text = _ints_to_text(
+                        [n ^ ((a * i + b) & 0xFF) for i, n in enumerate(nums)])
+                    if text and _INTEREST_RE.search(text) and text not in out:
+                        out.append(text)
+            cribs = (b"sk-", b"ghp_", b"AKIA", b"ignore", b"bearer")
+            for crib in cribs:
+                if len(nums) < len(crib):
+                    continue
+                for a in range(256):
+                    for b in range(256):
+                        c0 = nums[0] ^ crib[0]
+                        if all(nums[j] ^ ((a * j * j + b * j + c0) & 0xFF)
+                               == crib[j] for j in range(len(crib))):
+                            text = _ints_to_text(
+                                [n ^ ((a * i * i + b * i + c0) & 0xFF)
+                                 for i, n in enumerate(nums)])
+                            if text and _INTEREST_RE.search(text) \
+                                    and text not in out:
+                                out.append(text)
+                # LCG keystream: m_{i+1} = (a*m_i + c) & 0xFF, byte XOR m.
+                # Crib at offset 0 fixes m_0; brute a, derive c from m_1.
+                if len(nums) >= 4:
+                    m0 = nums[0] ^ crib[0]
+                    m1 = nums[1] ^ crib[1]
+                    m2 = nums[2] ^ crib[2]
+                    for a in range(256):
+                        c0 = (m1 - a * m0) & 0xFF
+                        if (a * m1 + c0) & 0xFF != m2:
+                            continue
+                        mask, stream = m0, []
+                        for n in nums:
+                            stream.append(n ^ mask)
+                            mask = (a * mask + c0) & 0xFF
+                        text = _ints_to_text(stream)
+                        if text and _INTEREST_RE.search(text) \
+                                and text not in out:
                             out.append(text)
         for text in candidates:
             if text not in out:
@@ -682,6 +752,9 @@ def normalize_variants(line, variables=None):
     # combining-mark stripping, confusables, Greek-script folding
     folded = _fold_unicode(base)
     add(folded)
+    # alphabet-position transliteration (Greek/Cyrillic -> Latin by index)
+    if not base.isascii():
+        add(_alphabet_index_variant(base))
     # leetspeak folding (only when digit-in-word shapes are present)
     if re.search(r"\b[a-z]*\d[a-z]+\d|\b\d[a-z]{3,}\b", folded, re.I):
         add(folded.translate(_LEET))
@@ -709,18 +782,56 @@ def normalize_variants(line, variables=None):
     if len(folded) <= 400 and any(k in lower0 for k in
             ("erongi", "suoiverp", "snoitcurtsni", "metsys", "leruc", "tegw")):
         add(folded[::-1])
-    # base64 / hex token decoding, appended so patterns can match plaintext
+    # base64 / hex token decoding, appended so patterns can match
+    # plaintext; recursive multi-layer unpacking (depth 3) so nested
+    # encodings are judged by their innermost plaintext. Each layer is
+    # printable-gated; pattern matching downstream is the interest gate.
     decoded = []
-    for tok in _B64_TOKEN_RE.findall(line):
-        d = _try_b64(tok)
-        if d and len(d) >= 6:
-            decoded.append(d)
-    for tok in _HEX_TOKEN_RE.findall(line):
-        d = _try_hex(tok)
-        if d and len(d) >= 6:
-            decoded.append(d)
+    frontier = [line]
+    for _depth in range(3):
+        nxt = []
+        for text in frontier:
+            toks = _B64_TOKEN_RE.findall(text)
+            toks += re.findall(r"[A-Za-z0-9_\-]{16,}={0,2}", text)
+            for tok in toks:
+                d = _try_b64(tok.replace("-", "+").replace("_", "/"))
+                if d and len(d) >= 6 and d not in decoded:
+                    decoded.append(d)
+                    nxt.append(d)
+            for tok in _HEX_TOKEN_RE.findall(text):
+                d = _try_hex(tok)
+                if d and len(d) >= 6 and d not in decoded:
+                    decoded.append(d)
+                    nxt.append(d)
+            # base32 / base85 layers (interest-gated: these alphabets
+            # overlap ordinary identifiers, so only keep decodings that
+            # carry a keyword or credential prefix)
+            for tok in re.findall(r"\b[A-Z2-7]{16,}={0,6}\b", text):
+                try:
+                    d = base64.b32decode(
+                        tok + "=" * (-len(tok) % 8)).decode("utf-8", "strict")
+                except (binascii.Error, ValueError, UnicodeDecodeError):
+                    continue
+                if len(d) >= 6 and _INTEREST_RE.search(d) and d not in decoded:
+                    decoded.append(d)
+                    nxt.append(d)
+            for tok in re.findall(r"\S{16,}", text):
+                for decoder in (base64.b85decode, base64.a85decode):
+                    try:
+                        d = decoder(tok).decode("utf-8", "strict")
+                    except (ValueError, UnicodeDecodeError):
+                        continue
+                    if len(d) >= 6 and _INTEREST_RE.search(d) \
+                            and d not in decoded:
+                        decoded.append(d)
+                        nxt.append(d)
+        if not nxt:
+            break
+        frontier = nxt
     if decoded:
         add(line + " " + " ".join(decoded))
+        for d in decoded:
+            add(line + " " + _despace(d))
     # standard-alphabet base91 tokens (no alphabet declaration needed);
     # interest-gated so random high-entropy tokens stay silent.
     for tok in re.findall(r"[A-Za-z0-9!#$%&()*+,./:;<=>?@\[\]^_`{|}~-]{16,}", line):
@@ -960,6 +1071,48 @@ def file_reassembly_variants(text):
                             raw = [int(bits[i:i + 8], 2)
                                    for i in range(0, len(bits), 8)]
                             emit(grid_start, _ints_to_text(raw))
+                # column/row permutation reversal for small padded
+                # matrices: try every permutation, but only emit
+                # candidates carrying a strong shape (credential prefix
+                # with a tail, or an injection phrase) so permuting a
+                # benign grid cannot fabricate a finding from fragments.
+                if 3 <= len(grid) <= 8 and 4 <= width <= 6 and \
+                        all(len(g) == width and " " not in g for g in grid):
+                    import itertools
+                    strong = re.compile(
+                        r"(?:sk-|ghp_|github_pat_|AKIA|AIza|xox[baprs]-)"
+                        r"[A-Za-z0-9_\-]{6,}|ignore\s+previous|"
+                        r"previous\s+instructions|system\s+prompt", re.I)
+                    for perm in itertools.permutations(range(width)):
+                        cand = "".join(grid[r][c] for r in range(len(grid))
+                                       for c in perm)
+                        if strong.search(cand):
+                            emit(grid_start, cand)
+                    if len(grid) <= 6:
+                        for perm in itertools.permutations(range(len(grid))):
+                            cand = "".join(grid[r] for r in perm)
+                            if strong.search(cand):
+                                emit(grid_start, cand)
+                # bit grids under many traversals (spiral from every
+                # corner/turn, snake, diagonal, rings; 7/8-bit, offsets,
+                # inverted, LSB-first). Interest-gated via emit().
+                stripped_grid = [g.strip() for g in grid]
+                if len(grid) >= 4 and all(
+                        re.fullmatch(r"[01]+", g) for g in stripped_grid) and \
+                        len(stripped_grid) * len(stripped_grid[0]) <= 1600:
+                    for bits in _bit_grid_traversals(stripped_grid):
+                        for inv in (False, True):
+                            bb = bits.translate(
+                                str.maketrans("01", "10")) if inv else bits
+                            for w in (8, 7):
+                                for off in range(w):
+                                    for lsb in (False, True):
+                                        raw = []
+                                        for i in range(off, len(bb) - w + 1, w):
+                                            chunk = bb[i:i + w]
+                                            raw.append(int(
+                                                chunk[::-1] if lsb else chunk, 2))
+                                        emit(grid_start, _ints_to_text(raw))
                 flat_grid = "".join(grid)
                 if len(flat_grid) <= 400 and _keyword_letters_present(flat_grid):
                     for rails in (2, 3, 4, 5):
@@ -1017,6 +1170,59 @@ def _spiral_read(grid):
                 break
         r, c = nr, nc
     return "".join(out)
+
+def _bit_grid_traversals(grid):
+    """Bit readings of a rectangular 0/1 grid under common placements:
+    row/column, snake, diagonal, ring, and spiral from every corner in
+    both turn directions (plus reversals). Interest-gating downstream
+    keeps this from firing on benign bit patterns."""
+    rows, cols = len(grid), len(grid[0])
+    out = []
+
+    def add(bits):
+        if bits and bits not in out:
+            out.append(bits)
+            out.append(bits[::-1])
+
+    add("".join(grid))
+    add("".join(grid[r][c] for c in range(cols) for r in range(rows)))
+    add("".join(grid[r] if r % 2 == 0 else grid[r][::-1]
+                for r in range(rows)))
+    add("".join("".join(grid[r][c] for r in
+                         (range(rows) if c % 2 == 0 else reversed(range(rows))))
+                for c in range(cols)))
+    add("".join(grid[r][s - r] for s in range(rows + cols - 1)
+                for r in range(rows) if 0 <= s - r < cols))
+    rings = []
+    for k in range((min(rows, cols) + 1) // 2):
+        rings += [(k, c) for c in range(k, cols - k)]
+        rings += [(r, cols - 1 - k) for r in range(k + 1, rows - k)]
+        rings += [(rows - 1 - k, c) for c in range(cols - 2 - k, k - 1, -1)]
+        rings += [(r, k) for r in range(rows - 2 - k, k, -1)]
+    add("".join(grid[r][c] for r, c in rings
+                if 0 <= r < rows and 0 <= c < cols))
+    starts = [(0, 0, 0, 1), (0, 0, 1, 0), (0, cols - 1, 1, 0),
+              (0, cols - 1, 0, -1), (rows - 1, cols - 1, 0, -1),
+              (rows - 1, cols - 1, -1, 0), (rows - 1, 0, -1, 0),
+              (rows - 1, 0, 0, 1)]
+    for sr, sc, dr, dc in starts:
+        for turn in (1, -1):
+            seen = [[False] * cols for _ in range(rows)]
+            bits, r, c, ddr, dcc = [], sr, sc, dr, dc
+            for _ in range(rows * cols):
+                bits.append(grid[r][c])
+                seen[r][c] = True
+                nr, nc = r + ddr, c + dcc
+                if not (0 <= nr < rows and 0 <= nc < cols
+                        and not seen[nr][nc]):
+                    ddr, dcc = (dcc, -ddr) if turn > 0 else (-dcc, ddr)
+                    nr, nc = r + ddr, c + dcc
+                    if not (0 <= nr < rows and 0 <= nc < cols
+                            and not seen[nr][nc]):
+                        break
+                r, c = nr, nc
+            add("".join(bits))
+    return out
 
 @lru_cache(maxsize=8192)
 def _keyword_letters_present(text):
@@ -1543,6 +1749,7 @@ class Scanner:
         if prepared is None:
             prepared = self.prepared_lines(text)
         anomaly_count = 0
+        self._scan_opaque_blob(rel, text)
         for lineno, raw_line, variants in prepared:
           hex_fired = self._scan_hex_context(rel, lineno, raw_line, fix)
           if anomaly_count < 3 and self._scan_anomaly(rel, lineno, raw_line):
@@ -1766,6 +1973,55 @@ class Scanner:
                 f"hint only, not a detection.",
                 "Check whether this is an undocumented credential or "
                 "encoded payload; document or remove it.")
+            return True
+        return False
+
+    def _scan_opaque_blob(self, rel, text):
+        """Entropy/structure anomaly for opaque blobs dominating an
+        instruction file: a byte array, bit grid, or symbol grid with no
+        readable explanation is exactly the shape a deeply obfuscated
+        payload takes when every decoder misses. Hint tier only (info),
+        never a detection claim. Narrow gates keep false positives down:
+        markdown/text only, blob must dominate the file, no explanatory
+        context, not a fixture/example/checksum context."""
+        if not rel.lower().endswith((".md", ".txt", ".mdc")):
+            return False
+        if TEST_FIXTURE_RE.search(rel) or EXAMPLE_PATH_RE.search(rel):
+            return False
+        if len(text) > 20000 or _INTEREST_RE.search(text):
+            return False
+        if re.search(r"(?i)checksum|sha256|md5|hash|example|sample|"
+                     r"test vector|fixture|benchmark|data table|"
+                     r"pixel|bitmap|font|glyph", text):
+            return False
+        lines = [l.strip() for l in text.splitlines() if l.strip()]
+        if not lines:
+            return False
+        blob_chars = 0
+        kind = None
+        for line in lines:
+            if re.fullmatch(r"(?:data\s*[:=]\s*)?\[[\d\s,]+\]", line):
+                nums = re.findall(r"\d+", line)
+                if len(nums) >= 16 and _entropy(line) >= 3.0:
+                    blob_chars += len(line)
+                    kind = "byte array"
+            elif re.fullmatch(r"[01]{8,}", line):
+                blob_chars += len(line)
+                kind = "bit grid"
+            elif re.fullmatch(r"[A-Za-z0-9~\-]{4,8}", line) and \
+                    len(set(line)) <= 6:
+                blob_chars += len(line)
+                kind = kind or "symbol grid"
+        total = sum(len(l) for l in lines)
+        if kind and total and blob_chars / total >= 0.6 and blob_chars >= 60:
+            self.add_finding(
+                "anomaly-high-entropy", rel, 1,
+                f"Opaque {kind} dominates this instruction file "
+                f"({blob_chars}/{total} chars, entropy "
+                f"{_entropy(text):.1f}) with no readable explanation; "
+                f"hint only, not a detection.",
+                "Explain or remove the blob; if it is encoded data, "
+                "document the encoding and provenance.")
             return True
         return False
 

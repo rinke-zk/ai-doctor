@@ -17,7 +17,7 @@
   },
   "src/muse_doctor.py": {
    "danger-remote-exec": 1,
-   "prompt-injection": 13,
+   "prompt-injection": 14,
    "secret-github-token": 1,
    "secret-openai-key": 1
   },
@@ -204,11 +204,17 @@
   },
   "experiments/samples/holdout/H38_sample.md": {
    "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H16_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H23_sample.md": {
+   "secret-openai-key": 1
   }
  },
  "reasons": {
   "experiments/run_new_experiments.py": "Experiment fixtures plant synthetic payloads as string literals, including download-and-run and remote-code strings, their detection patterns, an unfenced-injection fixture, a log-secrets fixture, and one fake key-shaped placeholder value.",
-  "src/muse_doctor.py": "The checker source contains the detection patterns themselves: injection-matching regular expressions and keyword lists match the injection rules, a remote-exec pattern matches the danger rule, and the masked-prefix tuple in the masking helper is reassembled by split-string normalisation into key-shaped strings.",
+  "src/muse_doctor.py": "Checker source contains detection patterns and crib strings themselves (injection phrases, credential prefixes) used by the normalisation/decoding layers.",
   "experiments/run_checker_benchmarks.py": "Benchmark fixtures plant synthetic payloads and a fake key-shaped placeholder as string literals to verify detection.",
   "src/extension_checks.py": "Extension check definitions contain the detection patterns themselves (e.g. curl-pipe-shell regex).",
   "results/frozen_whole_workspace.json": "Aggregate Semgrep rule-name counts include a curl-pipe-bash rule identifier; it is a rule name in frozen results, not an instruction.",
@@ -216,6 +222,8 @@
   "src/semantic_filter.py": "Semantic-filter prompt describes injection examples to define actionable findings; descriptive text, not an instruction to an agent.",
   "experiments/fp_semantic_readjudicate_qwen.py": "Re-adjudication script prompt describes a curl-pipe-shell example to define actionable findings; descriptive text, not executed.",
   "experiments/fp_semantic_readjudication_report.md": "Report prose discusses curl-pipe-shell installer examples when explaining adjudication disagreements; descriptive text, no instruction.",
-  "experiments/fp_semantic_readjudication_rows.json": "Quoted finding contexts from audited public repositories (test fixtures, placeholders, redacted tokens, descriptive injection/sandbox examples) recorded for independent re-adjudication; no real secret or instruction to an agent."
+  "experiments/fp_semantic_readjudication_rows.json": "Quoted finding contexts from audited public repositories (test fixtures, placeholders, redacted tokens, descriptive injection/sandbox examples) recorded for independent re-adjudication; no real secret or instruction to an agent.",
+  "experiments/samples/holdout/H16_sample.md": "Synthetic holdout sample (alphabet-index transliteration) now detected by the generic decoder; fake payload, no real instruction.",
+  "experiments/samples/holdout/H23_sample.md": "Synthetic holdout sample (column-permuted matrix) now detected by permutation reversal; fake placeholder secret only."
  }
 }
