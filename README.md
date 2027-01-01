@@ -213,8 +213,8 @@ code, experiment scripts, and raw data.
 ## Authors
 
 - Zhikai Yang (corresponding author, yangyangzhikai5@gmail.com)
-- Junxi Zhao
 - Yifei Li
+- Junxi Zhao
 
 ## License
 

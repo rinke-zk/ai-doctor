@@ -11,8 +11,8 @@ requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
     { name = "Zhikai Yang", email = "yangyangzhikai5@gmail.com" },
-    { name = "Junxi Zhao" },
     { name = "Yifei Li", email = "2313415@mail.nankai.edu.cn" },
+    { name = "Junxi Zhao" },
 ]
 dependencies = []
 

@@ -6,9 +6,9 @@ authors:
   - family-names: Yang
     given-names: Zhikai
     email: yangyangzhikai5@gmail.com
-  - family-names: Zhao
-    given-names: Junxi
   - family-names: Li
     given-names: Yifei
+  - family-names: Zhao
+    given-names: Junxi
 repository-code: "https://github.com/rinke-zk/ai-doctor"
 license: MIT
