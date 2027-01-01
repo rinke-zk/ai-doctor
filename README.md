@@ -60,22 +60,24 @@ security errors cap the grade at D, 3+ cap it at F.
   (`holdout_report.md`, `semantic_layer_report.md`,
   `heuristic_review_report.md`, `disposal_cost_report.md`).
 
-## Whole-repository audit (frozen 2026-12-31)
+## Whole-repository audit (26/26, optimised checker)
 
-26 public repositories (28,743 files excluding `.git`) were audited
-whole-repo. **AI Doctor completed 25/26 repositories** (20,129 files);
-`pydantic/pydantic-ai` (8,614 files) is incomplete — the runner errored
-on it — and is excluded from every rate below rather than counted as
-zero. On the completed subset: **2,287 findings, 113.62 per 1,000
-files** (error+warning 1,477; security 1,616). Score distribution over
-the 25 completed repositories: median 64.0, mean 62.54, grades
-A×4 / D×1 / F×20 (`results/score_distribution.json`). Competitor totals
-cover different completed subsets (gitleaks 26/26, Semgrep 26/26,
-SkillSpector 19/26, AgentLint 26/26) and different scopes, so they are
-magnitude evidence, not recall comparisons; full caveats, per-repo
-tables and the crash/timeout disclosure are in
-`results/frozen_whole_workspace_report.md`. No sampled false-positive
-rate exists for this frozen population yet. Detail rows record only
+26 public repositories (28,743 files excluding `.git`) audited whole-repo
+with the current checker: **1,640 findings, 57.06 per 1,000 files**
+(error+warning 1,383; security 674), median score 73.9, grades
+A×4 / D×6 / F×16. The pre-optimisation freeze (25/26 completed,
+2,287 findings, 113.62/1,000; `pydantic/pydantic-ai` crashed the runner,
+since fixed) is kept in `results/frozen_whole_workspace*.md` for
+provenance. Competitor totals cover different subsets/scopes, so they
+are magnitude evidence, not recall comparisons.
+
+False-positive sampling (stratified, dual-model adjudication): the
+pre-optimisation population sampled at **72.5% FP** (240 items); after
+static optimisation 26.7% on the same sample and 22.7%/23.5% on two
+fresh 200-item samples; after the semantic disposition layer
+(`src/semantic_filter.py`) **6.9%** on 305 retained fresh-sample items,
+**9.2%** under independent Qwen re-adjudication (91.2% agreement),
+retaining 253/255 true positives. Detail rows record only
 rule/category/severity/file/line — no secret values are stored.
 
 ## Reproduce
@@ -87,7 +89,12 @@ python3 experiments/run_checker_benchmarks.py
 python3 scripts/ci_gate.py examples/benign-workspace
 ```
 
-No third-party dependencies; Python 3.10+.
+No third-party dependencies; Python 3.10+. Synthetic benchmark samples
+are vendored in `experiments/samples/` (all secrets fake placeholders),
+so evasion30/holdout/competitor run from a clean clone. The two
+real-repo benches (`real_corpus_proxy`, `whole_repo_sample`) need
+`python3 experiments/fetch_real_repos.py` first (shallow-clones the 26
+public targets; upstream drift means counts differ from the freeze).
 
 ## Relation to muse-doctor
 

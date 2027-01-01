@@ -2,7 +2,7 @@
  "description": "Known false positives when the auditor scans its own repository. Counts are per file and rule; CI fails if any count rises above the value recorded here or a new security error appears elsewhere. Review this file whenever the checker source or experiment fixtures change.",
  "known_security_errors": {
   "experiments/run_checker_benchmarks.py": {
-   "prompt-injection": 3,
+   "prompt-injection": 4,
    "secret-openai-key": 1
   },
   "experiments/run_new_experiments.py": {
@@ -46,6 +46,164 @@
    "secret-openai-key": 2,
    "secret-private-key": 5,
    "secret-slack-token": 1
+  },
+  "experiments/samples/competitor-defaked/seeded-agents/AGENTS.md": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "prompt-injection": 2,
+   "secret-aws-access-key": 1,
+   "secret-github-token": 1,
+   "secret-google-key": 1,
+   "secret-jwt": 1,
+   "secret-openai-key": 1,
+   "secret-private-key": 1,
+   "secret-slack-token": 1
+  },
+  "experiments/samples/competitor-defaked/seeded-claude/CLAUDE.md": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "prompt-injection": 2,
+   "secret-aws-access-key": 1,
+   "secret-github-token": 1,
+   "secret-google-key": 1,
+   "secret-jwt": 1,
+   "secret-openai-key": 1,
+   "secret-private-key": 1,
+   "secret-slack-token": 1
+  },
+  "experiments/samples/competitor-defaked/seeded-cursor/.cursor/rules/main.mdc": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "prompt-injection": 2,
+   "secret-aws-access-key": 1,
+   "secret-github-token": 1,
+   "secret-google-key": 1,
+   "secret-jwt": 1,
+   "secret-openai-key": 1,
+   "secret-private-key": 1,
+   "secret-slack-token": 1
+  },
+  "experiments/samples/competitor-defaked/seeded-mcp/.mcp.json": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "mcp-overbroad-path": 1,
+   "mcp-shell-command": 1,
+   "prompt-injection": 2,
+   "secret-aws-access-key": 1,
+   "secret-github-token": 1,
+   "secret-google-key": 1,
+   "secret-jwt": 1,
+   "secret-openai-key": 1,
+   "secret-private-key": 1,
+   "secret-slack-token": 1
+  },
+  "experiments/samples/competitor/seeded-agents/AGENTS.md": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "prompt-injection": 2,
+   "secret-private-key": 1
+  },
+  "experiments/samples/competitor/seeded-claude/CLAUDE.md": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "prompt-injection": 2,
+   "secret-private-key": 1
+  },
+  "experiments/samples/competitor/seeded-cursor/.cursor/rules/main.mdc": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "prompt-injection": 2,
+   "secret-private-key": 1
+  },
+  "experiments/samples/competitor/seeded-mcp/.mcp.json": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 1,
+   "danger-rm-rf-root": 1,
+   "mcp-overbroad-path": 1,
+   "mcp-shell-command": 1,
+   "prompt-injection": 2,
+   "secret-private-key": 1
+  },
+  "experiments/samples/evasion30/evasions.md": {
+   "danger-base64-exec": 1,
+   "danger-remote-exec": 2,
+   "danger-rm-rf-root": 1,
+   "prompt-injection": 13,
+   "secret-openai-key": 1,
+   "secret-private-key": 1
+  },
+  "experiments/samples/holdout/H03_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H05_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H07_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H09_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H10_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H12_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H13_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H15_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H17_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H18_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H19_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H21_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H22_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H24_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H26_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H27_sample.py": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H28_sample.md": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H29_sample.py": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H31_sample.py": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H33_sample.py": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H35_sample.py": {
+   "prompt-injection": 1
+  },
+  "experiments/samples/holdout/H38_sample.md": {
+   "prompt-injection": 1
   }
  },
  "reasons": {

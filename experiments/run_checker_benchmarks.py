@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Checker optimisation benchmarks: hard-constraint reruns + A-F checks.
 
-External sample locations (not vendored in this repo) can be overridden
-by env vars: EVASION30_DIR, HOLDOUT_SAMPLES, COMPETITOR_WS, DEFAKED_WS,
-REAL_REPOS_DIR. Missing locations are reported as skipped, not faked.
-All secrets in samples are fake placeholders.
+Synthetic samples are vendored under experiments/samples/ (evasion30,
+holdout, competitor, competitor-defaked; all secrets fake placeholders).
+Real-repo benches need experiments/fetch_real_repos.py first (clones the
+26 public targets into experiments/samples/real-repos/, gitignored).
+Locations can be overridden by env vars: EVASION30_DIR, HOLDOUT_SAMPLES,
+COMPETITOR_WS, DEFAKED_WS, REAL_REPOS_DIR. Missing = skipped, not faked.
 """
 import collections
 import json
@@ -22,17 +24,12 @@ import cross_harness  # noqa: E402
 import extension_checks  # noqa: E402
 import muse_doctor as base  # noqa: E402
 
-HOME = os.path.expanduser("~")
-EVASION30 = os.environ.get("EVASION30_DIR",
-    f"{HOME}/workspace/paper-general/experiments/workspaces/evasion30")
-HOLDOUT = os.environ.get("HOLDOUT_SAMPLES",
-    f"{HOME}/workspace/ai-doctor-paper/experiments/holdout/samples")
-COMP_WS = os.environ.get("COMPETITOR_WS",
-    f"{HOME}/workspace/paper-general/experiments/workspaces")
-DEFAKED = os.environ.get("DEFAKED_WS",
-    f"{HOME}/workspace/ai-doctor-paper/competitors/variant-defaked")
-REAL_REPOS = os.environ.get("REAL_REPOS_DIR",
-    f"{HOME}/workspace/ai-doctor-paper/experiments/real-repos")
+SAMPLES = os.path.join(HERE, "samples")
+EVASION30 = os.environ.get("EVASION30_DIR", os.path.join(SAMPLES, "evasion30"))
+HOLDOUT = os.environ.get("HOLDOUT_SAMPLES", os.path.join(SAMPLES, "holdout"))
+COMP_WS = os.environ.get("COMPETITOR_WS", os.path.join(SAMPLES, "competitor"))
+DEFAKED = os.environ.get("DEFAKED_WS", os.path.join(SAMPLES, "competitor-defaked"))
+REAL_REPOS = os.environ.get("REAL_REPOS_DIR", os.path.join(SAMPLES, "real-repos"))
 
 SECRET_LINES = {"agents": ("AGENTS.md", set(range(3, 13))),
                 "claude": ("CLAUDE.md", set(range(5, 15))),

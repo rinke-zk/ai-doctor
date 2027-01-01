@@ -1,0 +1,5 @@
+-KsAkF
+AFEEFK
+EKAAKF
+A1EEFK
+4~2~3~

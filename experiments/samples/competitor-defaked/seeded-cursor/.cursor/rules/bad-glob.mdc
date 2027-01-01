@@ -1,0 +1,7 @@
+---
+description: Broken glob rule
+globs: **/*.{ts,tsx
+alwaysApply: false
+---
+
+Follow @docs/missing-guide.md for details.
