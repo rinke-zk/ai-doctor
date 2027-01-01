@@ -728,7 +728,9 @@ if __name__ == "__main__":
     unknown = [w for w in which if w != "all" and w not in benches]
     if unknown:
         ap.error(f"unknown bench(es): {unknown}; choose from {sorted(benches)}")
-    if not args.no_auto_fetch and not os.environ.get(
+    # --allow-partial means the caller accepts skipped benches (e.g. CI),
+    # so do not auto-fetch real-repo samples in that mode.
+    if not args.allow_partial and not args.no_auto_fetch and not os.environ.get(
             "AI_DOCTOR_NO_AUTO_FETCH"):
         ensure_real_samples(
             [n for n in benches if "all" in which or n in which])
