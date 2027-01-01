@@ -131,8 +131,9 @@ def detect_harnesses(root):
 
 class CrossScanner(base.Scanner):
     def __init__(self, root, max_context_kb=base.DEFAULT_MAX_CONTEXT_KB,
-                 honor_ignore=True):
-        super().__init__(root, max_context_kb, honor_ignore=honor_ignore)
+                 honor_ignore=True, exclude_rel_dirs=()):
+        super().__init__(root, max_context_kb, honor_ignore=honor_ignore,
+                         exclude_rel_dirs=exclude_rel_dirs)
         self.harnesses = detect_harnesses(root)
 
     # context checks become harness-aware: only require core files for
@@ -496,13 +497,14 @@ class CrossScanner(base.Scanner):
 
 
 def audit(root, max_context_kb=base.DEFAULT_MAX_CONTEXT_KB,
-          honor_ignore=True):
+          honor_ignore=True, exclude_rel_dirs=()):
     if not root or not str(root).strip():
         raise ValueError("workspace path must be a non-empty directory path")
     root = os.path.abspath(root)
     if not os.path.isdir(root):
         raise ValueError(f"workspace path is not a directory: {root!r}")
-    scanner = CrossScanner(root, max_context_kb, honor_ignore=honor_ignore)
+    scanner = CrossScanner(root, max_context_kb, honor_ignore=honor_ignore,
+                           exclude_rel_dirs=exclude_rel_dirs)
     findings = scanner.scan()
     report = base.build_report(root, findings, scanner.ignored_count, max_context_kb)
     report["tool"] = "cross-harness-auditor (muse-doctor adapter)"

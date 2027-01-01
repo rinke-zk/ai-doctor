@@ -26,7 +26,7 @@ Run the same gates CI runs:
 ```bash
 python3 experiments/test_doctor.py
 python3 scripts/ci_gate.py examples/benign-workspace
-python3 scripts/ci_gate.py . --baseline scripts/ci_baseline.json
+python3 scripts/ci_gate.py . --baseline scripts/ci_baseline.json --exclude-dir experiments/samples/real-repos
 ```
 
 If your change adds a known false positive when the auditor scans this

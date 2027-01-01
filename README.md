@@ -236,9 +236,9 @@ code, experiment scripts, and raw data.
 
 ## Authors
 
-- Zhikai Yang (corresponding author, yangyangzhikai5@gmail.com)
-- Yifei Li
-- Junxi Zhao
+- Zhikai Yang (co-first author, corresponding author, yangyangzhikai5@gmail.com)
+- Yifei Li (co-first author)
+- Junxi Zhao (co-first author)
 
 ## License
 

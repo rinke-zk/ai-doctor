@@ -1530,7 +1530,7 @@ def has_broken_links(text):
 
 class Scanner:
     def __init__(self, root, max_context_kb=DEFAULT_MAX_CONTEXT_KB,
-                 honor_ignore=True):
+                 honor_ignore=True, exclude_rel_dirs=()):
         if not root or not str(root).strip():
             raise ValueError("workspace path must be a non-empty directory path")
         if not os.path.isdir(root):
@@ -1538,6 +1538,11 @@ class Scanner:
         self.root = root
         self.max_context_kb = max_context_kb
         self.honor_ignore = honor_ignore
+        # Operator-specified relative dirs to skip (e.g. fetched sample
+        # corpora in a self-audit). Never read from the scanned
+        # workspace itself, so it cannot self-exempt like an ignore file.
+        self.exclude_rel_dirs = {
+            d.replace(os.sep, "/").strip("/") for d in exclude_rel_dirs if d}
         self.findings = []
         self.ignored_rules = set()
         self.ignore_globs = []
@@ -1631,8 +1636,11 @@ class Scanner:
             files = []
             root_real = os.path.realpath(self.root)
             for dirpath, dirnames, filenames in os.walk(self.root):
+                rel_dir = os.path.relpath(dirpath, self.root).replace(os.sep, "/")
                 dirnames[:] = sorted(
                     name for name in dirnames if name not in SKIP_DIRS
+                    and (name if rel_dir == "." else f"{rel_dir}/{name}")
+                        not in self.exclude_rel_dirs
                     and not os.path.islink(os.path.join(dirpath, name)))
                 for name in sorted(filenames):
                     full = os.path.join(dirpath, name)

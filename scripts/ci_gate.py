@@ -49,6 +49,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="AI Doctor CI gate")
     parser.add_argument("workspace", help="Workspace directory to audit")
     parser.add_argument("--baseline", help="JSON file of known false-positive counts")
+    parser.add_argument("--exclude-dir", action="append", default=[],
+                        metavar="REL_DIR",
+                        help="operator-specified workspace-relative "
+                             "directory to skip (repeatable), e.g. "
+                             "fetched sample corpora in a self-audit; "
+                             "never read from the scanned workspace")
     parser.add_argument("--honor-ignore", action="store_true",
                         help="honor in-workspace .muse-doctor-ignore "
                              "(default: ignored in CI so a scanned "
@@ -64,7 +70,11 @@ def main(argv=None):
         return 2
 
     start = time.perf_counter()
-    report = cross_harness.audit(args.workspace, honor_ignore=args.honor_ignore)
+    report = cross_harness.audit(args.workspace, honor_ignore=args.honor_ignore,
+                                 exclude_rel_dirs=args.exclude_dir)
+    if args.exclude_dir:
+        print("ci-gate: WARNING operator-excluded dirs not scanned: "
+              + ", ".join(args.exclude_dir), file=sys.stderr)
     elapsed = time.perf_counter() - start
 
     findings = report["findings"]
