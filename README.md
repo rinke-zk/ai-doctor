@@ -161,6 +161,7 @@ redacted; treat any remaining key-shaped string as untrusted (see
 ```bash
 python3 experiments/run_new_experiments.py
 python3 experiments/test_doctor.py
+python3 experiments/test_scanner_regressions.py
 python3 experiments/test_runtime_guard.py
 python3 experiments/run_checker_benchmarks.py
 python3 scripts/ci_gate.py examples/benign-workspace

@@ -137,9 +137,15 @@ def load_history(archive_dir):
     if os.path.isdir(archive_dir):
         for name in sorted(os.listdir(archive_dir)):
             if name.startswith("audit-") and name.endswith(".json"):
-                with open(os.path.join(archive_dir, name),
-                          encoding="utf-8") as fh:
-                    records.append(json.load(fh))
+                try:
+                    with open(os.path.join(archive_dir, name),
+                              encoding="utf-8") as fh:
+                        record = json.load(fh)
+                except (OSError, ValueError):
+                    continue  # corrupt archive entry; skip, don't crash
+                if isinstance(record, dict) and \
+                        isinstance(record.get("timestamp"), (int, float)):
+                    records.append(record)
     return sorted(records, key=lambda r: r["timestamp"])
 
 
@@ -147,20 +153,24 @@ def trend(archive_dir):
     """病历趋势: score/grade series + new/resolved findings vs previous."""
     records = load_history(archive_dir)
     series = [{"timestamp": r["timestamp"], "label": r.get("label", ""),
-               "grade": r["grade"], "total": r["total"],
-               "findings": len(r["finding_keys"])} for r in records]
+               "grade": r.get("grade"), "total": r.get("total", 0),
+               "findings": len(r.get("finding_keys", []))}
+              for r in records]
     deltas = []
     for prev, cur in zip(records, records[1:]):
-        prev_keys = {tuple(k) for k in prev["finding_keys"]}
-        cur_keys = {tuple(k) for k in cur["finding_keys"]}
+        prev_keys = {tuple(k) for k in prev.get("finding_keys", [])
+                     if isinstance(k, (list, tuple))}
+        cur_keys = {tuple(k) for k in cur.get("finding_keys", [])
+                    if isinstance(k, (list, tuple))}
         deltas.append({
             "from": prev["timestamp"], "to": cur["timestamp"],
-            "total_delta": round(cur["total"] - prev["total"], 1),
+            "total_delta": round(cur.get("total", 0)
+                                 - prev.get("total", 0), 1),
             "new_findings": sorted(map(list, cur_keys - prev_keys)),
             "resolved_findings": sorted(map(list, prev_keys - cur_keys)),
             "dimension_deltas": {
-                d: round(cur["dimension_scores"].get(d, 0)
-                         - prev["dimension_scores"].get(d, 0), 1)
+                d: round(cur.get("dimension_scores", {}).get(d, 0)
+                         - prev.get("dimension_scores", {}).get(d, 0), 1)
                 for d in base.DIMENSIONS},
         })
     return {"records": len(records), "series": series, "deltas": deltas}
@@ -201,9 +211,22 @@ def prescription(report):
             "manual": sum(1 for i in items if not i["auto_fixable"])}
 
 
+def _contained_path(root, rel):
+    """Join rel onto root, refusing absolute or ../ escapes. Report
+    and manifest file entries are data, not authority to write
+    outside the workspace/backup tree."""
+    root_abs = os.path.abspath(root)
+    path = os.path.abspath(os.path.join(root_abs, rel))
+    if os.path.commonpath([path, root_abs]) != root_abs:
+        return None
+    return path
+
+
 def _backup_file(root, rel, backup_dir):
-    src = os.path.join(root, rel)
-    dst = os.path.join(backup_dir, rel)
+    src = _contained_path(root, rel)
+    dst = _contained_path(backup_dir, rel)
+    if src is None or dst is None:
+        raise ValueError(f"path escapes its root: {rel!r}")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copy2(src, dst)
     return dst
@@ -236,7 +259,10 @@ def auto_fix(root, report, backup_dir=None):
             skipped.append({**item, "reason": "manual fix required"})
             continue
         rel = item["file"]
-        path = os.path.join(root, rel)
+        path = _contained_path(root, rel)
+        if path is None:
+            skipped.append({**item, "reason": "path escapes workspace"})
+            continue
         if not os.path.isfile(path):
             skipped.append({**item, "reason": "file missing"})
             continue
@@ -264,8 +290,11 @@ def auto_fix(root, report, backup_dir=None):
                 candidates = basename_index.get(os.path.basename(path_part),
                                                 [])
                 if len(candidates) == 1:
+                    cand_path = _contained_path(root, candidates[0])
+                    if cand_path is None:
+                        break
                     new_target = os.path.relpath(
-                        os.path.join(root, candidates[0]),
+                        cand_path,
                         os.path.dirname(path)).replace(os.sep, "/")
                     new_text = text.replace(f"({target})",
                                             f"({new_target})", 1)
@@ -294,10 +323,12 @@ def rollback(backup_dir):
     with open(manifest_path, encoding="utf-8") as fh:
         manifest = json.load(fh)
     restored = []
-    for item in manifest["applied"]:
+    for item in manifest.get("applied", []):
         rel = item["file"]
-        src = os.path.join(backup_dir, rel)
-        dst = os.path.join(manifest["root"], rel)
+        src = _contained_path(backup_dir, rel)
+        dst = _contained_path(manifest["root"], rel)
+        if src is None or dst is None:
+            continue  # manifest entry escapes its tree; refuse
         if os.path.isfile(src):
             shutil.copy2(src, dst)
             restored.append(rel)
@@ -368,7 +399,7 @@ def percentile(score, distribution):
     The distribution is a convenience sample (see caller note); the
     result is 'better than X% of sampled workspaces', not a population
     claim. Returns None for an empty distribution."""
-    if not distribution:
+    if not distribution or score != score:  # empty or NaN
         return None
     below = sum(1 for s in distribution if s < score)
     equal = sum(1 for s in distribution if s == score)
@@ -387,7 +418,10 @@ def load_distribution(path=None):
 
 def health_percentile(report, distribution=None):
     dist = distribution if distribution is not None else load_distribution()
-    scores = dist["scores"] if isinstance(dist, dict) else dist
+    raw_scores = dist.get("scores", []) if isinstance(dist, dict) else dist
+    scores = [x for x in raw_scores
+              if isinstance(x, (int, float)) and not isinstance(x, bool)] \
+        if isinstance(raw_scores, list) else []
     note = dist.get("sample", "") if isinstance(dist, dict) else ""
     return {"score": report["total"], "grade": report["grade"],
             "percentile": percentile(report["total"], scores),
@@ -432,7 +466,15 @@ def threat_intel(feed_path=None, known_ids=None):
     if feed_path:
         with open(feed_path, encoding="utf-8") as fh:
             feed = json.load(fh)
-        notices = feed.get("notices", feed if isinstance(feed, list) else [])
+        if isinstance(feed, dict):
+            notices = feed.get("notices", [])
+        elif isinstance(feed, list):
+            notices = feed
+        else:
+            notices = []
+        if not isinstance(notices, list):
+            notices = []
+        notices = [n for n in notices if isinstance(n, dict)]
         source = f"local feed file: {feed_path} (no network fetch)"
     else:
         notices = BUNDLED_INTEL

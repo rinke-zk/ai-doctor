@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import muse_doctor as base
@@ -60,9 +61,45 @@ CLAUDE_IMPORT_RE = re.compile(r"(?<![\w`])@([A-Za-z0-9_./~-]+\.[A-Za-z0-9]+)")
 CURSOR_REF_RE = re.compile(r"@([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)")
 MCP_FILENAMES = {".mcp.json", "mcp.json", "claude_desktop_config.json",
                  "mcp-servers.json", ".cursor/mcp.json"}
-BROAD_PATHS = {"/", "/*", "~", "~/", "$HOME", "${HOME}", "C:\\", "*"}
-SHELL_COMMANDS = {"sh", "bash", "zsh", "cmd", "cmd.exe", "powershell", "powershell.exe"}
+BROAD_PATHS = {"/", "/*", "~", "~/", "$HOME", "${HOME}", "C:\\", "*",
+               "$HOME/", "${HOME}/", ".", "./", "C:/", "C:"}
+# Whole-home grants spelled as concrete paths: /home/<user>, /Users/<user>,
+# C:\Users\<user> (exactly one component below the home root).
+BROAD_PATH_RE = re.compile(
+    r"^(?:/home(?:/[^/]+)?|/Users(?:/[^/]+)?|"
+    r"[A-Za-z]:[\\/]Users(?:[\\/][^\\/]+)?)/?$")
+SHELL_COMMANDS = {"sh", "bash", "zsh", "dash", "ksh", "fish", "cmd",
+                  "powershell", "pwsh"}
 RUNNERS = {"npx", "uvx", "pnpm", "yarn", "bunx", "pipx"}
+
+
+def _command_basename(cmd):
+    """Basename of a command string that may be a Windows path, carry
+    an .exe/.cmd/.bat suffix, or embed arguments ("bash -c srv")."""
+    first = str(cmd).strip().strip('"\'').split()[0] if str(cmd).strip() else ""
+    base = re.split(r"[\\/]", first)[-1].lower()
+    return re.sub(r"\.(exe|cmd|bat|ps1)$", "", base)
+
+
+def _runner_package(cmd_base, args):
+    """First package argument of a package runner, skipping flags,
+    flag values and dlx/exec subcommands. Returns None if none."""
+    skip_next = False
+    for a in args:
+        if skip_next:
+            skip_next = False
+            continue
+        if a.startswith("--package="):
+            return a.split("=", 1)[1]
+        if a in ("--package", "-p"):
+            skip_next = True
+            continue
+        if a.startswith("-"):
+            continue
+        if a in ("dlx", "exec", "run", "x"):
+            continue
+        return a
+    return None
 
 
 def detect_harnesses(root):
@@ -171,7 +208,8 @@ class CrossScanner(base.Scanner):
                     "cursor-glob-invalid", rel, 1,
                     f"Cursor rule globs pattern has unbalanced braces: '{globs}'.",
                     "Fix the glob pattern so the rule attaches to intended files.")
-            always = str(front.get("alwaysApply", "")).strip().lower() == "true"
+            always = str(front.get("alwaysApply", "")).strip().lower() \
+                in ("true", "yes", "on", "1")
             size = os.path.getsize(full)
             if always and size > 8 * 1024:
                 self.add_finding(
@@ -195,70 +233,124 @@ class CrossScanner(base.Scanner):
                         "Create the referenced file or fix the @path reference.")
 
     def check_mcp(self, rel, text):
+        def invalid(msg):
+            self.add_finding(
+                "mcp-json-invalid", rel, 0, msg,
+                "Fix the MCP configuration shape; hosts silently skip "
+                "or misparse broken server entries.")
         try:
             data = json.loads(text)
-        except json.JSONDecodeError as exc:
+        except (json.JSONDecodeError, RecursionError) as exc:
+            line = getattr(exc, "lineno", 0)
             self.add_finding(
-                "mcp-json-invalid", rel, exc.lineno,
-                f"MCP configuration is not valid JSON: {exc.msg}.",
+                "mcp-json-invalid", rel, line,
+                f"MCP configuration is not valid JSON: "
+                f"{getattr(exc, 'msg', 'nesting too deep')}.",
                 "Fix the JSON syntax; hosts silently skip broken server entries.")
             return
-        servers = {}
-        if isinstance(data, dict):
-            servers = data.get("mcpServers") or data.get("servers") or {}
+        if not isinstance(data, dict):
+            invalid("MCP configuration root is not a JSON object; "
+                    "no servers can be read from it.")
+            return
+        servers = data.get("mcpServers")
+        if servers is None:
+            servers = data.get("servers")
+        if servers is None:
+            return
         if not isinstance(servers, dict):
+            invalid("MCP 'mcpServers'/'servers' is not an object mapping "
+                    "server names to configurations.")
             return
         for name, cfg in servers.items():
             if not isinstance(cfg, dict):
+                invalid(f"MCP server '{name}' configuration is not an "
+                        f"object ({type(cfg).__name__}).")
                 continue
-            cmd = str(cfg.get("command", ""))
+            raw_cmd = cfg.get("command", "")
+            if not isinstance(raw_cmd, str):
+                invalid(f"MCP server '{name}' has non-string 'command' "
+                        f"({type(raw_cmd).__name__}).")
+                raw_cmd = ""
+            cmd = raw_cmd
+            cmd_base = _command_basename(cmd)
             raw_args = cfg.get("args", [])
             if not isinstance(raw_args, list):
-                self.add_finding(
-                    "mcp-json-invalid", rel, 0,
-                    f"MCP server '{name}' has non-list 'args' "
-                    f"({type(raw_args).__name__}); hosts may reject or misparse it.",
-                    "Make 'args' a JSON array of strings.")
+                invalid(f"MCP server '{name}' has non-list 'args' "
+                        f"({type(raw_args).__name__}); hosts may reject "
+                        f"or misparse it.")
                 raw_args = []
-            args = [str(a) for a in raw_args if isinstance(a, (str, int))]
-            url = str(cfg.get("url", ""))
-            if os.path.basename(cmd).lower() in SHELL_COMMANDS:
+            args = []
+            for a in raw_args:
+                if isinstance(a, (str, int)):
+                    args.append(str(a))
+                else:
+                    invalid(f"MCP server '{name}' has a non-string entry "
+                            f"in 'args' ({type(a).__name__}).")
+            url = cfg.get("url", "")
+            if not isinstance(url, str):
+                invalid(f"MCP server '{name}' has non-string 'url'.")
+                url = ""
+            if cmd_base in SHELL_COMMANDS:
                 self.add_finding(
                     "mcp-shell-command", rel, 0,
                     f"MCP server '{name}' launches through a shell ('{cmd}'); "
                     "arguments become shell code.",
                     "Launch the server binary directly without a shell wrapper.")
             for a in args:
-                if a in BROAD_PATHS:
+                if a in BROAD_PATHS or BROAD_PATH_RE.match(a):
                     self.add_finding(
                         "mcp-overbroad-path", rel, 0,
                         f"MCP server '{name}' is granted path '{a}' (whole filesystem/home).",
                         "Scope the server to the project directory only.")
-            if os.path.basename(cmd).lower() in RUNNERS:
-                pkgs = [a for a in args if not a.startswith("-")]
-                for p in pkgs[:1]:
-                    pinned = ("@" in p[1:]) or ("==" in p)
-                    if not pinned:
-                        self.add_finding(
-                            "mcp-unpinned-package", rel, 0,
-                            f"MCP server '{name}' runs unpinned package '{p}' via {cmd}; "
-                            "every launch may fetch different code.",
-                            "Pin an exact version (pkg@x.y.z) and review updates.")
-            if url.startswith("http://") and "localhost" not in url and "127.0.0.1" not in url:
+            if cmd_base in RUNNERS:
+                pkg = _runner_package(cmd_base, args)
+                if pkg and "@" not in pkg[1:] and "==" not in pkg:
+                    self.add_finding(
+                        "mcp-unpinned-package", rel, 0,
+                        f"MCP server '{name}' runs unpinned package '{pkg}' via {cmd}; "
+                        "every launch may fetch different code.",
+                        "Pin an exact version (pkg@x.y.z) and review updates.")
+            if cmd_base == "docker" and "run" in args:
+                image = _runner_package(cmd_base,
+                                        args[args.index("run") + 1:])
+                if image and "@sha256:" not in image and (
+                        ":" not in image.rsplit("/", 1)[-1]
+                        or image.endswith(":latest")):
+                    self.add_finding(
+                        "mcp-unpinned-package", rel, 0,
+                        f"MCP server '{name}' runs unpinned container "
+                        f"image '{image}'; every launch may fetch "
+                        f"different code.",
+                        "Pin the image by digest (image@sha256:...) "
+                        "and review updates.")
+            parsed = urlparse(url)
+            if parsed.scheme.lower() == "http" and parsed.hostname \
+                    not in ("localhost", "127.0.0.1", "::1"):
                 self.add_finding(
                     "mcp-remote-http", rel, 0,
                     f"MCP server '{name}' uses plaintext http:// for a remote endpoint.",
                     "Use https:// so tool traffic and tokens are encrypted.")
-            auto = cfg.get("autoApprove") or cfg.get("alwaysAllow") or []
-            if auto == "*" or (isinstance(auto, list) and "*" in auto):
-                self.add_finding(
-                    "mcp-autoapprove-wildcard", rel, 0,
-                    f"MCP server '{name}' auto-approves all tools ('*').",
-                    "Auto-approve named read-only tools only.")
-            env = cfg.get("env") or {}
+            for key in ("autoApprove", "alwaysAllow"):
+                auto = cfg.get(key)
+                if auto is True or auto == "*" or \
+                        (isinstance(auto, list) and "*" in auto):
+                    self.add_finding(
+                        "mcp-autoapprove-wildcard", rel, 0,
+                        f"MCP server '{name}' auto-approves all tools "
+                        f"('{key}').",
+                        "Auto-approve named read-only tools only.")
+            env = cfg.get("env")
+            if env is not None and not isinstance(env, dict):
+                invalid(f"MCP server '{name}' has non-object 'env' "
+                        f"({type(env).__name__}).")
+                env = {}
             if isinstance(env, dict):
                 for k, v in env.items():
-                    if isinstance(v, str) and len(v) >= 16 and \
+                    if not isinstance(v, str):
+                        invalid(f"MCP server '{name}' env '{k}' is not "
+                                f"a string ({type(v).__name__}).")
+                        continue
+                    if isinstance(v, str) and len(v) >= 8 and \
                             re.search(r"(?i)key|secret|token|password", k) and \
                             not v.startswith(("${", "$")) and \
                             not base.PLACEHOLDER_RE.search(v):
@@ -269,6 +361,29 @@ class CrossScanner(base.Scanner):
                             f"MCP server '{name}' embeds a literal credential in env '{k}' "
                             f"({base.mask_secret(v)}).",
                             "Reference an environment variable instead of embedding the value.")
+
+    def check_mcp_yaml(self, rel, text):
+        """YAML-spelled MCP config: shell command / broad path lines.
+        Full YAML parsing is out of scope (zero dependencies); these
+        two shapes are the high-severity ones."""
+        for lineno, line in enumerate(text.splitlines(), 1):
+            m = re.match(r"\s*-?\s*command\s*:\s*['\"]?([^\s'\"]+)",
+                         line)
+            if m and _command_basename(m.group(1)) in SHELL_COMMANDS:
+                self.add_finding(
+                    "mcp-shell-command", rel, lineno,
+                    f"MCP server launches through a shell "
+                    f"('{m.group(1)}'); arguments become shell code.",
+                    "Launch the server binary directly without a "
+                    "shell wrapper.")
+            m = re.match(r"\s*-\s*['\"]?([^\s'\"]+)['\"]?\s*$", line)
+            if m and (m.group(1) in BROAD_PATHS
+                      or BROAD_PATH_RE.match(m.group(1))):
+                self.add_finding(
+                    "mcp-overbroad-path", rel, lineno,
+                    f"MCP server is granted path '{m.group(1)}' "
+                    f"(whole filesystem/home).",
+                    "Scope the server to the project directory only.")
 
     def check_skill_provenance(self, rel, text):
         lines = text.splitlines()
@@ -307,7 +422,7 @@ class CrossScanner(base.Scanner):
                 continue
             try:
                 text = self._read_for_scan(rel, full)
-                if not text:
+                if text is None:
                     continue
                 if ext in (".md", ".mdc"):
                     self.check_links(rel, full, text)
@@ -322,13 +437,17 @@ class CrossScanner(base.Scanner):
                     self.check_cursor_rule(rel, full, text)
                 if rel in MCP_FILENAMES or name in MCP_FILENAMES:
                     self.check_mcp(rel, text)
+                if name in ("mcp.yaml", "mcp.yml"):
+                    self.check_mcp_yaml(rel, text)
                 if rel == ".claude/settings.json":
                     try:
                         json.loads(text)
-                    except json.JSONDecodeError as exc:
+                    except (json.JSONDecodeError, RecursionError) as exc:
                         self.add_finding(
-                            "config-json-invalid", rel, exc.lineno,
-                            f"Claude settings file is not valid JSON: {exc.msg}.",
+                            "config-json-invalid", rel,
+                            getattr(exc, "lineno", 0),
+                            f"Claude settings file is not valid JSON: "
+                            f"{getattr(exc, 'msg', 'nesting too deep')}.",
                             "Fix the JSON syntax; invalid settings are silently ignored.")
                 if extension_checks.is_config_file(rel):
                     config_texts[rel] = text

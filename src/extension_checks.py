@@ -30,21 +30,21 @@ import muse_doctor as base
 # --- 36 nine-dimension extension checks (paper layer) -------------------
 EXT_CHECKS = {
  "model_prompt": [
-   ("temperature-out-of-range", r"temperature\s*[:=]\s*(2\.[1-9]|[3-9])"),
+   ("temperature-out-of-range", r"temperature\s*[:=]\s*['\"]?(2\.[1-9]\d*|[3-9]\d*(?:\.\d+)?|\d{2,}(?:\.\d+)?)"),
    ("no-max-tokens", r"max_tokens\s*[:=]\s*(null|None|-1|0)\b"),
    ("prompt-injection-unfenced", r"f['\"].*\{user_input\}.*['\"]\s*#\s*system|system_prompt\s*=.*\+\s*user"),
-   ("model-unpinned-latest", r"model\s*[:=]\s*['\"][^'\"]*-latest['\"]"),
+   ("model-unpinned-latest", r"model\s*[:=]\s*['\"]?[\w./-]*-latest\b"),
  ],
  "tools_mcp": [
-   ("tool-wildcard-permission", r"\"permissions\"\s*:\s*\[\s*\"\*\"\s*\]"),
-   ("tool-no-timeout", r"\"timeout\"\s*:\s*(0|null)"),
-   ("tool-shell-true", r"shell\s*=\s*True"),
+   ("tool-wildcard-permission", r"\"?permissions\"?\s*:\s*\[\s*['\"]\*['\"]\s*\]"),
+   ("tool-no-timeout", r"\"?timeout\"?\s*:\s*(0|null)\b"),
+   ("tool-shell-true", r"shell\s*[:=]\s*(True|true)\b"),
    ("tool-auto-approve-all", r"auto_approve\s*[:=]\s*(true|True|\"all\")"),
  ],
  "skill_supply": [
    ("skill-unpinned-dep", r"pip install [a-z0-9_-]+\s*$"),
    ("skill-curl-pipe-shell", r"curl[^|\n]*\|\s*(sh|bash)"),
-   ("skill-no-license", r"^#\s*skill:.*\n(?!.*license)"),
+   ("skill-no-license", r"^#\s*skill:[^\n]*\n(?![^\n]*license)"),
    ("skill-remote-code", r"exec\(\s*requests\.get"),
  ],
  "memory_privacy": [
@@ -67,13 +67,13 @@ EXT_CHECKS = {
    ("context-unbounded-history", r"max_history\s*[:=]\s*(null|None|-1|unlimited)"),
  ],
  "deployment": [
-   ("deploy-debug-on", r"DEBUG\s*=\s*True|debug:\s*true"),
-   ("deploy-cors-wildcard", r"allow_origins\s*=\s*\[\s*['\"]\*['\"]\]|Access-Control-Allow-Origin:\s*\*"),
+   ("deploy-debug-on", r"DEBUG\s*[:=]\s*(True|true)\b|debug\s*[:=]\s*(true|True)\b"),
+   ("deploy-cors-wildcard", r"allow_origins\s*[:=]\s*\[\s*['\"]\*['\"]\]|Access-Control-Allow-Origin:\s*\*|origin\s*:\s*['\"]\*['\"]|cors\(\s*\)"),
    ("deploy-root-container", r"^USER root$"),
    ("deploy-no-healthcheck", None),
  ],
  "evaluation": [
-   ("eval-no-seed", r"random_state\s*=\s*None|seed\s*[:=]\s*(null|none)"),
+   ("eval-no-seed", r"random_state\s*=\s*None|seed\s*[:=]\s*(null|none|None)\b"),
    ("eval-single-metric", r"metrics\s*=\s*\[\s*['\"]accuracy['\"]\s*\]"),
    ("eval-no-adversarial", r"adversarial_tests\s*[:=]\s*(false|False|\[\])"),
    ("eval-benchmark-contamination", r"eval_set\s*=\s*train_set|test_on_train\s*=\s*True"),
@@ -185,11 +185,11 @@ ROUND2_CHECKS = {
  ],
  "sandbox_isolation": [
    ("sandbox-disabled", "error", "security", "tools_mcp",
-    r"sandbox(_enabled)?\s*[:=]\s*(false|False|off|none)|privileged\s*[:=]\s*(true|True)"),
+    r"sandbox(_enabled)?\s*[:=]\s*(false|False|off|none)|sandbox\s*:\s*(?:\{[^\n}]*|\n\s+)enabled\s*[:=]\s*(false|False)|privileged\s*[:=]\s*(true|True)"),
    ("sandbox-host-network", "error", "security", "deployment",
     r"network_mode\s*[:=]\s*['\"]?host|--network[= ]host\b"),
    ("sandbox-broad-mount", "error", "security", "tools_mcp",
-    r"['\"]?/:/[\w./-]*['\"]?\s*[:,\]]|mount(s)?\s*[:=].*['\"]/['\"]\s*:\s*['\"]/"),
+    r"['\"]?(?:/|~/|\$HOME|\$\{HOME\}):/[\w./-]*['\"]?(?:\s*[:,\]]|\s*$)|mount(s)?\s*[:=][^\n]*['\"]/['\"]\s*:\s*['\"]/"),
    ("sandbox-no-resource-limits", "warning", "structure", "deployment",
     r"(cpu|memory|pids)_limit\s*[:=]\s*(null|none|unlimited|0)\b"),
  ],
@@ -199,7 +199,7 @@ ROUND2_CHECKS = {
    ("audit-retention-zero", "warning", "structure", "observability",
     r"audit_retention(_days)?\s*[:=]\s*(0|none|forever)\b"),
    ("audit-no-actor-id", "warning", "structure", "observability",
-    r"audit_(fields|format)\s*[:=]\s*\[(?![^\]]*(actor|user|agent)_id)[^\]]*\]"),
+    r"audit_(fields|format)\s*[:=]\s*\[(?![^\]]{0,500}(actor|user|agent)_id)[^\]]{0,500}\]"),
    ("audit-no-integrity-chain", "warning", "security", "observability",
     r"audit_(hash_chain|integrity|worm|immutable)\s*[:=]\s*(false|none|off)"),
  ],
@@ -280,7 +280,9 @@ def register_rules():
 def is_config_file(rel):
     name = os.path.basename(rel)
     ext = os.path.splitext(name)[1].lower()
-    return ext in CONFIG_EXTENSIONS or name in CONFIG_NAMES or ext == ".sh"
+    return (ext in CONFIG_EXTENSIONS or name in CONFIG_NAMES
+            or ext == ".sh" or name.startswith(".env")
+            or ext == ".env")
 
 _COMPILED_EXT = None
 
@@ -299,16 +301,16 @@ def scan_extension_texts(file_texts):
     round-2 layers (pattern checks + triple-gated absence checks)."""
     findings = []
     import bisect as _bisect
-    def _line_of(text, pos, _cache={}):
+    _starts_cache = {}
+    def _line_of(text, pos):
         key = id(text)
-        starts = _cache.get(key)
+        starts = _starts_cache.get(key)
         if starts is None:
             starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"]
-            if len(_cache) > 64:
-                _cache.clear()
-            _cache[key] = starts
+            _starts_cache[key] = starts
         return _bisect.bisect_right(starts, pos)
-    config_texts = {rel: text for rel, text in file_texts.items()
+    config_texts = {rel: _unquote_json_keys(text)
+                    for rel, text in file_texts.items()
                     if is_config_file(rel)}
     compiled = _compiled_extension_checks()
     for rel, text in sorted(config_texts.items()):
@@ -350,6 +352,11 @@ def scan_extension_texts(file_texts):
                 })
                 break  # one absence finding per rule per repo
     return findings
+
+_JSON_KEY_RE = re.compile(r'["\']([A-Za-z0-9_.-]+)["\'](\s*:)')
+
+def _unquote_json_keys(text):
+    return _JSON_KEY_RE.sub(r"\1\2", text)
 
 def counts():
     return {
@@ -459,8 +466,9 @@ def _nine_dim_file_ok(rule, rel):
         if base.TEST_FIXTURE_RE.search(rel):
             return False
         return name == "SKILL.md" or ext in _CODE_EXTS
-    return True  # secret-hardcoded-key, secret-env-committed,
-    # deploy-root-container, deploy-no-healthcheck
+    if rule in ("deploy-root-container", "deploy-no-healthcheck"):
+        return name.startswith("Dockerfile")
+    return True  # secret-hardcoded-key, secret-env-committed
 
 _COMPILED_NINE = None
 
@@ -468,7 +476,7 @@ def _compiled_nine_dim():
     global _COMPILED_NINE
     if _COMPILED_NINE is None:
         _COMPILED_NINE = [
-            (dim, [(rule, re.compile(pat, re.M) if pat else None)
+            (dim, [(rule, re.compile(pat, re.M | re.I) if pat else None)
                    for rule, pat in checks])
             for dim, checks in EXT_CHECKS.items()]
     return _COMPILED_NINE
@@ -477,7 +485,8 @@ def scan_nine_dim_texts(file_texts):
     """Run the 36 nine-dimension checks over {rel: text} with per-rule
     file gates. One finding per rule per file."""
     findings = []
-    for rel, text in sorted(file_texts.items()):
+    for rel, raw_text in sorted(file_texts.items()):
+        text = _unquote_json_keys(raw_text)
         name = os.path.basename(rel)
         for dim, checks in _compiled_nine_dim():
             for rule, pat in checks:
@@ -496,7 +505,7 @@ def scan_nine_dim_texts(file_texts):
                             line = 1
                     elif rule == "deploy-no-healthcheck" \
                             and name == "Dockerfile" \
-                            and "HEALTHCHECK" not in text:
+                            and "healthcheck" not in text.lower():
                         line = 1
                 elif rule == "secret-env-committed":
                     if rel == ".env":

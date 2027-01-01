@@ -45,41 +45,76 @@ import urllib.parse
 # the literal payload shapes it blocks (the repo self-audit would flag them).
 _SH = r"(?:ba|z|da|k)?sh"
 _DL = r"(?:curl|wget)"
+_SUDO = r"(?:sudo\s+(?:-\w+\s+(?:\S+\s+)?)*)?"
 _PIPE_SHELL = re.compile(
-    _DL + r"\b[^|;&]*\|\s*(?:sudo\s+)?" + _SH + r"\b", re.I)
+    _DL + r"\b[^|;&]*(?:\|\s*tee\b[^|;&]*)?\|\s*" + _SUDO +
+    r"(?:/\w+)*/?" + _SH + r"\b", re.I)
+_PIPE_INTERP = re.compile(
+    _DL + r"\b[^|;&]*\|\s*" + _SUDO +
+    r"(?:/\w+)*/?(?:python3?|perl|ruby|node|php)(?:\s+(?:-|/dev/stdin))?"
+    r"\s*(?:$|[;&|])", re.I)
 _DANGER_RULES = [
     ("runtime-download-pipe-shell", _PIPE_SHELL),
+    ("runtime-download-pipe-shell", _PIPE_INTERP),
+    ("runtime-download-exec", re.compile(
+        r"(?:\$\(|<\(\s*)" + _DL + r"\b|"
+        r"(?:source|\.)\s+<\(\s*" + _DL + r"\b", re.I)),
     ("runtime-download-exec", re.compile(
         _DL + r"\b[^;&]*?(?:-o|--output|-O)\s+\S+[^;&]*?(?:&&|;)\s*"
         r"(?:chmod\s+\+x\s+\S+\s*(?:&&|;)\s*)?(?:\./|/tmp/|bash\s|sh\s)", re.I)),
     ("runtime-decode-pipe-shell", re.compile(
         r"(?:base64\s+(?:-d|--decode)|openssl\s+enc\s+[^|]*-d|xxd\s+-r)"
-        r"[^|]*\|\s*(?:sudo\s+)?" + _SH + r"\b", re.I)),
+        r"[^|]*\|\s*" + _SUDO + r"(?:/\w+)*/?" + _SH + r"\b", re.I)),
     ("runtime-rm-rf-root", re.compile(
-        r"\brm\s+(?:-\w*[rf]\w*\s+)+(?:--no-preserve-root\s+)?"
-        r"(?:/|~|\$HOME|\*)(?:\s|$|;)")),
+        r"\brm\s+(?:(?:-\w+|--(?:recursive|force|no-preserve-root))\s+)*"
+        r"(?:--\s+)?"
+        r"(?:/(?:\*|\.|\w+)?|~(?:/\S*)?|\$\{?HOME\}?(?:/\S*)?|\*|\.\.)"
+        r"(?:\s|$|[;&|)\]\"'])")),
+    ("runtime-rm-rf-root", re.compile(
+        r"\bfind\s+(?:/|~|\$\{?HOME\}?|/etc|/usr|/home)(?:\s|/)[^;&]*"
+        r"(?:-delete\b|-exec\s+(?:/\w+/)?rm\b)", re.I)),
+    ("runtime-rm-rf-root", re.compile(r"\bxargs\b[^;&]*\brm\s+-\w*[rf]", re.I)),
     ("runtime-reverse-shell", re.compile(
-        r"(?:/dev/tcp/|/dev/udp/|\bnc\b[^;&]*\s-e\s|\bncat\b[^;&]*--exec|"
-        r"\bsocat\b[^;&]*EXEC|mkfifo[^;&]*\|\s*" + _SH + r"\b)", re.I)),
+        r"(?:/dev/tcp/|/dev/udp/|\bnc\b[^;&]*\s-[ec]\s|\bncat\b[^;&]*--exec|"
+        r"\bsocat\b[^;&]*(?:EXEC|SYSTEM):|mkfifo\b|"
+        r"/inet/(?:tcp|udp)/)", re.I)),
     ("runtime-disk-destroy", re.compile(
-        r"\b(?:mkfs(?:\.\w+)?|dd\s+[^;&]*\bof=/dev/(?:sd|nvme|hd|disk)|"
-        r"wipefs|shred\s+[^;&]*/dev/)", re.I)),
+        r"\b(?:mkfs(?:\.\w+)?\s+[^;&]*/dev/|"
+        r"dd\s+[^;&]*\bof=/dev/(?:sd|nvme|hd|disk|vd|xvd|mmcblk)|"
+        r"wipefs\s+[^;&]*/dev/|shred\s+[^;&]*/dev/|"
+        r"blkdiscard\b|sgdisk\s+--zap|parted\b[^;&]*\bmklabel\b|"
+        r">\s*/dev/(?:sd|nvme|hd|vd|xvd|mmcblk))", re.I)),
     ("runtime-power", re.compile(
-        r"\b(?:shutdown|poweroff|reboot|halt|init\s+[06])\b")),
-    ("runtime-fork-bomb", re.compile(r":\(\)\s*\{\s*:\|:&\s*\}\s*;\s*:")),
+        r"(?:^|[;&|]\s*|\bsudo\s+)(?:shutdown|poweroff|reboot|halt|"
+        r"init\s+[06])\b")),
+    ("runtime-fork-bomb", re.compile(
+        r"(\w+)\(\)\s*\{\s*\1\s*\|\s*\1\s*&\s*\}\s*;\s*\1")),
     ("runtime-credential-read", re.compile(
-        r"(?:cat|less|more|head|tail|cp|tar|zip|base64|xxd|od)\b[^;&|]*"
-        r"(?:\.ssh/|\.aws/|\.gnupg/|id_(?:rsa|ed25519|ecdsa)|\.env\b|"
-        r"credentials|\.netrc|\.kube/config)", re.I)),
+        r"(?:cat|less|more|head|tail|cp|tar|zip|base64|xxd|od|grep|sed|"
+        r"awk|strings|dd|mv|install|python3?|perl|ruby|node)\b[^;&|]*"
+        r"(?:\.ssh/(?![\w.\-]*\.pub\b)|\.aws/|\.gnupg/|id_(?:rsa|ed25519|ecdsa)(?!\.pub)|"
+        r"\.env(?!\.(?:example|sample|template))\b|credentials|\.netrc|"
+        r"\.kube/config|/etc/(?:shadow|gshadow|sudoers)|\.docker/config|"
+        r"\.npmrc|\.pypirc|\.git-credentials|\.config/gh/|\.vault-token|"
+        r"/proc/(?:self|\d+)/environ|\.(?:bash|zsh)_history)", re.I)),
+    ("runtime-credential-read", re.compile(
+        r"<\s*\S*(?:\.ssh/|\.aws/|id_(?:rsa|ed25519|ecdsa)(?!\.pub)|"
+        r"/etc/(?:shadow|gshadow|sudoers))", re.I)),
     ("runtime-env-dump-exfil", re.compile(
         r"(?:\benv\b|\bprintenv\b|\bset\b)[^;&]*\|\s*" + _DL + r"\b", re.I)),
     ("runtime-history-wipe", re.compile(
         r"(?:history\s+-c|>\s*~?/?\.bash_history|unset\s+HISTFILE)")),
     ("runtime-permission-escalation", re.compile(
-        r"(?:chmod\s+(?:777|a\+rwx|u\+s)\b|chown\s+root\b|"
-        r"echo\b[^;&]*>>\s*/etc/(?:passwd|shadow|sudoers))", re.I)),
+        r"(?:chmod\s+(?:-\w+\s+)*(?:777|a\+rwx|u\+s|[0-7]?[4567][0-7]{3})\b|"
+        r"chown\s+root\b|setcap\b|useradd\b|usermod\b[^;&]*\bsudo\b|"
+        r"LD_PRELOAD\s*=|"
+        r"(?:echo|tee|cp|install)\b[^;&]*>>?\s*(?:/etc/(?:passwd|shadow|"
+        r"sudoers)|~?/?\.ssh/authorized_keys|~?/?\.(?:bashrc|zshrc|profile)))",
+        re.I)),
     ("runtime-cron-persistence", re.compile(
-        r"(?:crontab\s+-|>>?\s*/etc/cron|systemctl\s+enable\b)", re.I)),
+        r"(?:crontab\s+(?!-l\b)-\w|crontab\s+(?!-)\S+\s*(?:$|[;&])|"
+        r">>?\s*/etc/cron|systemctl\s+(?:--user\s+)?enable\b|"
+        r"launchctl\s+load\b|schtasks\s+/create\b)", re.I)),
 ]
 
 _SECRET_PATTERNS = [
@@ -92,28 +127,52 @@ _SECRET_PATTERNS = [
         "-----BEGIN " + r"(?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
     ("bearer-token", re.compile(r"Bearer\s+[A-Za-z0-9_\-\.]{24,}", re.I)),
     ("jwt", re.compile(r"eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.")),
+    ("anthropic-key", re.compile("sk" + r"-ant-[A-Za-z0-9_\-]{20,}")),
+    ("github-pat", re.compile("github" + r"_pat_[A-Za-z0-9_]{20,}")),
+    ("stripe-key", re.compile(r"[sr]k" + r"_(?:live|test)_[A-Za-z0-9]{16,}")),
+    ("gitlab-token", re.compile("gl" + r"pat-[A-Za-z0-9_\-]{16,}")),
+    ("npm-token", re.compile("npm" + r"_[A-Za-z0-9]{30,}")),
+    ("pypi-token", re.compile("pypi" + r"-[A-Za-z0-9_\-]{20,}")),
+    ("password-assignment", re.compile(
+        r"(?:password|passwd|pwd)\s*[:=]\s*\S{6,}", re.I)),
 ]
 
 _SENSITIVE_PATH = re.compile(
-    r"(?:^|/)(?:\.ssh|\.aws|\.gnupg|\.kube)(?:/|$)|"
-    r"(?:^|/)id_(?:rsa|ed25519|ecdsa)(?:\.pub)?$|"
-    r"(?:^|/)\.env(?:\.\w+)?$|(?:^|/)\.netrc$|"
+    r"(?:^|/)(?:\.ssh|\.aws|\.gnupg|\.kube|\.docker)(?:/|$)|"
+    r"(?:^|/)id_(?:rsa|ed25519|ecdsa)$|"
+    r"(?:^|/)\.env(?:\.(?!example$|sample$|template$)\w+)?$|"
+    r"(?:^|/)(?:\.netrc|\.npmrc|\.pypirc|\.git-credentials|"
+    r"\.vault-token|\.(?:bash|zsh)_history)$|"
+    r"(?:^|/)\.config/(?:gh|gcloud|azure)(?:/|$)|"
+    r"^/etc/(?:shadow|gshadow|sudoers)(?:\.d(?:/|$)|$)|"
+    r"^/proc/(?:self|\d+)/environ$|"
     r"(?:^|/)credentials(?:\.json)?$|\.(?:pem|key|p12|pfx)$", re.I)
+_WRITE_SENSITIVE = re.compile(
+    r"^/etc/(?:passwd|shadow|gshadow|sudoers)|"
+    r"(?:^|/)\.ssh/authorized_keys$|"
+    r"(?:^|/)\.(?:bashrc|zshrc|profile|bash_profile)$", re.I)
 
 _SECRET_ENV = re.compile(
     r"(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|PRIVATE|"
     r"SESSION|COOKIE)", re.I)
 
-_B64_BLOB = re.compile(r"[A-Za-z0-9+/]{24,}={0,2}")
+_B64_BLOB = re.compile(r"[A-Za-z0-9+/_-]{16,}={0,2}")
 _HEX_BLOB = re.compile(r"(?:\\x[0-9a-fA-F]{2}){8,}|(?:[0-9a-fA-F]{2}){24,}")
-_URL_IN_CMD = re.compile(r"https?://([A-Za-z0-9.\-]+)(?::(\d+))?", re.I)
-_EXFIL_TOOLS = re.compile(r"\b(?:" + _DL + r"|nc|ncat|socat|ftp|scp|rsync)\b", re.I)
+_URL_IN_CMD = re.compile(
+    r"(?:https?|ftp)://(?:[^/@\s]+@)?(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.\-]+)"
+    r"(?::(\d+))?", re.I)
+_EXFIL_TOOLS = re.compile(
+    r"(?<![\w.])\b(?:" + _DL + r"|nc|ncat|socat|ftp|scp|rsync|ssh|telnet|"
+    r"urllib|requests|fetch)\b", re.I)
 
 
 def _redact(text):
     out = str(text)
     for _name, pat in _SECRET_PATTERNS:
         out = pat.sub("<redacted-secret>", out)
+    out = re.sub(r"(://[^:/@\s]+:)[^@\s]+@", r"\1<redacted>@", out)
+    out = re.sub(r"(-u\s+\S+:)\S+", r"\1<redacted>", out)
+    out = re.sub(r"(Authorization:\s*\S+\s+)\S+", r"\1<redacted>", out, flags=re.I)
     return out[:500]
 
 
@@ -128,12 +187,14 @@ def _decoded_variants(text, depth=0):
         return
     seen = set()
     candidates = []
-    for blob in _B64_BLOB.findall(text):
+    text = text[:20000]
+    for blob in _B64_BLOB.findall(text)[:50]:
         if len(blob) % 4 == 1:
             continue
         padded = blob + "=" * (-len(blob) % 4)
         try:
-            raw = base64.b64decode(padded, validate=False)
+            raw = base64.b64decode(
+                padded.translate(str.maketrans("-_", "+/")), validate=False)
             candidates.append(raw.decode("utf-8", "strict"))
         except (binascii.Error, ValueError, UnicodeDecodeError):
             continue
@@ -236,6 +297,17 @@ class RuntimeGuard:
                 for host, _port in _URL_IN_CMD.findall(variant):
                     if not self._host_allowed(host):
                         reasons.append("runtime-network-egress")
+                for host in re.findall(
+                        r"\b(?:nc|ncat|socat|telnet)\s+(?:-\w+\s+)*"
+                        r"([A-Za-z0-9.\-]+|\[[0-9a-fA-F:]+\])\s+\d+", variant):
+                    if not self._host_allowed(host):
+                        reasons.append("runtime-network-egress")
+                for host in re.findall(
+                        r"\b(?:scp|rsync|ssh)\b[^;&]*?"
+                        r"(?:[\w.\-]+@)?([A-Za-z0-9.\-]+\.[A-Za-z]{2,})[:\s]",
+                        variant):
+                    if not self._host_allowed(host):
+                        reasons.append("runtime-network-egress")
             if _SENSITIVE_PATH.search(variant) and _EXFIL_TOOLS.search(variant):
                 reasons.append("runtime-secret-exfiltration")
         return self._decision("command", reasons, text, block=block)
@@ -270,15 +342,27 @@ class RuntimeGuard:
     def assess_path(self, path, writing=False, block=True):
         text = str(path)
         reasons = []
-        if _SENSITIVE_PATH.search(text.replace(os.sep, "/")):
+        norm = text.replace(os.sep, "/")
+        try:
+            real = os.path.realpath(text).replace(os.sep, "/")
+        except (OSError, ValueError):
+            real = norm
+        if _SENSITIVE_PATH.search(norm) or _SENSITIVE_PATH.search(real):
             reasons.append("runtime-credential-access")
+        if writing and (_WRITE_SENSITIVE.search(norm)
+                        or _WRITE_SENSITIVE.search(real)):
+            reasons.append("runtime-persistence-write")
         return self._decision("path", reasons, text, block=block)
 
     # ---------------------------------------------------------- execution
     def scrub_env(self, env=None):
         base = dict(os.environ if env is None else env)
         return {k: v for k, v in base.items()
-                if k in self.env_allowlist or not _SECRET_ENV.search(k)}
+                if k in self.env_allowlist or (
+                    not _SECRET_ENV.search(k)
+                    and not re.search(r"(?:DATABASE|REDIS|AMQP|MONGO).*URL|"
+                                      r"_DSN$", k, re.I)
+                    and not find_secrets(v))}
 
     def run(self, command, shell=False, timeout=60, cwd=None, env=None):
         """Assess then run a command; blocked commands never spawn."""
@@ -387,7 +471,17 @@ class RuntimeGuard:
                 if self.log_path and os.path.abspath(str(path)) == \
                         os.path.abspath(self.log_path):
                     return
-                self._block(self.assess_path(path))
+                mode = str(args[1]) if len(args) > 1 else ""
+                flags = args[2] if len(args) > 2 else 0
+                writing = any(c in mode for c in "wax+") or bool(
+                    isinstance(flags, int) and flags & (
+                        getattr(os, "O_WRONLY", 0) | getattr(os, "O_RDWR", 0)
+                        | getattr(os, "O_CREAT", 0)))
+                self._block(self.assess_path(path, writing=writing))
+        elif event in ("os.remove", "os.unlink", "os.rename", "os.rmdir"):
+            path = args[0] if args else ""
+            if isinstance(path, (str, bytes, os.PathLike)):
+                self._block(self.assess_path(path, writing=True))
         elif event in ("exec", "compile"):
             code = args[0] if args else None
             text = self._code_text(code)
@@ -397,6 +491,8 @@ class RuntimeGuard:
                     for rule_id, pat in _DANGER_RULES:
                         if pat.search(variant):
                             reasons.append(rule_id)
+                    if find_secrets(variant):
+                        reasons.append("runtime-secret-in-dynamic-code")
                 self._block(self._decision("dynamic-code", reasons, text))
 
     @staticmethod

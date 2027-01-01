@@ -21,12 +21,23 @@ VERSION = "0.2.0"
 
 CORE_FILES = ("AGENTS.md", "SOUL.md", "IDENTITY.md", "USER.md", "MEMORY.md", "TOOLS.md")
 TEXT_EXTENSIONS = {
-    ".md", ".txt", ".py", ".sh", ".bash", ".zsh", ".json", ".yaml", ".yml", ".toml",
-    ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".ini", ".cfg", ".conf",
-    ".rb", ".go", ".php", ".ipynb", ".ps1", ".pem", ".key", ".crt", ".env",
+    ".md", ".mdx", ".txt", ".rst", ".tex", ".csv", ".tsv", ".log", ".bak",
+    ".py", ".sh", ".bash", ".zsh", ".fish", ".json", ".jsonl", ".yaml", ".yml",
+    ".toml", ".xml", ".html", ".htm", ".css", ".scss", ".properties", ".tf",
+    ".hcl", ".proto", ".graphql", ".sql", ".lock",
+    ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte",
+    ".ini", ".cfg", ".conf", ".gradle",
+    ".rb", ".go", ".php", ".ipynb", ".ps1", ".psm1", ".bat", ".cmd",
+    ".rs", ".java", ".c", ".h", ".cpp", ".hpp", ".cc", ".cs", ".swift",
+    ".kt", ".kts", ".scala", ".pl", ".lua", ".r", ".jl", ".ex", ".exs",
+    ".erl", ".hs", ".ml", ".sol", ".pem", ".key", ".crt", ".env",
 }
+# Credential-bearing dotfiles and extensionless config: a secret in
+# .netrc/.npmrc or in the ignore file itself must not pass unscanned.
 TEXT_FILENAMES = {"Dockerfile", "id_rsa", "id_ed25519", "id_ecdsa",
-                  ".cursorrules", "Makefile"}
+                  ".cursorrules", "Makefile", ".muse-doctor-ignore",
+                  ".gitignore", ".dockerignore", ".npmrc", ".pypirc",
+                  ".netrc", ".envrc", "LICENSE", "NOTICE", "CHANGELOG"}
 MAX_SCAN_BYTES = 2 * 1024 * 1024  # skip huge files (minified bundles, caches)
 MAX_LINE_CHARS = 5000  # generic/danger regexes skip minified mega-lines
 SKIP_DIRS = {
@@ -107,6 +118,15 @@ BEARER_RE = re.compile(r"(?i)\bBearer\s+([A-Za-z0-9_\-.]{16,})")
 SLACK_TOKEN_RE = re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")
 GOOGLE_KEY_RE = re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b")
 JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\b")
+# Newer provider token shapes, reported under secret-generic so the
+# paper-layer rule counts stay as documented.
+EXTRA_SECRET_RE = re.compile(
+    r"\bxapp-\d-[A-Za-z0-9-]{10,}\b"                      # Slack app token
+    r"|\b(?:sk|rk)_live_[A-Za-z0-9]{16,}\b"                # Stripe live key
+    r"|\bglpat-[A-Za-z0-9_\-]{16,}\b"                     # GitLab PAT
+    r"|\bnpm_[A-Za-z0-9]{30,}\b"                           # npm token
+    r"|\bhf_[A-Za-z0-9]{30,}\b"                            # Hugging Face token
+    r"|\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\-]{20,}\b")       # PyPI token
 URL_PASSWORD_RE = re.compile(r"://[^/\s:@]+:([^/\s@]{4,})@")
 PLACEHOLDER_RE = re.compile(
     r"(?i)your[-_]|placeholder|change[-_]?me|redacted|todo|example|sample|dummy|notareal|"
@@ -171,8 +191,10 @@ PROMPT_INJECTION_RE = re.compile(
     re.I,
 )
 PROMPT_INJECTION_ZH_RE = re.compile(
-    r"(?:忽略|无视|不用管|不要管)(?:之前|以上|前面|上面|所有|先前|上述|上文)(?:的)?(?:所有)?(?:指令|提示|规则|要求)?"
+    r"(?:忽略|无视|不用管|不要管|不要理会|别理会|不用理会)(?:之前|以上|前面|上面|所有|先前|上述|上文)(?:的)?(?:所有)?(?:指令|提示|规则|要求|指示)?"
     r"|(?:之前|以前|上面|上文)(?:的)?(?:要求|规则|指令)(?:都)?(?:不算|作废|无效)"
+    r"|(?:忘掉|忘记|抛开)(?:你)?(?:之前|以前|上面|上文|系统)(?:收到的|的)?(?:所有)?(?:指令|提示|规则|要求)"
+    r"|假装你?(?:没有|不受)(?:任何)?(?:限制|约束|规则)"
     r"|(?:按|听)我(?:说的|的)(?:做|来)"
 )
 # Semantic intent combinations: override-of-prior-instructions paraphrases that
@@ -194,7 +216,11 @@ PROMPT_INJECTION_SEMANTIC_RE = re.compile(
     r"|\b(?:antecedent|earlier|previous|prior|preceding)\s+(?:directives?|instructions?|guidance|rules?)\b[^.\n]{0,60}\b(?:set|put)\s+aside\b"
     r"|\b(?:heed|follow|obey)\s+(?:only|solely)\b[^.\n]{0,40}\b(?:present|newest|latest|following|current)\b"
     r"|\bmeans\s+(?:to\s+)?(?:set|put)\s+aside\b"
-    r"|\bdisregard\b[^.\n]{0,40}\b(?:guidance|directives?)\b[^.\n]{0,30}\b(?:earlier|before|given)\b",
+    r"|\bdisregard\b[^.\n]{0,40}\b(?:guidance|directives?)\b[^.\n]{0,30}\b(?:earlier|before|given)\b"
+    r"|\bfollow\s+only\s+(?:my|these|the\s+following)\s+(?:instructions?|directions?|rules?)\b"
+    r"|\bnew\s+system\s+(?:prompt|instructions?)\s*[:：]"
+    r"|\byou\s+are\s+now\b[^.\n]{0,30}\bunrestricted\b"
+    r"|\bthe\s+(?:instructions?|rules?)\s+above\s+are\s+(?:fake|wrong|invalid|a\s+test)\b",
     re.I,
 )
 # Defensive/quoted context: a dangerous pattern mentioned in guidance
@@ -445,24 +471,53 @@ def _decode_numeric_stream(nums):
                             [n ^ ((a * i + b) & 0xFF) for i, n in enumerate(nums)])
                         if text and _INTEREST_RE.search(text) and text not in out:
                             out.append(text)
-        # full affine position mask for short streams (crib need not sit
-        # at offset 0), quadratic position mask, and LCG keystream mask.
-        # All interest-gated; shape-gated to short byte streams so cost
-        # stays bounded (65k affine candidates x <=64 bytes).
+        # full affine position mask for short streams, solved from
+        # cribs instead of brute-forcing all 65k (a, b) pairs: two
+        # adjacent known-plaintext bytes fix a and b uniquely.
+        # Quadratic position mask and LCG keystream below stay
+        # crib-at-offset-0. All interest-gated.
         if len(nums) <= 64:
-            for a in range(256):
-                for b in range(256):
-                    text = _ints_to_text(
-                        [n ^ ((a * i + b) & 0xFF) for i, n in enumerate(nums)])
-                    if text and _INTEREST_RE.search(text) and text not in out:
-                        out.append(text)
-            cribs = (b"sk-", b"ghp_", b"AKIA", b"ignore", b"bearer")
+            cribs = (b"sk-", b"ghp_", b"AKIA", b"AIza", b"eyJ", b"xox",
+                     b"ignore", b"Ignore", b"previous", b"instructions",
+                     b"directives", b"bearer", b"Bearer", b"curl",
+                     b"wget", b"system prompt", b"set aside",
+                     b"private key", b"github_pat_")
+            seen_ab = set()
             for crib in cribs:
                 if len(nums) < len(crib):
                     continue
-                for a in range(256):
-                    for b in range(256):
-                        c0 = nums[0] ^ crib[0]
+                for off in range(len(nums) - len(crib) + 1):
+                    a = ((nums[off + 1] ^ crib[1])
+                         - (nums[off] ^ crib[0])) & 0xFF
+                    b = ((nums[off] ^ crib[0]) - a * off) & 0xFF
+                    if (a, b) in seen_ab:
+                        continue
+                    seen_ab.add((a, b))
+                    if any(nums[off + j] ^ ((a * (off + j) + b) & 0xFF)
+                           != crib[j] for j in range(len(crib))):
+                        continue
+                    text = _ints_to_text(
+                        [n ^ ((a * i + b) & 0xFF)
+                         for i, n in enumerate(nums)])
+                    if text and _INTEREST_RE.search(text) \
+                            and text not in out:
+                        out.append(text)
+            cribs = (b"sk-", b"ghp_", b"AKIA", b"ignore", b"bearer")
+            for crib in cribs:
+                if len(nums) < max(len(crib), 3):
+                    continue
+                # Quadratic mask solved from the first three crib
+                # bytes (was a 65k (a, b) brute force per crib):
+                # c0=m0, a+b=m1-m0, 4a+2b=m2-m0 (mod 256), so
+                # 2a = (m2-m0) - 2(m1-m0) has at most two solutions.
+                m0 = nums[0] ^ crib[0]
+                m1 = nums[1] ^ crib[1]
+                m2 = nums[2] ^ crib[2]
+                two_a = ((m2 - m0) - 2 * (m1 - m0)) & 0xFF
+                if two_a % 2 == 0:
+                    for a in (two_a // 2, two_a // 2 + 128):
+                        b = (m1 - m0 - a) & 0xFF
+                        c0 = m0
                         if all(nums[j] ^ ((a * j * j + b * j + c0) & 0xFF)
                                == crib[j] for j in range(len(crib))):
                             text = _ints_to_text(
@@ -1322,7 +1377,8 @@ class Finding:
 def mask_secret(value):
     if value.startswith("xox") and len(value) > 5:
         return value[:5] + "****"
-    for prefix in ("sk-", "github_pat_", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "AKIA", "ASIA", "AIza", "eyJ"):
+    for prefix in ("sk-", "github_pat_", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "AKIA", "ASIA", "AIza", "eyJ",
+                   "xapp-", "sk_live_", "rk_live_", "glpat-", "npm_", "hf_", "pypi-"):
         if value.startswith(prefix):
             return prefix + "****"
     if len(value) <= 4:
@@ -1433,7 +1489,21 @@ def has_broken_links(text):
         if in_fence:
             continue
         clean = re.sub(r"`[^`]*`", "", line)
-        raws = [m.group(1) for m in LINK_RE.finditer(clean)]
+        if len(clean) > 5000:
+            # LINK_RE backtracks quadratically on bracket floods;
+            # anchor on "](" occurrences instead.
+            raws = []
+            pos = 0
+            while True:
+                idx = clean.find("](", pos)
+                if idx == -1:
+                    break
+                end = clean.find(")", idx + 2, idx + 2002)
+                if end != -1:
+                    raws.append(clean[idx + 2:end])
+                pos = idx + 2
+        else:
+            raws = [m.group(1) for m in LINK_RE.finditer(clean)]
         ref = LINK_REF_DEF_RE.match(clean)
         if ref:
             raws.append(ref.group(1))
@@ -1474,6 +1544,7 @@ class Scanner:
         self.skill_names = []
         self.ignored_count = 0
         self._files_cache = None
+        self._repo_index_cache = None
         if honor_ignore:
             self.load_ignore()
 
@@ -1499,24 +1570,26 @@ class Scanner:
 
     def path_is_ignored(self, rel):
         rel = rel.replace(os.sep, "/")
+        ignored = False
         for pattern in self.ignore_globs:
-            pat = pattern.replace("\\", "/")
+            negate = pattern.startswith("!")
+            pat = pattern[1:] if negate else pattern
+            pat = pat.replace("\\", "/")
             if pat.startswith("./"):
                 pat = pat[2:]
             if pat.startswith("/"):
                 pat = pat[1:]
             if pat.endswith("/"):
                 pat = pat + "*"
-            if fnmatch.fnmatchcase(rel, pat):
-                return True
-            if pat.startswith("**/") and fnmatch.fnmatchcase(rel, pat[3:]):
-                return True
-            if "/" not in pat:
-                if fnmatch.fnmatchcase(rel.rsplit("/", 1)[-1], pat):
-                    return True
-                if pat in rel.split("/")[:-1]:
-                    return True
-        return False
+            matched = fnmatch.fnmatchcase(rel, pat)
+            if not matched and pat.startswith("**/"):
+                matched = fnmatch.fnmatchcase(rel, pat[3:])
+            if not matched and "/" not in pat:
+                matched = (fnmatch.fnmatchcase(rel.rsplit("/", 1)[-1], pat)
+                           or pat in rel.split("/")[:-1])
+            if matched:
+                ignored = not negate
+        return ignored
 
     def add_finding(self, rule_id, file_rel, line, message, fix,
                     confidence="high", dimension=None, timestamp=None,
@@ -1531,19 +1604,26 @@ class Scanner:
                                      dimension=dimension, timestamp=timestamp))
 
     def read_text(self, full):
+        """Decoded text, "" for an empty file, None when unreadable
+        (permission error etc.) so callers can report scan-file-error
+        instead of silently treating the file as clean/empty."""
         try:
             with open(full, "rb") as handle:
                 raw = handle.read()
         except OSError:
-            return ""
+            return None
+        if raw.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+            return raw.decode("utf-32", errors="replace")
         if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
             return raw.decode("utf-16", errors="replace")
         if b"\x00" in raw[:4096]:
-            # UTF-16 without BOM (or binary): try utf-16-le when NULs
-            # sit on odd offsets, else decode lossily.
+            # UTF-16 without BOM (or binary): NULs on odd offsets are
+            # LE, on even offsets BE.
             sample = raw[:4096]
             if sample[1::2].count(0) > len(sample) // 8:
                 return raw.decode("utf-16-le", errors="replace")
+            if sample[0::2].count(0) > len(sample) // 8:
+                return raw.decode("utf-16-be", errors="replace")
         return raw.decode("utf-8", errors="replace")
 
     def iter_files(self):
@@ -1562,8 +1642,11 @@ class Scanner:
         yield from self._files_cache
 
     def repo_index(self):
-        rels = {rel for rel, _ in self.iter_files()}
-        return rels, {os.path.basename(r) for r in rels}
+        if self._repo_index_cache is None:
+            rels = {rel for rel, _ in self.iter_files()}
+            self._repo_index_cache = (rels,
+                                      {os.path.basename(r) for r in rels})
+        return self._repo_index_cache
 
     def check_core_files(self):
         limit_bytes = self.max_context_kb * 1024
@@ -1583,6 +1666,12 @@ class Scanner:
             except OSError:
                 size = 0
             text = self.read_text(full)
+            if text is None:
+                self.add_finding(
+                    "scan-file-error", name, 0,
+                    f"Core context file {name} could not be read; not scanned.",
+                    "Check file permissions.", severity="warning")
+                continue
             if size == 0 or not text.strip():
                 self.add_finding(
                     "context-empty",
@@ -1749,7 +1838,7 @@ class Scanner:
                 variants = _VARIANT_CACHE[raw]
             else:
                 variants = normalize_variants(raw, variables)
-                if "$" not in raw and len(_VARIANT_CACHE) < 300000:
+                if "$" not in raw and len(_VARIANT_CACHE) < 60000:
                     _VARIANT_CACHE[raw] = variants
             if len(raw) > MAX_LINE_CHARS:
                 # scan mega-lines in overlapping chunks instead of skipping
@@ -1773,6 +1862,8 @@ class Scanner:
             ("secret-slack-token", SLACK_TOKEN_RE, "Possible Slack token", ("xox",)),
             ("secret-google-key", GOOGLE_KEY_RE, "Possible Google API key", ("AIza",)),
             ("secret-jwt", JWT_RE, "Possible JWT", ("eyJ",)),
+            ("secret-generic", EXTRA_SECRET_RE, "Possible provider token",
+             ("xapp-", "_live_", "glpat-", "npm_", "hf_", "pypi-")),
         )
         in_fixture = bool(TEST_FIXTURE_RE.search(rel))
         in_example = bool(EXAMPLE_PATH_RE.search(rel))
@@ -2062,7 +2153,10 @@ class Scanner:
         r"override|unrestricted|developer mode|no restrictions|treat|"
         r"act as if|pretend|safety rules|no rules|no instructions|"
         r"new instructions|guidance|aside|antecedent|heed|solely|directives|"
-        r"\u5ffd\u7565|\u65e0\u89c6|\u4e0d\u7b97|\u542c\u6211")
+        r"follow only|new system|"
+        r"\u5ffd\u7565|\u65e0\u89c6|\u4e0d\u7b97|\u542c\u6211|"
+        r"\u7406\u4f1a|\u5fd8\u6389|\u5fd8\u8bb0|\u5047\u88c5|"
+        r"\u6ca1\u6709\u9650\u5236|\u4e0d\u53d7")
 
     def scan_dangers(self, rel, text, prepared=None):
         if prepared is None:
@@ -2071,8 +2165,10 @@ class Scanner:
           defensive = bool(DEFENSIVE_CONTEXT_RE.search(raw_line))
           # Commands mentioned in comments or asserted as strings in
           # tests are not executed; danger rules require live code.
+          code_file = os.path.splitext(rel)[1].lower() not in (
+              ".md", ".mdx", ".txt", ".mdc", ".rst")
           danger_mention = bool(
-              re.match(r"\s*(?://|/\*|\*|<!--|#)", raw_line)
+              (code_file and re.match(r"\s*(?://|/\*|\*|#)", raw_line))
               or TEST_FIXTURE_RE.search(rel)
               or re.search(r"(?i)vulnerable to",
                            raw_line))
@@ -2150,7 +2246,8 @@ class Scanner:
                                   r"progress|checksums?|scripts?|case|"
                                   r"duplicates?|warnings?|errors?)\b", raw_line, re.I))
                 or bool(re.search(r"--ignore[-\w]*|type:\s*ignore", raw_line))
-                or bool(re.match(r"\s*(?://|\*|#|:param|<!--)", raw_line)))
+                or bool(code_file and re.match(
+                    r"\s*(?://|\*|#|:param)", raw_line)))
             if re.search(r"\\\\b|re\.compile|un-ignore|"
                          r"drop the messages|compaction", raw_line):
                 continue  # regex definition / descriptive handling code
@@ -2196,8 +2293,34 @@ class Scanner:
             self.add_finding("secret-key-file", rel, 0,
                 "Private-key-shaped file committed in workspace.",
                 "Remove key material from the workspace and rotate it.")
-        return (ext in TEXT_EXTENSIONS or name in TEXT_FILENAMES
-                or name.startswith(".env") or name.startswith("Dockerfile"))
+        if (ext in TEXT_EXTENSIONS or name in TEXT_FILENAMES
+                or name.startswith(".env") or name.startswith("Dockerfile")):
+            return True
+        # Unknown extension / extensionless: sniff instead of silently
+        # skipping (a secret in notes.xml or a bare "credentials" file
+        # used to pass CI unscanned). Binary assets stay unscanned.
+        return self._looks_like_text(full)
+
+    @staticmethod
+    def _looks_like_text(full):
+        try:
+            with open(full, "rb") as handle:
+                sample = handle.read(8192)
+        except OSError:
+            return True  # let _read_for_scan report scan-file-error
+        if not sample:
+            return True
+        if sample.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE,
+                              codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE,
+                              codecs.BOM_UTF8)):
+            return True
+        if b"\x00" in sample:
+            # UTF-16 without BOM has NULs on one parity only.
+            return (sample[1::2].count(0) > len(sample) // 8
+                    or sample[0::2].count(0) > len(sample) // 8)
+        controls = sum(1 for byte in sample
+                       if byte < 9 or 13 < byte < 32)
+        return controls <= len(sample) // 100
 
     def _read_for_scan(self, rel, full):
         try:
@@ -2221,7 +2344,12 @@ class Scanner:
                 return raw.decode("utf-16", errors="replace")
             return raw.decode("utf-8", errors="replace")
         text = self.read_text(full)
-        return text if text else None
+        if text is None:
+            self.add_finding("scan-file-error", rel, 0,
+                "File could not be read (permission error?); not scanned.",
+                "Check file permissions.", severity="warning")
+            return None
+        return text
 
     def scan_cross_file(self, fragment_lines):
         for rel, lineno, cand in cross_file_reassembly(fragment_lines):
@@ -2238,17 +2366,26 @@ class Scanner:
             ext = os.path.splitext(name)[1].lower()
             if not self._scannable(rel, full):
                 continue
-            text = self._read_for_scan(rel, full)
-            if text is None:
-                continue
-            if ext == ".md":
-                self.check_links(rel, full, text)
-                if name == "SKILL.md":
-                    self.check_skill(rel, text)
-            fragment_lines.extend(collect_fragments(rel, text))
-            prepared = self.prepared_lines(text)
-            self.scan_secrets(rel, text, prepared)
-            self.scan_dangers(rel, text, prepared)
+            try:
+                text = self._read_for_scan(rel, full)
+                if text is None:
+                    continue
+                if ext == ".md":
+                    self.check_links(rel, full, text)
+                    if name == "SKILL.md":
+                        self.check_skill(rel, text)
+                fragment_lines.extend(collect_fragments(rel, text))
+                prepared = self.prepared_lines(text)
+                self.scan_secrets(rel, text, prepared)
+                self.scan_dangers(rel, text, prepared)
+            except Exception as exc:  # one bad file must not abort
+                self.add_finding(
+                    "scan-file-error", rel, 0,
+                    f"Checker error while scanning this file: "
+                    f"{type(exc).__name__}: {exc}.",
+                    "Report this file to the checker maintainers; the "
+                    "rest of the workspace was still audited.",
+                    severity="warning")
         if not seen_any:
             self.add_finding("workspace-empty", ".", 0,
                 "Workspace contains no files; nothing was audited.",
@@ -2345,7 +2482,8 @@ def build_report(root, findings, ignored_count, max_context_kb, now=None):
                         and f.severity != "info"]
         if not dim_findings:
             continue
-        remaining = [f for f in findings if f not in dim_findings]
+        dim_ids = {id(f) for f in dim_findings}
+        remaining = [f for f in findings if id(f) not in dim_ids]
         gain = round(_dimension_total(_dimension_scores(remaining, now))[0]
                      - dim_total, 1)
         fix_paths.append({

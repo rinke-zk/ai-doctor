@@ -19,7 +19,7 @@
   },
   "src/muse_doctor.py": {
    "danger-remote-exec": 1,
-   "prompt-injection": 14,
+   "prompt-injection": 15,
    "secret-github-token": 1,
    "secret-openai-key": 1
   },
@@ -234,6 +234,7 @@
  },
  "notes": [
   "2027-01-01 audit fix: nine-dim dedup removal surfaces exact-rule self-matches in experiment harnesses (synthetic patterns).",
-  "fp_three_calibers.json: sk- prefixed rule names, not credentials."
+  "fp_three_calibers.json: sk- prefixed rule names, not credentials.",
+  "2027-01-01 recheck: new injection paraphrase patterns (EN/ZH) add one literal self-match in src/muse_doctor.py (14->15)."
  ]
 }
