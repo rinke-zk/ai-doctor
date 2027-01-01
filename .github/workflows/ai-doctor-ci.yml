@@ -27,6 +27,8 @@ jobs:
         run: python experiments/test_runtime_guard.py
       - name: Test - test_audit_regressions
         run: python experiments/test_audit_regressions.py
+      - name: Scanner regression tests
+        run: python3 experiments/test_scanner_regressions.py
       # --allow-partial: real-repo benchmark fixtures are not fetched in CI,
       # so those benches are skipped (synthetic benches still run and assert).
       - name: Benchmark - checker benchmarks
