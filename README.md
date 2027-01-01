@@ -96,6 +96,16 @@ so evasion30/holdout/competitor run from a clean clone. The two
 real-repo benches (`real_corpus_proxy`, `whole_repo_sample`) need
 `python3 experiments/fetch_real_repos.py` first (shallow-clones the 26
 public targets; upstream drift means counts differ from the freeze).
+If any bench is skipped, `run_checker_benchmarks.py` prints a loud
+`WARNING: PARTIAL REPRODUCTION`, marks `"_reproduction":
+{"complete": false}` in its output and exits 2 (`--allow-partial` to
+accept a partial run) — a skipped bench is not a reproduced result.
+Benchmark output defaults to the gitignored
+`experiments/checker_benchmark_results.local.json` and never overwrites
+the frozen `experiments/checker_benchmark_results.json` unless
+`--update-frozen` is passed explicitly; likewise
+`experiments/new_results.json` (from `run_new_experiments.py`) is a
+local run artifact — do not commit either file.
 
 ## Relation to muse-doctor
 

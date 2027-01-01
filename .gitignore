@@ -1,3 +1,5 @@
 experiments/samples/real-repos/
 __pycache__/
 *.pyc
+experiments/checker_benchmark_results.local.json
+experiments/new_results.json

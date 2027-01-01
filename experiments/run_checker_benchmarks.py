@@ -6,7 +6,15 @@ holdout, competitor, competitor-defaked; all secrets fake placeholders).
 Real-repo benches need experiments/fetch_real_repos.py first (clones the
 26 public targets into experiments/samples/real-repos/, gitignored).
 Locations can be overridden by env vars: EVASION30_DIR, HOLDOUT_SAMPLES,
-COMPETITOR_WS, DEFAKED_WS, REAL_REPOS_DIR. Missing = skipped, not faked.
+COMPETITOR_WS, DEFAKED_WS, REAL_REPOS_DIR. Missing = skipped, not faked:
+any skipped bench prints a loud WARNING, marks the output
+"_reproduction": {"complete": false, ...} and exits 2 (unless
+--allow-partial), so a partial run cannot pass as a full reproduction.
+
+Output goes to experiments/checker_benchmark_results.local.json by
+default (gitignored); the frozen checker_benchmark_results.json is
+never overwritten unless --update-frozen is passed explicitly, and
+skipped benches keep their frozen fields in the merged output.
 """
 import collections
 import json
@@ -557,8 +565,52 @@ def bench_scale():
     return exp.exp_b()
 
 
+FROZEN_PATH = os.path.join(HERE, "checker_benchmark_results.json")
+LOCAL_PATH = os.path.join(HERE, "checker_benchmark_results.local.json")
+
+
+def find_skipped(results, prefix=""):
+    """Names of benches (incl. nested, e.g. competitor.defaked) skipped."""
+    out = []
+    for name, value in results.items():
+        if isinstance(value, dict) and "skipped" in value:
+            out.append(prefix + name)
+        elif isinstance(value, dict):
+            out += find_skipped(value, prefix + name + ".")
+    return out
+
+
+def merge_preserving_skipped(frozen, fresh):
+    """Fresh results over frozen, but skipped entries keep frozen fields."""
+    merged = dict(frozen)
+    for name, value in fresh.items():
+        if isinstance(value, dict) and "skipped" in value:
+            continue  # keep frozen field untouched
+        if isinstance(value, dict) and isinstance(merged.get(name), dict):
+            sub = dict(merged[name])
+            for k, v in value.items():
+                if not (isinstance(v, dict) and "skipped" in v):
+                    sub[k] = v
+            merged[name] = sub
+        else:
+            merged[name] = value
+    return merged
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["all"]
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("benches", nargs="*", default=["all"],
+                    help="bench names to run (default: all)")
+    ap.add_argument("--output", help="output JSON path "
+                    "(default: checker_benchmark_results.local.json, gitignored)")
+    ap.add_argument("--update-frozen", action="store_true",
+                    help="explicitly overwrite the frozen "
+                         "checker_benchmark_results.json")
+    ap.add_argument("--allow-partial", action="store_true",
+                    help="exit 0 even if some benches were skipped")
+    args = ap.parse_args()
+    which = args.benches or ["all"]
     benches = {
         "evasion30": bench_evasion30, "holdout": bench_holdout,
         "competitor": bench_competitor, "nine_dim": bench_nine_dim,
@@ -568,6 +620,9 @@ if __name__ == "__main__":
         "whole_repo_sample": bench_whole_repo_sample, "scale": bench_scale,
         "static_extra": bench_static_extra, "doctor": bench_doctor,
     }
+    unknown = [w for w in which if w != "all" and w not in benches]
+    if unknown:
+        ap.error(f"unknown bench(es): {unknown}; choose from {sorted(benches)}")
     results = {}
     for name, fn in benches.items():
         if "all" in which or name in which:
@@ -575,11 +630,42 @@ if __name__ == "__main__":
             results[name] = fn()
             print(name, json.dumps(results[name], ensure_ascii=False)[:400],
                   f"[{time.perf_counter() - t0:.1f}s]", flush=True)
-    out_path = os.path.join(HERE, "checker_benchmark_results.json")
-    if os.path.exists(out_path) and "all" not in which:
-        merged = json.load(open(out_path))
-        merged.update(results)
-        results = merged
+    skipped = find_skipped(results)
+    frozen = {}
+    if os.path.exists(FROZEN_PATH):
+        with open(FROZEN_PATH, encoding="utf-8") as fh:
+            frozen = json.load(fh)
+    frozen.pop("_reproduction", None)
+    merged = merge_preserving_skipped(frozen, results)
+    merged["_reproduction"] = {
+        "complete": not skipped and set(results) == set(benches),
+        "ran": sorted(results),
+        "skipped": skipped,
+        "note": ("all benches ran, none skipped" if not skipped
+                 and set(results) == set(benches) else
+                 "subset run only; unrun benches keep frozen fields" if not skipped else
+                 "PARTIAL reproduction: skipped benches keep their frozen "
+                 "fields above and were NOT rerun; fetch samples first "
+                 "(experiments/fetch_real_repos.py for real-repo benches)"),
+    }
+    if args.update_frozen and skipped:
+        print("WARNING: refusing --update-frozen with skipped benches "
+              f"{skipped}; frozen file left untouched.", file=sys.stderr)
+        out_path = args.output or LOCAL_PATH
+    elif args.update_frozen:
+        out_path = FROZEN_PATH
+    else:
+        out_path = args.output or LOCAL_PATH
     with open(out_path, "w", encoding="utf-8") as fh:
-        json.dump(results, fh, indent=1, ensure_ascii=False)
+        json.dump(merged, fh, indent=1, ensure_ascii=False)
     print("wrote", out_path)
+    if skipped:
+        print("=" * 72, file=sys.stderr)
+        print(f"WARNING: PARTIAL REPRODUCTION - {len(skipped)} bench(es) "
+              f"SKIPPED: {', '.join(skipped)}", file=sys.stderr)
+        print("These results were NOT reproduced in this run; their frozen "
+              "fields were preserved in the output. Do not cite this run "
+              "as a full reproduction.", file=sys.stderr)
+        print("=" * 72, file=sys.stderr)
+        if not args.allow_partial:
+            sys.exit(2)
