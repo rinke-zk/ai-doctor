@@ -158,13 +158,30 @@ redacted; treat any remaining key-shaped string as untrusted (see
 
 ## Reproduce
 
+From a fresh clone, these four commands reproduce the paper's headline
+results; all four exit 0 on a complete run (the benchmark command
+auto-fetches its real-repository samples on first run, see below):
+
 ```bash
 python3 experiments/run_new_experiments.py
 python3 experiments/test_doctor.py
-python3 experiments/test_scanner_regressions.py
-python3 experiments/test_runtime_guard.py
 python3 experiments/run_checker_benchmarks.py
 python3 scripts/ci_gate.py examples/benign-workspace
+```
+
+Additional regression suites (not part of the four reproduction
+commands above):
+
+```bash
+python3 experiments/test_scanner_regressions.py
+python3 experiments/test_runtime_guard.py
+```
+
+Runtime-guard usage examples (illustrative only, not reproduction
+commands; replace `agent_tool.py` with your own script -- that file is
+not in this repository):
+
+```bash
 python3 scripts/runtime_guard.py --shell "ls -la"
 python3 scripts/runtime_guard.py --allow-host api.example.com --python agent_tool.py
 ```
